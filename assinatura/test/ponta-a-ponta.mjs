@@ -1,6 +1,6 @@
 // Teste de ponta a ponta do servidor de assinatura (rodado pelo "npm test", com o wrangler dev em modo de teste).
 // Faz o que o app e a página pública fazem, pela API: cria, sobe o PDF, envia, abre o link, pede e confere o código,
-// baixa o PDF, assina (link e app), conclui, sobe o final, verifica e baixa; e os casos de erro.
+// baixa o PDF, assina (link e app), conclui, sobe o final, verifica e baixa; e os casos de erro. A parte 9 testa as pesquisas (avaliação dos treinamentos).
 import { createPrivateKey, createSign, createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -386,6 +386,179 @@ console.log("\n8. Excluir contrato (só o administrador, em qualquer situação)
   ok(de.st === 200 && [200, 410].includes(dp.st) && (await api(`/api/envelopes/${D.id}/final`)).st === 410, "gravar a via final e excluir ao mesmo tempo: sem 500, e a via não fica", [dp.st, de.st].join(" "));
   const dv = await api(`/api/envelopes/${D.id}`);
   ok(dv.st === 410, "depois da corrida o contrato continua excluído");
+}
+
+console.log("\n9. Pesquisas: avaliação dos treinamentos de brigada");
+{
+  const RAQ = "raquel@vpxengenharia.com.br", CONV = "joao.campo@gmail.com", TEC = "tecnico@vpxengenharia.com.br";
+  const tokRaq = "teste:" + RAQ + "|Raquel", tokConv = "teste:" + CONV + "|João Campo", tokTec = "teste:" + TEC + "|Técnico de Campo";
+  const b32 = n => Array.from(randomBytes(n), b => "abcdefghijklmnopqrstuvwxyz234567"[b % 32]).join("");
+  const dados = { treinamento: "Brigada básico", data: "2026-11-20", carga: "4 h", local: "Salão de festas", participantes: 12, instrutor: "William Reis", instrutor_email: WILL, rt: "Eng. Gustavo Ponchio" };
+  const nova = (op = {}) => ({ id: b32(16), token: b32(12), questionario: "brigada-v1", cliente: "Condomínio Teste", titulo: "Brigada básico", dados, ...op });
+  const criarP = (corpo, tok = tokWill) => api("/api/pesquisas", { tok, json: corpo });
+  const pinfo = (t, headers) => api("/api/p/info?t=" + t, { tok: null, headers });
+  const responder = (corpo, headers) => api("/api/p/responder", { tok: null, json: corpo, headers });
+  const notasOk = { c1: 5, c2: 4, c3: 5, c4: 4, h1: "adequada", h2: 5, h3: 4, i1: 5, i2: 5, i3: 4, i4: 5, r1: 4, r2: 5, r3: 9 };
+  const resposta = (t, op = {}) => ({ t, nome: "Carlos Síndico", papel: "resp", notas: { ...notasOk }, textos: { t1: "A parte prática.", t2: "" }, ...op });
+
+  // quem pode criar
+  const n1 = nova(), c1 = await criarP(n1);
+  ok(c1.st === 201 && c1.d.pesquisa?.id === n1.id && c1.d.pesquisa.link.endsWith("/a/" + n1.token) && c1.d.pesquisa.aberta && c1.d.pesquisa.n_respostas === 0 && c1.d.pesquisa.dados.participantes === 12, "conta da VPX cria a pesquisa (201, com o link)", JSON.stringify(c1.d));
+  const prazo = Date.parse(c1.d.pesquisa.aceita_ate) - Date.now();
+  ok(prazo > 59 * 864e5 && prazo < 61 * 864e5, "prazo padrão de 60 dias para responder");
+  const c1b = await criarP(n1);
+  ok(c1b.st === 200 && c1b.d.pesquisa.id === n1.id, "mesma pesquisa de novo (fila do app): 200 com a que já existe");
+  ok((await criarP(n1, tokGus)).st === 409, "mesmo id por outra pessoa: 409");
+  const cTok = await criarP(nova({ token: n1.token }));
+  ok(cTok.st === 409 && /Conflito/.test(cTok.d.erro), "mesmo token em outra pesquisa: 409");
+  const errados = [["id inválido", { id: "ABC" }], ["token inválido", { token: "curto" }], ["questionário desconhecido", { questionario: "brigada-v9" }],
+    ["cliente vazio", { cliente: "  " }], ["título com 121 letras", { titulo: "x".repeat(121) }], ["dado desconhecido", { dados: { ...dados, senha: "1" } }],
+    ["data inválida", { dados: { ...dados, data: "2026-02-30" } }], ["participantes 501", { dados: { ...dados, participantes: 501 } }],
+    ["e-mail do instrutor inválido", { dados: { ...dados, instrutor_email: "nao-e-email" } }], ["dias 0", { dias: 0 }], ["dias 400", { dias: 400 }]];
+  for (const [txt, op] of errados) ok((await criarP(nova(op))).st === 400, "criar com " + txt + ": 400");
+  ok((await api("/api/pesquisas", { tok: tokConv })).st === 403 && (await criarP(nova(), tokConv)).st === 403, "convidado sem a Brigada liberada: 403");
+  const g403 = await api("/api/pesquisas", { tok: jwt({ preferred_username: TEC, name: "Convidado", idp: "https://sts.windows.net/x/" }) });
+  ok(g403.st === 403 && /Brigada/.test(g403.d.erro), "convidado (claim idp) com e-mail parecido com o da VPX: 403 com a mensagem", JSON.stringify(g403.d));
+  // a lista de pessoas (só o administrador)
+  ok((await api("/api/pesquisas/pessoas", { method: "PUT", tok: tokWill, json: { criar: [CONV], ver: [] } })).st === 403, "lista de pessoas por quem não é administrador: 403");
+  ok((await api("/api/pesquisas/pessoas", { method: "PUT", json: { criar: ["nao-e-email"], ver: [] } })).st === 400, "lista de pessoas com e-mail inválido: 400");
+  const pp = await api("/api/pesquisas/pessoas", { method: "PUT", json: { criar: [CONV, CONV.toUpperCase()], ver: [RAQ] } });
+  ok(pp.st === 200 && pp.d.ok, "administrador manda a lista (convidado cria, Raquel vê)");
+  const ppl = await api("/api/pesquisas/pessoas");
+  ok(ppl.d.criar?.length === 1 && ppl.d.criar[0] === CONV && ppl.d.ver[0] === RAQ, "lista guardada (sem repetir)", JSON.stringify(ppl.d));
+  const nConv = nova({ cliente: "Empresa do Convidado" }), cConv = await criarP(nConv, tokConv);
+  ok(cConv.st === 201 && cConv.d.pesquisa.criado_por === CONV, "convidado liberado cria a pesquisa", JSON.stringify(cConv.d));
+  // listar
+  const lw = await api("/api/pesquisas", { tok: tokWill });
+  ok(lw.st === 200 && lw.d.podeCriar && !lw.d.podeVer && !lw.d.admin && lw.d.questionarios["brigada-v1"]?.secoes.length === 5 && lw.d.respostas.length === 0
+    && lw.d.pesquisas.length >= 1 && lw.d.pesquisas.every(x => x.criado_por === WILL), "quem só cria vê só as suas, sem respostas", JSON.stringify({ ...lw.d, questionarios: undefined }).slice(0, 300));
+  const lg = await api("/api/pesquisas");
+  ok(lg.d.podeVer && lg.d.admin && lg.d.pesquisas.some(x => x.id === nConv.id) && lg.d.pesquisas.some(x => x.id === n1.id), "administrador vê todas");
+  const lr = await api("/api/pesquisas", { tok: tokRaq });
+  ok(lr.st === 200 && lr.d.podeVer && !lr.d.admin && lr.d.pesquisas.some(x => x.id === nConv.id), "quem tem 'ver' vê todas");
+  ok((await api("/api/pesquisas?desde=" + encodeURIComponent(new Date(Date.now() + 10 * 60000).toISOString()))).d.pesquisas.length === 0, "lista com desde no futuro: nada");
+  ok((await api("/api/pesquisas?desde=ontem")).st === 400, "desde inválido: 400");
+  // a página pública
+  const pg = await fetch(BASE + "/a/" + n1.token), csp = pg.headers.get("Content-Security-Policy") || "", html = await pg.text();
+  const scriptSrc = (csp.match(/script-src ([^;]+)/) || [])[1] || "", inline = (html.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || "";
+  ok(pg.ok && /text\/html/.test(pg.headers.get("Content-Type") || "") && /frame-ancestors 'none'/.test(csp) && pg.headers.get("Referrer-Policy") === "no-referrer", "página /a/<token> com CSP");
+  ok(inline && !/unsafe-inline/.test(scriptSrc) && scriptSrc.includes("'sha256-" + createHash("sha256").update(inline).digest("base64") + "'") && (html.match(/<script/g) || []).length === 1 && !html.includes("\r"), "CSP: o script da página vale pelo hash (sem 'unsafe-inline'; página em LF)", scriptSrc);
+  ok(/id="btn-tentar"/.test(html) && /Não encontramos esta avaliação/.test(html) && /e\.status === 409/.test(html) && /Obrigado pela disposição em responder/.test(html),
+    "página: link desconhecido com 'Tentar de novo' e 409 com o formulário aberto vira o cartão de encerrada");
+  const pv = await fetch(BASE + "/a/");
+  ok(pv.ok && (await pv.text()).includes("Link incompleto"), "/a/ sem token: a página diz 'Link incompleto'");
+  // info
+  const i1 = await pinfo(n1.token);
+  ok(i1.st === 200 && i1.d.pesquisa.cliente === "Condomínio Teste" && i1.d.pesquisa.aberta && i1.d.pesquisa.dados.instrutor === "William Reis" && i1.d.questionario?.id === "brigada-v1"
+    && !JSON.stringify(i1.d).includes("@") && !("criado_por" in i1.d.pesquisa) && !("participantes" in i1.d.pesquisa.dados), "info do link (sem e-mails nem quem criou)", JSON.stringify(i1.d.pesquisa));
+  ok((await pinfo("aaaaaaaaaaaa")).st === 404 && (await pinfo("x")).st === 404, "link desconhecido: 404");
+  ok((await pinfo(n1.token, { Origin: "https://site-estranho.com" })).st === 403, "rotas públicas das pesquisas: origem de outro site recusada");
+  // responder
+  const r1 = await responder(resposta(n1.token));
+  ok(r1.st === 200 && r1.d.ok, "resposta válida", JSON.stringify(r1.d));
+  const semC2 = resposta(n1.token); delete semC2.notas.c2;
+  const rf = await responder(semC2);
+  ok(rf.st === 400 && /Falta responder/.test(rf.d.erro) && rf.d.erro.includes("Clareza na explicação"), "faltando uma nota: 400 dizendo qual", rf.d.erro);
+  const rf2 = await responder(resposta(n1.token, { notas: {} }));
+  ok(rf2.st === 400 && /Faltam 14 respostas/.test(rf2.d.erro), "sem notas: 400 com quantas faltam", rf2.d.erro);
+  ok((await responder(resposta(n1.token, { notas: { ...notasOk, c1: 6 } }))).st === 400, "nota 6 (fora da escala): 400");
+  ok((await responder(resposta(n1.token, { notas: { ...notasOk, c1: 4.5 } }))).st === 400, "nota 4,5: 400");
+  ok((await responder(resposta(n1.token, { notas: { ...notasOk, c1: 0 } }))).st === 400, "'não se aplica' onde não existe: 400");
+  ok((await responder(resposta(n1.token, { notas: { ...notasOk, r3: 11 } }))).st === 400, "NPS 11: 400");
+  ok((await responder(resposta(n1.token, { notas: { ...notasOk, h1: "media" } }))).st === 400, "carga horária fora das opções: 400");
+  ok((await responder(resposta(n1.token, { papel: "chefe" }))).st === 400, "papel desconhecido: 400");
+  ok((await responder(resposta(n1.token, { nome: "x".repeat(81) }))).st === 400, "nome com 81 letras: 400");
+  ok((await responder(resposta(n1.token, { textos: { t2: "y".repeat(1001) } }))).st === 400, "comentário com 1001 letras: 400");
+  const rna = await responder(resposta(n1.token, { nome: "", papel: "part", notas: { ...notasOk, c3: 0, r3: 3 }, textos: { t2: "  Mais tempo de prática.  ", x9: "ignorado" } }));
+  ok(rna.st === 200, "'não se aplica' na parte prática (c3 = 0): aceita", JSON.stringify(rna.d));
+  ok((await responder({ ...resposta(n1.token), t: "bbbbbbbbbbbb" })).st === 404, "responder um link desconhecido: 404");
+  const lr2 = await api("/api/pesquisas", { tok: tokRaq });
+  const rs = lr2.d.respostas.filter(x => x.pesquisa_id === n1.id), p1 = lr2.d.pesquisas.find(x => x.id === n1.id);
+  ok(rs.length === 2 && p1.n_respostas === 2 && p1.ultima_resposta && rs.every(x => !("ip_hash" in x) && !("aparelho" in x)), "quem vê recebe as 2 respostas (sem ip_hash nem aparelho)", JSON.stringify(rs));
+  const rPart = rs.find(x => x.papel === "part");
+  ok(rPart?.notas.c3 === 0 && rPart.textos.t2 === "Mais tempo de prática." && !("x9" in rPart.textos) && rPart.nome === "", "resposta guardada como veio (espaços tirados, campos desconhecidos fora)", JSON.stringify(rPart));
+  ok((await api("/api/pesquisas", { tok: tokWill })).d.pesquisas.find(x => x.id === n1.id)?.n_respostas === 2, "quem criou vê quantas respostas (sem as respostas)");
+  // limite por IP de cada pesquisa: pelo menos 40, ou a turma + 10 (o QR mostrado na sala: todos no mesmo Wi-Fi saem pelo mesmo IP)
+  const antesResp = new Date(Date.now() - 1000).toISOString();
+  const nL = nova({ dados: { ...dados, participantes: 25 } }), cL = await criarP(nL), ipSala = { "CF-Connecting-IP": "198.51.100.7" };
+  const stL = [];
+  for (let i = 0; i < 40; i++) stL.push((await responder(resposta(nL.token, { nome: "Pessoa " + i, papel: "part" }), ipSala)).st);
+  const r41 = await responder(resposta(nL.token, { papel: "part" }), ipSala);
+  ok(cL.st === 201 && stL.every(s => s === 200), "turma de 25 no mesmo Wi-Fi: mais de 15 respostas do mesmo IP entram (40 de 40)", stL.join(","));
+  ok(r41.st === 429 && /Muitas respostas/.test(r41.d.erro) && /dados móveis/.test(r41.d.erro), "41ª resposta do mesmo IP na mesma pesquisa em 1 hora: 429 (sugere os dados móveis)", r41.st + " " + JSON.stringify(r41.d));
+  ok((await responder(resposta(nL.token, { papel: "part" }), { "CF-Connecting-IP": "198.51.100.8" })).st === 200, "outro IP na mesma pesquisa: aceita");
+  // IPv6: o limite vale pela rede /64 (trocar o endereço dentro da mesma /64 não fura o limite)
+  const nV = nova(), cV = await criarP(nV), stV = [];
+  for (let i = 1; i <= 40; i++) stV.push((await responder(resposta(nV.token, { papel: "part" }), { "CF-Connecting-IP": "2001:db8:aa:1::" + i.toString(16) })).st);
+  const v41 = await responder(resposta(nV.token, { papel: "part" }), { "CF-Connecting-IP": "2001:DB8:AA:1:ffff:1:2:3" });
+  ok(cV.st === 201 && stV.every(s => s === 200) && v41.st === 429, "IPv6: 40 endereços diferentes da mesma /64 contam juntos (o 41º recebe 429)", stV.filter(x => x !== 200).length + " / " + v41.st);
+  ok((await responder(resposta(nV.token, { papel: "part" }), { "CF-Connecting-IP": "2001:db8:aa:2::1" })).st === 200, "IPv6 de outra /64: aceita");
+  ok((await responder(resposta(nV.token, { papel: "part" }), { "CF-Connecting-IP": "::ffff:198.51.100.7" })).st === 200
+    && (await api("/api/pesquisas", { tok: tokRaq })).st === 200, "IPv4 escrito como IPv6 conta como o IPv4 (outra pesquisa: aceita)");
+  // sincronização em páginas pelo cursor de cada lista: mais que uma página na mesma janela de 5 min não faz a mesma página voltar para sempre
+  {
+    let q = "?desde=" + encodeURIComponent(antesResp) + "&_pag=7", vistos = new Set(), voltas = 0, repetidas = 0;
+    for (; voltas < 40; voltas++) {
+      const l = await api("/api/pesquisas" + q, { tok: tokRaq });
+      if (l.st !== 200) break;
+      for (const x of l.d.respostas) { if (vistos.has(x.id)) repetidas++; vistos.add(x.id); }
+      if (!l.d.mais) break;
+      const c = l.d.cursores;
+      q = "?_pag=7&" + ["p", "r", "e"].map(k => "apos_" + k + "=" + encodeURIComponent(c[k])).join("&");
+    }
+    const lTudo = await api("/api/pesquisas?desde=" + encodeURIComponent(antesResp), { tok: tokRaq });
+    ok(voltas < 40 && repetidas === 0 && vistos.size === lTudo.d.respostas.length && vistos.size >= 83 && !lTudo.d.mais,
+      "lista em páginas de 7 pelos cursores: todas as respostas, sem repetir e sem ficar parada na mesma página", `${vistos.size} de ${lTudo.d.respostas.length} em ${voltas + 1} páginas, ${repetidas} repetidas`);
+    ok((await api("/api/pesquisas?apos_r=" + encodeURIComponent("ontem|x"), { tok: tokRaq })).st === 400, "cursor inválido: 400");
+  }
+  // e-mails pedidos ao mesmo tempo: o limite de 10 por pesquisa vale (a vaga é reservada antes de mandar)
+  {
+    const nE = nova(), cE = await criarP(nE, tokGus);
+    const rsE = await Promise.all(Array.from({ length: 16 }, (_, i) => api(`/api/pesquisas/${nE.id}/email`, { json: { para: `pessoa${i}@exemplo.com` } })));
+    const okE = rsE.filter(x => x.st === 200).length, n429 = rsE.filter(x => x.st === 429).length;
+    const envE = (await api("/api/pesquisas")).d.pesquisas.find(x => x.id === nE.id)?.envios || [];
+    // (a lista de e-mails do modo de teste, no KV, perde gravações feitas ao mesmo tempo: a conta é feita pelas respostas e pelos envios registrados)
+    ok(cE.st === 201 && okE === 10 && n429 === 6 && envE.length === 10 && envE.every(e => e.ok && !e.enviando),
+      "16 e-mails pedidos ao mesmo tempo: só 10 saem (os outros 6 recebem 429)", `ok ${okE}, 429 ${n429}, envios ${envE.length}`);
+  }
+  // status
+  ok((await api(`/api/pesquisas/${n1.id}/status`, { tok: tokTec, json: { status: "encerrada" } })).st === 404, "encerrar a pesquisa de outra pessoa (sem 'ver'): 404");
+  ok((await api(`/api/pesquisas/${n1.id}/status`, { tok: tokWill, json: { status: "fechada" } })).st === 400, "situação desconhecida: 400");
+  const enc = await api(`/api/pesquisas/${n1.id}/status`, { tok: tokWill, json: { status: "encerrada" } });
+  ok(enc.st === 200 && enc.d.pesquisa.status === "encerrada" && !enc.d.pesquisa.aberta, "quem criou encerra as respostas");
+  const rEnc = await responder(resposta(n1.token));
+  ok(rEnc.st === 409 && /encerrada/.test(rEnc.d.erro) && (await pinfo(n1.token)).d.pesquisa.aberta === false, "encerrada: responder 409 e a página diz que foi encerrada");
+  ok((await api(`/api/pesquisas/${n1.id}/email`, { tok: tokWill, json: { para: "sindico@exemplo.com" } })).st === 409, "e-mail com a pesquisa encerrada: 409");
+  const reab = await api(`/api/pesquisas/${n1.id}/status`, { tok: tokRaq, json: { status: "aberta" } });
+  ok(reab.st === 200 && reab.d.pesquisa.aberta, "quem vê reabre as respostas");
+  // e-mail
+  const em1 = await api(`/api/pesquisas/${n1.id}/email`, { tok: tokWill, json: { para: "Sindico@Exemplo.com", nome: "Carlos Souza" } });
+  ok(em1.st === 200 && em1.d.pesquisa.envios.length === 1 && em1.d.pesquisa.envios[0].ok && em1.d.pesquisa.envios[0].para === "sindico@exemplo.com", "e-mail com o link da avaliação (registrado nos envios)", JSON.stringify(em1.d));
+  const mail = (await emails()).filter(e => e.para === "sindico@exemplo.com").at(-1);
+  ok(mail && mail.assunto === "Avaliação do treinamento - Brigada básico - Condomínio Teste" && mail.texto.includes("/a/" + n1.token) && mail.html.includes("Avaliar o treinamento")
+    && mail.html.includes("pesquisa de satisfação dos treinamentos") && !mail.html.includes("assinatura eletrônica de documentos") && mail.texto.includes("Olá, Carlos."), "e-mail: assunto, botão, link e rodapé das pesquisas", mail && mail.assunto);
+  ok((await emails()).some(e => /Documento para assinar/.test(e.assunto) && e.html.includes("assinatura eletrônica de documentos")), "e-mails dos contratos continuam com o rodapé deles");
+  ok((await api(`/api/pesquisas/${n1.id}/email`, { tok: tokWill, json: { para: "nao-e-email" } })).st === 400, "e-mail inválido: 400");
+  const emF = await api(`/api/pesquisas/${n1.id}/email`, { tok: tokWill, json: { para: "falha@exemplo.com" } });
+  ok(emF.st === 502 && /não saiu/.test(emF.d.erro), "e-mail que não sai: 502 com a mensagem", JSON.stringify(emF.d));
+  const envs = (await api("/api/pesquisas", { tok: tokWill })).d.pesquisas.find(x => x.id === n1.id).envios;
+  ok(envs.length === 2 && envs[1].ok === false, "o envio que falhou também fica registrado", JSON.stringify(envs));
+  // excluir
+  const antes = new Date(Date.now() - 1000).toISOString();
+  const ex1 = await api(`/api/pesquisas/${n1.id}/excluir`, { tok: tokWill, json: {} });
+  ok(ex1.st === 403 && /respostas/.test(ex1.d.erro), "quem criou não exclui a pesquisa com respostas: 403", JSON.stringify(ex1.d));
+  ok((await api(`/api/pesquisas/${n1.id}/excluir`, { tok: tokRaq, json: {} })).st === 403, "quem só vê (não é administrador) não exclui: 403");
+  const ex2 = await api(`/api/pesquisas/${n1.id}/excluir`, { json: {} });
+  ok(ex2.st === 200 && ex2.d.ok, "administrador exclui a pesquisa com respostas");
+  ok((await api(`/api/pesquisas/${n1.id}/status`, { tok: tokWill, json: { status: "aberta" } })).st === 410, "depois de excluída: 410");
+  ok((await pinfo(n1.token)).st === 404 && (await responder(resposta(n1.token))).st === 404, "link da excluída: 404 (inválido ou excluído)");
+  ok((await criarP(n1)).st === 410, "criar de novo com o id da excluída: 410");
+  const lx = await api("/api/pesquisas?desde=" + encodeURIComponent(antes), { tok: tokRaq });
+  ok(lx.d.excluidas.includes(n1.id) && !lx.d.pesquisas.some(x => x.id === n1.id) && !lx.d.respostas.some(x => x.pesquisa_id === n1.id), "lista com desde traz o id em 'excluidas' (sem a pesquisa nem as respostas)");
+  const nS = nova(); await criarP(nS);
+  ok((await api(`/api/pesquisas/${nS.id}/excluir`, { tok: tokWill, json: {} })).st === 200, "quem criou exclui a sua pesquisa sem respostas");
+  ok((await api(`/api/pesquisas/aaaaaaaaaaaaaaaa/excluir`, { json: {} })).st === 404, "pesquisa que não existe: 404");
+  ok((await api("/api/teste/cron", { tok: null, method: "POST" })).st === 200, "tarefa diária roda com as tabelas das pesquisas");
 }
 
 console.log(`\n${passos - falhas} de ${passos} conferências passaram.`);

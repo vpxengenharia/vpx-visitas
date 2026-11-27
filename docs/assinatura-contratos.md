@@ -29,6 +29,8 @@ O cliente não tem login da Microsoft da VPX, e a Graph não deixa ler nem grava
 
 `assinatura/node_modules` e `assinatura/.wrangler` ficam fora do git (`.gitignore`). O código do servidor pode ser público: **nenhum segredo vai no código** (os segredos ficam com `wrangler secret put`).
 
+**Avaliação dos treinamentos (26/11/2026)**: o mesmo Worker serve também a pesquisa de satisfação dos treinamentos de brigada — rotas do app `/api/pesquisas…` (com login, aceitam convidados: `autenticarPesq`), rotas públicas `/api/p/info` e `/api/p/responder` (no mesmo controle de origem das `/api/s/`), a página pública `/a/<token>` (`src/pagina-avaliar.html`, pela mesma `pagina()` com a CSP do hash do script) e as tabelas `pesquisas`, `pesq_respostas`, `pesq_pessoas`, `pesq_envios` e `pesq_excluidas` (no `schema.sql` e no ramo do banco antigo do `prepararBanco`). Os e-mails das pesquisas usam o `htmlEmail` com `marca: "pesquisa de satisfação dos treinamentos"` no pé (os dos contratos continuam com "assinatura eletrônica de documentos"). Tudo em [avaliacao-treinamentos.md](avaliacao-treinamentos.md); testes na parte 9 do `test/ponta-a-ponta.mjs`.
+
 ## Servidor (Cloudflare Worker `vpx-assinatura`)
 
 ### Ligações (wrangler.toml)

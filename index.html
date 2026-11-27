@@ -2437,6 +2437,154 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
 .ag-sug-it .tx small{font-size:13px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ag-sug-it.marcada,.ag-sug-it:hover{background:rgba(127,127,127,.12)}
 .ag-sug-tag{flex:none;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.14);color:var(--suave);font-size:12px;font-weight:600}
+/* ---------- Avaliações dos treinamentos (26/11/2026; plano em docs/avaliacao-treinamentos.md) ---------- */
+#tela-av .avcb-corpo{container-type:inline-size}
+#av-lista-tela[hidden],#av-sub[hidden],#av-vazio[hidden],#av-exp[hidden],#av-tab[hidden],#av-novo[hidden],#av-res[hidden],#av-pesq[hidden],#av-vistas[hidden],#av-aviso-resp[hidden],#av-xlsx[hidden]{display:none}
+#av-estado:empty{display:none}
+.av-tit-longo{display:none}
+#av-vistas{margin:0 0 12px}
+#av-atualizar{margin-top:8px}
+#tela-av.av-estreita{--larg:760px}
+#av-fil-at .tar-fil-at{margin:0 0 10px}
+/* números de cima */
+.av-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.av-card{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border-radius:var(--r-l,14px);border:1px solid var(--linha-cartao,var(--linha));background:var(--papel);box-shadow:var(--sombra-1,none)}
+.av-card small{font-size:13.5px;font-weight:600;color:var(--suave)}
+.av-card b{font-family:var(--titulo-fonte);font-size:30px;line-height:1.1;color:var(--tinta);font-variant-numeric:tabular-nums}
+.av-card span{font-size:13px;color:var(--suave);line-height:1.3}
+.av-card.ok b{color:var(--okv-tx)}.av-card.warn b{color:var(--warn-tx)}.av-card.crit b{color:var(--crit-tx)}
+/* nota pequena (tabela, pontos a melhorar, por instrutor) */
+.av-nota{display:inline-block;min-width:44px;padding:2px 8px;border-radius:999px;text-align:center;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;background:var(--linha);color:var(--suave)}
+.av-nota.ok{background:var(--okv-bg);color:var(--okv-tx)}.av-nota.warn{background:var(--warn-bg);color:var(--warn-tx)}.av-nota.crit{background:var(--crit-bg);color:var(--crit-tx)}
+/* médias por assunto */
+.av-barras{display:grid;gap:10px;padding:12px 14px;border-radius:var(--r-l,14px);border:1px solid var(--linha-cartao,var(--linha));background:var(--papel)}
+.av-barra{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"rot val" "tr tr";align-items:center;gap:4px 10px}
+.av-barra-rot{grid-area:rot;font-size:15px;font-weight:600;color:var(--tinta)}
+.av-barra>b{grid-area:val;text-align:right;font-size:16px;font-variant-numeric:tabular-nums;color:var(--tinta)}
+.av-barra-tr{grid-area:tr;display:block;height:10px;border-radius:999px;background:var(--linha);overflow:hidden}
+.av-barra-fi{display:block;height:100%;border-radius:999px;background:var(--suave)}
+.av-barra.ok .av-barra-fi{background:var(--ok,#2E8B57)}.av-barra.warn .av-barra-fi{background:var(--laranja)}.av-barra.crit .av-barra-fi{background:var(--crit-tx)}
+.av-barra.ok>b{color:var(--okv-tx)}.av-barra.warn>b{color:var(--warn-tx)}.av-barra.crit>b{color:var(--crit-tx)}
+/* carga horária: curta / adequada / longa */
+.av-carga{padding:12px 14px;border-radius:var(--r-l,14px);border:1px solid var(--linha-cartao,var(--linha));background:var(--papel)}
+.av-carga-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--linha)}
+.av-carga-bar span{display:block;height:100%}
+.av-cg-curta{background:#C7792B}.av-cg-adequada{background:var(--ok,#2E8B57)}.av-cg-longa{background:#5B7FA6}
+.av-carga-leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;color:var(--tinta)}
+.av-cg-i{display:inline-flex;align-items:center;gap:6px}
+.av-cg-i i{display:inline-block;width:12px;height:12px;border-radius:3px}
+/* pontos a melhorar */
+.av-melhorar{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.av-mel{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-l,14px);border:1px solid var(--linha-cartao,var(--linha));border-left:5px solid var(--laranja);background:var(--papel)}
+.av-mel.crit{border-left-color:var(--crit-tx)}
+.av-mel-tx{flex:1;min-width:0;display:grid;gap:2px}
+.av-mel-tx b{font-size:15px;font-weight:600;line-height:1.3}
+.av-mel-tx small{font-size:13px;color:var(--suave)}
+.av-sem-melhorar{margin-top:0}
+/* por instrutor e por treinamento (tocar filtra) */
+.av-grupos{display:grid;gap:8px}
+.av-grupo{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 12px;border-radius:var(--r-l,14px);border:1px solid var(--linha-cartao,var(--linha));background:var(--papel);color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.av-grupo[aria-pressed="true"]{border-color:var(--marinho);box-shadow:inset 0 0 0 1.5px var(--marinho)}
+.av-grupo-tx{flex:1;min-width:0;display:grid;gap:2px}
+.av-grupo-tx b{font-size:15.5px;overflow-wrap:anywhere}
+.av-grupo-tx small{font-size:13px;color:var(--suave);line-height:1.3}
+/* comentários */
+.av-coms{display:grid;gap:8px;margin-bottom:6px}
+.av-com{padding:10px 12px;border-radius:var(--r-l,14px);border:1px solid var(--linha-cartao,var(--linha));background:var(--papel)}
+.av-com-lk{cursor:pointer}
+.av-com-t{margin:0 0 6px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;max-width:none}
+.av-com-t small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--suave);white-space:normal}
+.av-com-pe{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--suave)}
+.av-com-pe .av-nota{flex:none;font-size:13px;min-width:38px}
+/* tabela */
+.av-tab .av-c-resp{width:84px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.av-tab thead th.av-c-resp button.tar-th{margin:0 auto}
+.av-tab td.av-zero{color:var(--suave);font-weight:400}
+.av-tab .av-c-nota{width:70px;text-align:center}
+.av-tab .av-c-sit{width:108px}
+.av-tab .av-c-sit .os-st{margin:0}
+.av-tab .orc-cli{font-weight:600}
+.av-tab tr.av-enc .orc-cli{color:var(--suave)}
+.av-sub-cel .os-st{margin:2px 0 0;font-size:12px;padding:0 8px}
+@container (max-width:859px){
+  .av-tab{font-size:15px}
+  .av-tab tbody td{padding-top:10px;padding-bottom:10px}
+  .av-tab .av-c-resp{width:78px}
+  .av-tab thead button.tar-th{padding:0 4px}
+  .av-tab thead :is(.tar-th-seta,.tar-th-fil:not([style*="none"])) ~ .tar-th-menu{display:none}
+}
+@container (min-width:860px){
+  .av-tab .av-c-cli{width:21%;color:var(--tinta)}
+  .av-tab .av-c-data{width:96px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .av-tab .av-c-instr{width:16%}
+  .av-tab .av-sub-cel{display:none}
+  .av-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* uma pesquisa */
+.av-card-n{margin-top:4px;font-weight:600;color:var(--tinta)!important}
+.nf-card.av-card.canc{border-left-color:var(--suave)}
+.nf-card.av-card.pend{border-left-color:var(--warn-tx)}
+.av-pend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 2px 8px}
+.av-pend span{flex:1 1 220px}
+.av-link{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--borda-campo,var(--linha));background:var(--papel)}
+.av-link svg{flex:none;width:20px;height:20px}
+.av-link-url{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.5px;overflow-wrap:anywhere;word-break:break-all;user-select:all;color:var(--tinta)}
+.av-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.av-acoes .btn{width:100%;min-height:50px;font-size:15.5px;padding:6px 10px}
+.av-acoes .av-larga{grid-column:1 / -1}
+.av-envios{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.av-envios li{display:grid;gap:1px;padding:8px 12px;border-radius:12px;border:1px solid var(--linha);background:var(--papel)}
+.av-envios li b{font-size:15px;overflow-wrap:anywhere}
+.av-envios li small{font-size:13px;color:var(--suave)}
+.av-envios li.av-falhou small{color:var(--crit-tx);font-weight:600}
+.av-so-adm{font-size:14.5px}
+.av-excluir{margin-top:22px}
+/* cada resposta */
+.av-resps{display:grid;gap:8px}
+.av-resp{border-radius:var(--r-l,14px);border:1px solid var(--linha-cartao,var(--linha));background:var(--papel)}
+.av-resp>summary{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 12px;cursor:pointer;list-style:none}
+.av-resp>summary::-webkit-details-marker{display:none}
+.av-resp>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 4px 2px;border-right:2px solid var(--suave);border-bottom:2px solid var(--suave);transform:rotate(45deg);transition:transform .15s}
+.av-resp[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.av-resp-tx{flex:1;min-width:0;display:grid;gap:1px}
+.av-resp-tx b{font-size:15.5px;overflow-wrap:anywhere}
+.av-resp-tx small{font-size:13px;color:var(--suave)}
+.av-resp[open]>summary{border-bottom:1px solid var(--linha)}
+.av-resp-corpo{padding:4px 12px 12px}
+.av-resp-sec{margin:12px 0 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
+.av-resp-dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14.5px;line-height:1.35}
+.av-resp-dl dt{color:var(--tinta)}
+.av-resp-dl dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.av-resp-dl dd.av-resp-texto{grid-column:1 / -1;text-align:left;white-space:pre-wrap;font-weight:400;padding:6px 10px;border-radius:10px;background:var(--fundo);overflow-wrap:anywhere}
+.av-resp-dl dt:has(+ dd.av-resp-texto){grid-column:1 / -1;font-weight:600}
+.av-v-ok{color:var(--okv-tx)}.av-v-warn{color:var(--warn-tx)}.av-v-crit{color:var(--crit-tx)}
+/* nova pesquisa */
+.av-form .tar-2col{grid-template-columns:1fr 1fr}
+.av-form select,.av-form input[type=number]{width:100%}
+.av-tipos button{min-height:54px;font-size:16px}
+.av-criar{width:100%;margin-top:10px}
+/* QR code em tela cheia: sempre preto no branco (a câmera lê melhor), também no modo noturno */
+#av-qr-corpo{display:grid;justify-items:center;text-align:center;gap:6px;padding:8px 0 24px}
+.av-qr-tit{margin:4px 0 0;font-family:var(--titulo-fonte);font-size:26px;color:var(--tinta)}
+.av-qr-sub{margin:0;font-size:16px;color:var(--suave);max-width:none}
+.av-qr-caixa{width:min(88vw,62vh,560px);aspect-ratio:1;margin:10px 0 6px;padding:10px;border-radius:18px;background:#fff;box-shadow:0 2px 14px rgba(19,37,59,.14);display:grid;place-items:center}
+.av-qr-caixa svg{display:block;width:100%;height:100%}
+.av-qr-caixa p{color:#3D5168}
+.av-qr-dica{margin:4px 0 0;font-size:16px;font-weight:600;color:var(--tinta);max-width:34ch}
+.av-qr-link{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:var(--suave);overflow-wrap:anywhere;word-break:break-all;max-width:44ch}
+#tela-av-qr .avcb-aviso{max-width:44ch}
+@media (prefers-color-scheme:dark){
+  .av-grupo[aria-pressed="true"]{border-color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+  .av-cg-curta{background:#E0A15A}.av-cg-longa{background:#8FB0D6}
+  .av-qr-caixa{box-shadow:none}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  #tela-av .avcb-corpo{max-width:var(--larg)}
+  .av-tit-longo{display:inline}
+  .av-grupos,.av-coms{grid-template-columns:1fr 1fr}
+  .av-grupo:hover,.av-com-lk:hover,.av-resp>summary:hover{border-color:var(--suave)}
+  .av-qr-caixa{width:min(60vh,520px)}
+}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -2536,6 +2684,8 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
   <symbol id="i-operacional" viewBox="0 0 24 24"><path d="M5.5 15a6.5 6.5 0 0 1 13 0"/><path d="M3.5 15h17v2.3a1.2 1.2 0 0 1-1.2 1.2H4.7a1.2 1.2 0 0 1-1.2-1.2z"/><path style="stroke:var(--ic-ac)" d="M10.4 8.8V12.5M13.6 8.8V12.5"/></symbol>
   <symbol id="i-solicitacao" viewBox="0 0 24 24"><path d="M12 20.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5h6.5l5 5V13"/><path d="M13.5 3.5v5h5M8.5 12h6M8.5 15.5h3.5"/><path style="stroke:var(--ic-ac)" d="M14.5 18.5h6M18 16l2.5 2.5L18 21"/></symbol>
   <symbol id="i-funil" viewBox="0 0 24 24"><path d="M3.8 5h16.4l-6.2 7.6v5.6l-4 2v-7.6z"/><path style="stroke:var(--ic-ac)" d="M7.6 9.2h8.8"/></symbol>
+  <symbol id="i-avaliacao" viewBox="0 0 24 24"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="3" width="6" height="3" rx="1"/><path style="stroke:var(--ic-ac)" d="m12 9.4 1.25 2.55 2.8.4-2.03 1.98.48 2.8L12 15.8l-2.5 1.33.48-2.8-2.03-1.98 2.8-.4z"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path style="stroke:var(--ic-ac)" d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.01M14 20v.01"/></symbol>
 </svg>
 <header class="topo">
   <p class="marca"><picture><source srcset="logo-branco.png" media="(prefers-color-scheme: dark)"><img src="logo.png" alt="VPX Engenharia" width="100" height="56"></picture></p>
@@ -2677,6 +2827,10 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
       <button class="btn sec" id="ok-compartilhar" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
         <span id="ok-comp-txt">Compartilhar relatório</span>
+      </button>
+      <button class="btn sec" id="ok-aval" hidden>
+        <svg class="ic in" aria-hidden="true"><use href="#i-avaliacao"/></svg>
+        <span>Enviar avaliação ao cliente</span>
       </button>
       <a class="btn sec" id="ok-link" target="_blank" rel="noopener">Abrir pasta no OneDrive</a>
       <button class="btn prim" id="btn-nova">Nova visita</button>
@@ -2835,6 +2989,34 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
     <div id="ct-sub" hidden></div>
     <input type="file" id="ct-in-pdf" accept="application/pdf,.pdf" hidden>
   </div>
+</div>
+
+<!-- avaliações dos treinamentos de brigada (pesquisa de satisfação do cliente; pedido do Gustavo em 26/11/2026; plano em docs/avaliacao-treinamentos.md) -->
+<div class="tela-avcb com-nav" id="tela-av" hidden role="dialog" aria-label="Avaliações dos treinamentos">
+  <div class="avcb-topo"><button class="avcb-voltar" id="av-voltar">‹ Voltar</button><strong id="av-titulo">Avaliações dos treinamentos</strong><button class="ag-novo" id="av-novo" type="button">+ Nova</button></div>
+  <div class="avcb-corpo">
+    <div id="av-lista-tela">
+      <div class="tar-ctrl"><input class="avcb-busca" id="av-busca" type="search" placeholder="Buscar" aria-label="Buscar por treinamento, cliente, instrutor ou local" autocomplete="off"></div>
+      <div class="chips avcb-filtro" id="av-vistas" role="group" aria-label="O que mostrar"></div>
+      <p class="avcb-nota" id="av-estado"></p>
+      <p class="avcb-nota" id="av-aviso-resp" hidden>As respostas ficam com a administração. Aqui aparecem as suas pesquisas, com o link e quantas respostas já chegaram.</p>
+      <div id="av-fil-at"></div>
+      <div id="av-res"></div>
+      <div id="av-pesq">
+        <p class="orc-resumo" id="av-resumo"></p>
+        <table class="orc-tab av-tab fc-tab" id="av-tab"><thead id="av-cab"></thead><tbody id="av-corpo"></tbody></table>
+        <div id="av-vazio" hidden></div>
+      </div>
+      <div class="exp-bot" id="av-exp"><button class="btn sec" id="av-xlsx" type="button"><svg class="ic in" aria-hidden="true"><use href="#i-planilha"/></svg>Exportar planilha</button><button class="btn sec" id="av-pdf" type="button"><svg class="ic in" aria-hidden="true"><use href="#i-doc"/></svg>Exportar PDF</button></div>
+      <button class="laudo-link" id="av-atualizar" type="button">Atualizar lista</button>
+    </div>
+    <div id="av-sub" hidden></div>
+  </div>
+</div>
+<!-- QR code em tela cheia (os participantes escaneiam na tela do celular do instrutor); o "voltar" fecha -->
+<div class="tela-avcb av-qr-tela" id="tela-av-qr" hidden role="dialog" aria-label="QR code da avaliação">
+  <div class="avcb-topo"><button class="avcb-voltar" id="av-qr-voltar">‹ Voltar</button><strong>QR code da avaliação</strong></div>
+  <div class="avcb-corpo"><div id="av-qr-corpo"></div></div>
 </div>
 
 <div class="tela-avcb" id="tela-assinar" hidden role="dialog" aria-label="Assinatura">
@@ -6709,8 +6891,11 @@ async function salvar() {
     fotos.unshift(item);
     await guardarItem(item, true);
     await copiarParaPastaTec("trein", arquivo, cliente, d.autor);   // cópia na pasta técnica (06 - Brigada)
+    // os dados para a avaliação do treinamento pelo cliente (botão "Enviar avaliação ao cliente" da tela de sucesso), antes de apagar o rascunho
+    const tAv = { modelo: trein.modelo, curto: TREINAMENTOS[trein.modelo].curto, titulo: TREINAMENTOS[trein.modelo].titulo, data: trein.data, ch: trein.ch, local: trein.local,
+      nPart: trein.part.length, rt: trein.resp, instrutor: d.autor, instrutor_email: emailDe(), cliente };
     limparTrein();                                // o PDF já está guardado no celular: o rascunho pode ser apagado
-    relatorio = { item, cliente, titulo: "Lista de presença e certificados" };
+    relatorio = { item, cliente, titulo: "Lista de presença e certificados", trein: tAv };
   }
   // relatório de serviço: PDF para a pasta Relatórios de Serviço do cliente, com cópia na pasta técnica
   if (modo === "serv") {
@@ -6811,6 +6996,7 @@ function telaFinal(pendente) {
   $("selo-ok").classList.toggle("pendente", pendente);
   $("ok-link").hidden = pendente;                 // sem internet ainda não há pasta para abrir
   $("ok-ver").hidden = $("ok-compartilhar").hidden = !relatorio;
+  $("ok-aval").hidden = !(relatorio?.trein && podeCriarAv() && ctBase());   // treinamento salvo: mandar a avaliação ao cliente
   const qual = relatorio?.titulo?.startsWith("Laudo") ? "laudo" : relatorio?.titulo?.startsWith("Lista") ? "lista e certificados" : "relatório";
   $("ok-ver-txt").textContent = `Ver ${qual}`;
   $("ok-comp-txt").textContent = `Compartilhar ${qual}`;
@@ -9292,7 +9478,8 @@ const FUNCOES = [
   ["clientes", "Clientes (lista com CNPJ e AVCB e a página de cada cliente)"],
   ["avcb", "Validade AVCB"], ["avcbFoto", "Fotografar AVCB"], ["agenda", "Agenda"], ["arquivos", "Arquivos do cliente"], ["hist", "Histórico do cliente"], ["pastaTec", "Pasta técnica CBM-BA"], ["equip", "Extintores e mangueiras"], ["os", "Ordens de serviço (ver e executar)"], ["osCriar", "Criar ordens de serviço"], ["normas", "ITs do CBM-BA"], ["pedidos", "Solicitações de compra"], ["pagamentos", "Solicitações de pagamento"], ["pagar", "Realizar pagamentos"], ["comprar", "Realizar compras"], ["orc", "Orçamentos"], ["nf", "Notas fiscais"], ["ficha", "Ficha do cliente (dados e contatos)"],
   ["tarefas", "Tarefas (ver e criar as de todos)"], ["funil", "Comercial (oportunidades e propostas)"], ["trans", "Transações (receitas e despesas)"],
-  ["contratos", "Contratos (assinatura eletrônica)"]   // fora do perfil padrão: só quem o Gustavo marcar (podeContratos)
+  ["contratos", "Contratos (assinatura eletrônica)"],   // fora do perfil padrão: só quem o Gustavo marcar (podeContratos)
+  ["avaliacoes", "Avaliações dos treinamentos (ver as respostas)"]   // fora do perfil padrão: só quem o Gustavo marcar (podeAvaliacoes); quem cria as pesquisas é quem tem a Brigada
 ];
 const TODAS_FUNCOES = FUNCOES.map(f => f[0]);
 const ABAS_APP = FUNCOES.filter(f => f[2] === "aba").map(f => f[0]);
@@ -9588,6 +9775,7 @@ async function salvarPermissoes() {
     aplicarPermissoes();
     compartilharConfig([...(adm.lista || []).map(u => u.email), ...Object.keys(dados.usuarios || {})], dados);   // sem esperar: não segura o botão Salvar
     enviarGestoresCt();                           // quem tem a função Contratos vale também no servidor de assinatura
+    enviarPessoasAv();                            // avaliações dos treinamentos: quem dá os treinamentos (convidados) e quem vê as respostas
   } catch (e) {
     console.error(e);
     aviso(e.status === 403 || e.semAcesso ? "Sem permissão para alterar o arquivo de permissões." : "Não foi possível salvar: " + e.message, true);
@@ -13134,7 +13322,7 @@ function fecharVisor(voltar = true) {
   visor?.obs?.disconnect();
   visor = null;
   travarVertical(true);
-  document.body.style.overflow = $("tela-arq").hidden && $("tela-hist").hidden && $("tela-pt").hidden && $("tela-its").hidden && $("tela-ch").hidden && $("tela-eq").hidden && $("tela-eqv").hidden && $("tela-avcb").hidden && $("tela-orc").hidden && $("tela-nf").hidden && $("tela-ct").hidden ? "" : "hidden";   // aberto a partir dos arquivos/histórico/ITs/comprovantes/AVCB/orçamentos/notas: a lista continua
+  document.body.style.overflow = $("tela-arq").hidden && $("tela-hist").hidden && $("tela-pt").hidden && $("tela-its").hidden && $("tela-ch").hidden && $("tela-eq").hidden && $("tela-eqv").hidden && $("tela-avcb").hidden && $("tela-orc").hidden && $("tela-nf").hidden && $("tela-ct").hidden && $("tela-av").hidden ? "" : "hidden";   // aberto a partir dos arquivos/histórico/ITs/comprovantes/AVCB/orçamentos/notas: a lista continua
   if (voltar && history.state?.visor) history.back();
 }
 
@@ -13308,10 +13496,11 @@ function fecharTelasPorCima() {
   if (!$("tela-admin").hidden && adm?.mudou && !confirm("Sair sem salvar as alterações de permissões?")) return false;
   if (fichaTela?.mudou && !confirm("Sair sem salvar as mudanças da ficha?")) return false;
   if (novoComAlgoCt() && !confirm("Sair sem enviar o contrato?")) return false;
+  if (novoComAlgoAv() && !confirm("Sair sem criar a pesquisa?")) return false;
   const havia = [...document.querySelectorAll(".tela-avcb")].some(t => !t.hidden && t.id !== "tela-agenda");
   if (adm) adm.mudou = false;
   fecharAssinar(false); fecharNovoAvcb(false); fecharAdmin(false); fecharArquivos(false); fecharHistorico(false); fecharPastaTec(false);
-  fecharFicha(false); fecharTar(false); fecharFunil(false); fecharTr(false); fecharPerfil(false); if (ctTela) descartarRascunhoCt(); fecharCt(false);
+  fecharFicha(false); fecharTar(false); fecharFunil(false); fecharTr(false); fecharPerfil(false); if (ctTela) descartarRascunhoCt(); fecharCt(false); fecharAv(false);
   fecharNormas(false); fecharPedidos(false); fecharCompHist(false); fecharEq(false); fecharEqv(false); fecharOrc(false); fecharNf(false); fecharOS(false); fecharAvcb(false);
   if (havia) { document.body.style.overflow = ""; history.replaceState(SECOES_SUB.includes(secao) && !(secao === "cliente" && cliDe === "avcb") && !(secao === "fin" && finDe === "fin") ? { sub: true, dup: true } : null, ""); }   // numa página interna o passo dela continua (dup: há outro igual embaixo)
   return true;
@@ -13361,6 +13550,13 @@ function desenharModulo() {
   { const h = el("h1", "hub-tit"); h.append(icCaixa(info.ico), info.tit); t.append(v, h); }
   const n = el("button", "btn prim", "+ " + info.novo); n.type = "button"; n.style.marginBottom = "14px"; n.onclick = () => novoDoModulo(m);
   t.appendChild(n);
+  if (m === "trein" && podeVerAv()) {              // avaliações dos treinamentos pelos clientes (26/11/2026)
+    const l = el("div", "hub-lista"), ps = listaAv(), nr = ps.reduce((x, p) => x + nRespAv(p), 0);
+    const nt = podeAvaliacoes() ? resumoAv(respostasDeAv(ps), questDasAv(ps)).geral.media : null;
+    l.appendChild(linha("avaliacao", "Avaliações dos treinamentos", ps.length ? [`${ps.length} pesquisa${ps.length === 1 ? "" : "s"}`, `${nr} resposta${nr === 1 ? "" : "s"}`, nt != null && "nota " + fmtMediaAv(nt)].filter(Boolean).join(" · ")
+      : "Pesquisa de satisfação do cliente: link, QR code e respostas", () => abrirAvaliacoes(), podeAvaliacoes() ? novasAv().length : 0));
+    l.style.marginBottom = "14px"; t.appendChild(l);
+  }
   // em andamento neste celular
   itensContinuar().filter(c => c.m === m).forEach(c => {
     const b = el("button", "hub-card continuar"); b.type = "button";
@@ -19425,6 +19621,22 @@ function desenharInicio() {
     b.onclick = abrirAdmin;
     esq.appendChild(b);
   }
+  // avaliações dos treinamentos que chegaram desde a última vez que a pessoa abriu a tela (só quem vê as respostas); vermelho se alguma
+  // resposta tem nota geral abaixo de 3
+  if (podeAvaliacoes()) {
+    const novas = novasAv();
+    if (novas.length) {
+      const n = novas.length, qd = r => questDeAv(avDados.pesq[r.pesquisa_id]?.questionario);
+      const baixa = novas.some(r => { const m = mediaRespostaAv(r, qd(r)); return m != null && m < 3; });
+      const nt = resumoAv(novas, questDasAv(novas.map(r => avDados.pesq[r.pesquisa_id]).filter(Boolean))).geral.media;
+      const b = el("button", "hub-card ini-av" + (baixa ? " crit" : "")); b.type = "button";
+      b.appendChild(comIc(el("small", "os-tipo"), "avaliacao", "Avaliações dos treinamentos"));
+      b.appendChild(el("b", "", `${n} avaliaç${n > 1 ? "ões novas" : "ão nova"}`));
+      b.appendChild(el("small", "", baixa ? "Alguma resposta tem nota geral abaixo de 3: veja o que aconteceu" : nt != null ? `Nota média ${fmtMediaAv(nt)} · toque para ver` : "Toque para ver"));
+      b.onclick = () => abrirAvaliacoes();
+      esq.appendChild(b);
+    }
+  }
   // ordens de serviço: fila e as que estão com a pessoa
   if (pode("os")) {
     const os = Object.values(osDados), fila = os.filter(naFilaOS), minhas = os.filter(comigoOS);
@@ -19895,6 +20107,7 @@ function desenharPaginaCliente() {
   if (pode("orc")) g.appendChild(tile("orcamento", "Orçamentos", () => abrirOrcamentos(c)));   // a lista de todos, já buscando este cliente
   if (pode("nf")) g.appendChild(tile("nf", "Notas fiscais", () => abrirNotas(c)));             // idem, notas fiscais
   if (podeContratos()) g.appendChild(tile("contrato", "Contratos", () => abrirContratos({ cli: c, aba: "todos" })));   // os contratos deste cliente (assinatura eletrônica)
+  if (podeVerAv() && listaAv().some(p => p.cliente === c)) g.appendChild(tile("avaliacao", "Avaliações", () => abrirAvaliacoes({ cliente: c })));   // avaliações dos treinamentos deste cliente
   if (podeVerOp() && (pode("tarefas") || tarefasOp().some(x => x.cliente === c && veTar(x)))) g.appendChild(tile("operacional", "Operacional", () => abrirOp({ proj: c })));   // tarefas do cliente no Operacional
   if (g.children.length) { t.appendChild(el("p", "hub-rot", "Documentos e controles")); if (g.children.length % 2 === 0) g.style.gridTemplateColumns = "1fr 1fr"; t.appendChild(g); }
   if (pode("equip") && (eqDados[c] || av)) t.appendChild(botoesAviso(c));   // mensagem e PDF da situação para o cliente
@@ -19974,7 +20187,7 @@ function desenharReg() {
   const t = $("tela-reg"); t.innerHTML = "";
   t.appendChild(el("h1", "hub-tit", "Operacional"));
   const modos = MODOS_APP.filter(([m]) => pode(m));
-  if (!modos.length && !podeSol() && !pode("os") && !pode("avcb") && !pode("equip") && !pode("orc") && !pode("nf") && !podeVerTarefas() && !pode("funil") && !podeVerOp()) { t.appendChild(el("p", "sem-acesso-msg", "Você ainda não tem acesso às funções do app. Peça ao administrador para liberar.")); return; }
+  if (!modos.length && !podeSol() && !pode("os") && !pode("avcb") && !pode("equip") && !pode("orc") && !pode("nf") && !podeVerTarefas() && !pode("funil") && !podeVerOp() && !podeVerAv()) { t.appendChild(el("p", "sem-acesso-msg", "Você ainda não tem acesso às funções do app. Peça ao administrador para liberar.")); return; }
   if (podeVerOp()) {                               // as tarefas de cada cliente (área Operacional do monday), no topo
     const r = resumoOp(), l = el("div", "hub-lista");
     l.appendChild(linha("operacional", "Andamento dos clientes", r.txt, () => abrirOp(), r.n));   // o mesmo nome do submenu do computador
@@ -19991,6 +20204,7 @@ function desenharReg() {
   modos.forEach(([m, ico, nome]) => g.appendChild(tile(ico, nome, () => m === "comp" ? irPara("fin") : abrirModulo(m))));
   grupo("Novo registro");
   if (pode("avcb") || pode("equip")) g.appendChild(tile("escudo", "AVCB, extintores e mangueiras", () => abrirAvcb()));   // validades numa tela só (pedido do Gustavo em 13/11/2026)
+  if (podeVerAv()) g.appendChild(tile("avaliacao", "Avaliações", () => abrirAvaliacoes()));   // avaliações dos treinamentos pelos clientes (26/11/2026)
   // Orçamentos: saíram daqui e foram para o Comercial (pedido do Gustavo em 13/11/2026); na página do cliente continuam
   // Notas fiscais: saíram daqui e foram para o Financeiro (pedido do Gustavo em 13/11/2026); na página do cliente continuam
   grupo("Consultas e controles");
@@ -22351,6 +22565,950 @@ new MutationObserver(() => {
 window.addEventListener("online", () => sincronizarContratos());
 document.addEventListener("visibilitychange", () => { if (!document.hidden && conta) sincronizarContratos(); });
 
+/* ---------- Avaliações dos treinamentos (pesquisa de satisfação do cliente; pedido do Gustavo em 26/11/2026: "uma área onde eu possa mandar
+   uma pesquisa para o meu cliente avaliar o treinamento de brigada… vários itens do treinamento, assim como também o instrutor") ----------
+   Plano completo (rotas, banco, questionário, regras) em docs/avaliacao-treinamentos.md. A pesquisa fica no mesmo servidor da assinatura de
+   contratos (CONFIG.assinaturaUrl): um link por treinamento (<servidor>/a/<token>) que aceita várias respostas, sem login (o cliente não
+   tem conta da Microsoft). O app cria a pesquisa (id e token gerados aqui, para dar para criar sem internet: fila vpx_av_pend), manda o
+   link (WhatsApp, e-mail pelo servidor, QR code na tela) e baixa as respostas (sincronização com "desde", cópia vpx_av). Quem vê as
+   respostas: o administrador e quem tem a função "avaliacoes"; quem cria: quem tem a Brigada (vê as suas pesquisas, sem as respostas). */
+const podeAvaliacoes = () => ehAdmin() || (!!perm && !!perm.usuarios?.[emailDe()]?.funcoes?.includes("avaliacoes"));   // como o podeTrans: só quem o Gustavo marcar
+const podeCriarAv = () => pode("trein");
+const podeVerAv = () => !!conta && (podeAvaliacoes() || podeCriarAv());
+// o questionário vem do servidor (versionado: as respostas antigas continuam ligadas às perguntas delas); esta cópia do brigada-v1 vale
+// enquanto o aparelho ainda não falou com o servidor (pesquisa criada sem internet, primeiro uso)
+const QUEST_AV_PADRAO = {
+  id: "brigada-v1", titulo: "Avaliação do treinamento", escala: ["Muito ruim", "Ruim", "Regular", "Bom", "Excelente"],
+  papeis: [["resp", "Responsável pela contratação (síndico, gestor, administradora)"], ["part", "Participante do treinamento (brigadista)"], ["outro", "Outro"]],
+  secoes: [
+    { id: "conteudo", titulo: "Conteúdo", perguntas: [
+      { id: "c1", tipo: "nota", texto: "Adequação do conteúdo à realidade do seu prédio ou empresa" },
+      { id: "c2", tipo: "nota", texto: "Clareza na explicação dos assuntos" },
+      { id: "c3", tipo: "nota", texto: "Parte prática (uso de extintores, simulado)", na: "Não teve parte prática" },
+      { id: "c4", tipo: "nota", texto: "Material e equipamentos usados no treinamento" }] },
+    { id: "carga", titulo: "Carga horária e organização", perguntas: [
+      { id: "h1", tipo: "escolha", texto: "A carga horária foi", opcoes: [["curta", "Curta demais"], ["adequada", "Adequada"], ["longa", "Longa demais"]] },
+      { id: "h2", tipo: "nota", texto: "Pontualidade e cumprimento do horário combinado" },
+      { id: "h3", tipo: "nota", texto: "Organização do treinamento (preparação, local e equipamentos levados)" }] },
+    { id: "instrutor", titulo: "Instrutor", perguntas: [
+      { id: "i1", tipo: "nota", texto: "Domínio do assunto" },
+      { id: "i2", tipo: "nota", texto: "Clareza e didática nas explicações" },
+      { id: "i3", tipo: "nota", texto: "Atenção às dúvidas e à participação do grupo" },
+      { id: "i4", tipo: "nota", texto: "Postura, cordialidade e apresentação" }] },
+    { id: "resultado", titulo: "Resultado", perguntas: [
+      { id: "r1", tipo: "nota", texto: "Preparo dos participantes para agir numa emergência depois do treinamento" },
+      { id: "r2", tipo: "nota", texto: "Satisfação geral com o treinamento" },
+      { id: "r3", tipo: "nps", texto: "De 0 a 10, quanto você indicaria a VPX Engenharia a outro condomínio ou empresa?" }] },
+    { id: "coment", titulo: "Comentários (opcional)", perguntas: [
+      { id: "t1", tipo: "texto", texto: "O que você mais gostou?" },
+      { id: "t2", tipo: "texto", texto: "O que podemos melhorar? (conteúdo, carga horária, instrutor…)" },
+      { id: "t3", tipo: "texto", texto: "Algum assunto que gostaria de ver num próximo treinamento?" }] }
+  ]
+};
+const ROT_TEXTO_AV = { t1: "Do que mais gostou", t2: "O que melhorar", t3: "Para um próximo treinamento" };
+let avDados = lerLS("vpx_av", null) || { email: "", agora: "", quest: {}, pesq: {}, resp: {} };
+let avTela = null, avTimer = 0, avVisiveis = [];
+const avExcluidasAqui = new Set();                 // excluídas neste aparelho: uma leitura que começou antes não as traz de volta
+const gravarAv = () => gravarLS("vpx_av", avDados);
+const pendAv = () => lerLS("vpx_av_pend", []);
+const gravarPendAv = l => gravarLS("vpx_av_pend", l);
+const minhasPendAv = () => pendAv().filter(p => (p.criado_por || "").toLowerCase() === emailDe());
+function erroAv(msg, status) { const e = new Error(msg); e.av = true; if (status) e.status = status; return e; }
+// id (16) e token (12) em base32 minúsculo, gerados no aparelho (o link existe antes de a pesquisa chegar ao servidor)
+const B32_AV = "abcdefghijklmnopqrstuvwxyz234567";
+const b32Av = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => B32_AV[b & 31]).join("");   // 256 é múltiplo de 32: sem viés
+
+// chamada ao servidor das avaliações (o mesmo dos contratos): como o ctApi, com as mensagens próprias
+async function avApi(caminho, op = {}) {
+  if (!ctBase()) throw erroAv("O serviço de avaliações ainda não foi configurado.");
+  if (!navigator.onLine) throw erroAv("Sem internet: as avaliações precisam de conexão.");
+  const metodo = (op.method || "GET").toUpperCase();
+  const pedir = async forcar => {
+    let tk;
+    try { tk = await idTokenAssinatura(forcar, op.fundo); }
+    catch (e) { throw e?.ct ? erroAv(String(e.message).replace("os contratos", "as avaliações")) : e; }
+    const headers = { Authorization: "Bearer " + tk, ...(op.headers || {}) };
+    let body = op.body;
+    if (op.json !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(op.json); }
+    let res;
+    try { res = await fetch(ctBase() + caminho, { method: metodo, headers, body }); }
+    catch { throw erroAv("Sem conexão com o serviço de avaliações. Tente de novo quando o sinal voltar."); }
+    if (res.status === 401 && !forcar) return pedir(true);   // o login venceu no caminho: pega um novo uma vez
+    if (!res.ok) {
+      let msg = ""; try { msg = (await res.json()).erro || ""; } catch {}
+      throw erroAv(msg || `O serviço de avaliações não respondeu (código ${res.status}). Tente de novo daqui a pouco.`, res.status);
+    }
+    if (res.status === 204) return null;
+    try { return await res.json(); } catch { return null; }
+  };
+  if (metodo === "GET") return pedir(false);
+  graph.escrevendo = (graph.escrevendo || 0) + 1;  // enquanto grava, o app não recarrega sozinho para pegar uma versão nova
+  try { return await comGravacao(() => pedir(false)); } finally { graph.escrevendo--; }
+}
+
+/* ---------- contas (funções puras: dá para testar com números feitos à mão) ----------
+   Média de uma pergunta = média das notas 1–5 (0 = "não se aplica" fica de fora). Média do assunto = média de todas as notas 1–5 das
+   perguntas "nota" da seção. Nota geral = média de todas as notas 1–5. Carga horária = % de cada opção da 1ª pergunta "escolha" da
+   seção "carga". NPS = % de 9–10 − % de 0–6 (inteiro, de −100 a +100). Pontos a melhorar = as 3 perguntas "nota" de menor média
+   abaixo de 4,5 (com pelo menos 1 resposta). Cores: 4,5 ou mais verde; 3,5 ou mais âmbar; abaixo, vermelho (pela média arredondada a
+   uma casa, a mesma que aparece na tela). */
+const arred1Av = m => Math.round(m * 10) / 10;
+const corMediaAv = m => m == null ? "" : arred1Av(m) >= 4.5 ? "ok" : arred1Av(m) >= 3.5 ? "warn" : "crit";
+const fmtMediaAv = m => m == null ? "—" : arred1Av(m).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtNpsAv = v => v == null ? "—" : (v > 0 ? "+" : "") + v;
+const notaOkAv = v => Number.isInteger(v) && v >= 1 && v <= 5;
+const mediaAv = l => l.length ? l.reduce((s, x) => s + x, 0) / l.length : null;
+function perguntasAv(q) { return (q?.secoes || []).flatMap(s => (s.perguntas || []).map(p => ({ ...p, secao: s.id, secTit: s.titulo }))); }
+function mediaRespostaAv(r, q) { return mediaAv(perguntasAv(q).filter(p => p.tipo === "nota").map(p => r?.notas?.[p.id]).filter(notaOkAv)); }
+function resumoAv(resps, q) {
+  q = q || QUEST_AV_PADRAO; resps = resps || [];
+  const pergs = perguntasAv(q), notaQs = pergs.filter(p => p.tipo === "nota");
+  const valores = p => resps.map(r => r?.notas?.[p.id]).filter(notaOkAv);
+  const porPergunta = {}, ordem = {};
+  notaQs.forEach((p, i) => {
+    const v = valores(p); ordem[p.id] = i;
+    porPergunta[p.id] = { id: p.id, texto: p.texto, secao: p.secao, secTit: p.secTit, n: v.length, na: resps.filter(r => r?.notas?.[p.id] === 0).length, media: mediaAv(v) };
+  });
+  const porSecao = (q.secoes || []).map(s => {
+    const qs = notaQs.filter(p => p.secao === s.id); if (!qs.length) return null;
+    const v = qs.flatMap(valores); return { id: s.id, titulo: s.titulo, n: v.length, media: mediaAv(v) };
+  }).filter(Boolean);
+  const todas = notaQs.flatMap(valores);
+  const escolhas = {};
+  for (const p of pergs.filter(x => x.tipo === "escolha")) {
+    const cont = Object.fromEntries((p.opcoes || []).map(([k]) => [k, 0])); let n = 0;
+    for (const r of resps) { const v = r?.notas?.[p.id]; if (v in cont) { cont[v]++; n++; } }
+    escolhas[p.id] = { id: p.id, texto: p.texto, opcoes: p.opcoes || [], n, cont, pct: Object.fromEntries(Object.entries(cont).map(([k, c]) => [k, n ? Math.round(c / n * 100) : 0])) };
+  }
+  const pCarga = pergs.find(p => p.tipo === "escolha" && p.secao === "carga") || pergs.find(p => p.tipo === "escolha");
+  const pNps = pergs.find(p => p.tipo === "nps");
+  let nps = null;
+  if (pNps) {
+    const v = resps.map(r => r?.notas?.[pNps.id]).filter(x => Number.isInteger(x) && x >= 0 && x <= 10);
+    const prom = v.filter(x => x >= 9).length, detr = v.filter(x => x <= 6).length;
+    nps = { n: v.length, prom, neut: v.length - prom - detr, detr, valor: v.length ? Math.round((prom - detr) / v.length * 100) : null };
+  }
+  const melhorar = Object.values(porPergunta).filter(x => x.n >= 1 && arred1Av(x.media) < 4.5).sort((a, b) => a.media - b.media || ordem[a.id] - ordem[b.id]).slice(0, 3);
+  return { n: resps.length, geral: { n: todas.length, media: mediaAv(todas) }, porSecao, porPergunta, escolhas, carga: pCarga ? escolhas[pCarga.id] : null, nps, melhorar };
+}
+
+/* ---------- dados ---------- */
+const questDeAv = id => avDados.quest?.[id] || (id === QUEST_AV_PADRAO.id || !id ? QUEST_AV_PADRAO : null) || QUEST_AV_PADRAO;
+const linkAv = p => p.link || ctBase() + "/a/" + p.token;
+const abertaAv = p => !p.pend && p.status === "aberta" && (!p.aceita_ate || Date.parse(p.aceita_ate) > Date.now());
+const nRespAv = p => Math.max(p.n_respostas || 0, podeAvaliacoes() ? respostasDeAv([p]).length : 0);
+// as pesquisas: as do servidor e as da fila (criadas sem internet); quem não vê as respostas fica só com as suas
+function listaAv() {
+  const m = { ...avDados.pesq };
+  for (const p of minhasPendAv()) if (!m[p.id]) m[p.id] = p;
+  const todas = Object.values(m).filter(p => !avExcluidasAqui.has(p.id));
+  return podeAvaliacoes() ? todas : todas.filter(p => (p.criado_por || "").toLowerCase() === emailDe());
+}
+const pesqAv = id => avDados.pesq[id] || minhasPendAv().find(p => p.id === id) || null;
+function respostasDeAv(pesqs) {
+  const ids = new Set(pesqs.map(p => p.id));
+  return Object.values(avDados.resp || {}).filter(r => ids.has(r.pesquisa_id));
+}
+// o questionário das contas: o da versão mais nova entre as pesquisas (as perguntas com o mesmo id somam juntas)
+function questDasAv(pesqs) { const vs = [...new Set(pesqs.map(p => p.questionario || QUEST_AV_PADRAO.id))].sort(); return questDeAv(vs.at(-1)); }
+const notaPesqAv = p => { const rs = respostasDeAv([p]); if (!rs.length) return null; const q = questDeAv(p.questionario); return mediaAv(rs.flatMap(r => perguntasAv(q).filter(x => x.tipo === "nota").map(x => r.notas?.[x.id]).filter(notaOkAv))); };
+const SIT_AV = { aberta: ["Aberta", "andamento"], encerrada: ["Encerrada", "cancelada"], pend: ["Aguardando envio", "aberta"] };
+const sitAv = p => p.pend ? "pend" : abertaAv(p) ? "aberta" : "encerrada";
+const papelAv = (q, k) => (q.papeis || []).find(([c]) => c === k)?.[1]?.replace(/ \(.*\)$/, "") || k || "";
+const vistoAv = () => lerLS("vpx_av_visto_" + emailDe(), "");
+function marcarVistoAv() {
+  if (!podeAvaliacoes()) return;
+  const max = Object.values(avDados.resp || {}).reduce((m, r) => r.criado_em > m ? r.criado_em : m, vistoAv());
+  if (max) gravarLS("vpx_av_visto_" + emailDe(), max);
+}
+const novasAv = () => { const v = vistoAv(); return podeAvaliacoes() ? Object.values(avDados.resp || {}).filter(r => r.criado_em > v && !avExcluidasAqui.has(r.pesquisa_id)) : []; };
+
+// sincronização: só o que mudou desde a última vez ("agora" do servidor; o servidor já volta 5 min); ao abrir o app, a tela, a cada 60 s
+// com ela aberta, ao voltar para o app e quando a internet volta. Antes, manda a fila das criadas sem internet.
+async function sincronizarAv(forcar) {
+  if (!conta || !ctBase() || !navigator.onLine || !podeVerAv() || sincronizarAv.rodando) return;
+  if (!forcar && Date.now() - (sincronizarAv.quando || 0) < 20000) return;
+  sincronizarAv.rodando = true; sincronizarAv.quando = Date.now();
+  if (avDados.email !== emailDe()) avDados = { email: emailDe(), agora: "", quest: {}, pesq: {}, resp: {} };   // outra conta neste aparelho
+  let deNovo = false, mudou = false;
+  try {
+    await enviarPendAv(true);
+    const desde = avDados.agora || "";
+    let agora = "", srv = null, excluidas = [], cursores = null, completo = false;
+    for (let pag = 0; pag < 50; pag++) {            // em páginas: o servidor manda "mais" enquanto houver
+      // 1ª página: "desde" (o servidor volta 5 min); as seguintes: o cursor exato de cada lista (cada uma anda por conta própria)
+      const q = cursores ? "?" + ["p", "r", "e"].map(k => "apos_" + k + "=" + encodeURIComponent(cursores[k] ?? "")).join("&") : desde ? "?desde=" + encodeURIComponent(desde) : "";
+      const r = await avApi("/api/pesquisas" + q, { fundo: true });
+      if (!pag) { agora = r?.agora || ""; srv = { podeVer: !!r?.podeVer, podeCriar: !!r?.podeCriar, admin: !!r?.admin }; }
+      Object.assign(avDados.quest ||= {}, r?.questionarios || {});
+      const ps = r?.pesquisas || [], rs = r?.respostas || [], ex = r?.excluidas || [];
+      for (const p of ps) { if (avExcluidasAqui.has(p.id)) continue; avDados.pesq[p.id] = p; mudou = true; }
+      for (const x of rs) { if (avExcluidasAqui.has(x.pesquisa_id)) continue; avDados.resp[x.id] = x; mudou = true; }
+      excluidas.push(...ex);
+      if (!r?.mais) { completo = true; break; }
+      // próxima página: os cursores que o servidor mandou. Sem cursor (servidor antigo) ou sem andar: para SEM gravar o "agora",
+      // e a próxima sincronização relê o intervalo (repetir o que já veio não faz mal: o app guarda pelo id)
+      const c = r?.cursores;
+      if (!c || (cursores && ["p", "r", "e"].every(k => c[k] === cursores[k]))) break;
+      cursores = c;
+    }
+    for (const it of excluidas) { const id = typeof it === "string" ? it : it?.id; if (id && tirarPesqAv(id)) mudou = true; }
+    // quem passou a ver as respostas precisa da lista inteira (antes o servidor mandava só as suas pesquisas); quem deixou, fica só com as suas
+    if (srv?.podeVer && avDados.todos === false && avDados.agora) { avDados.agora = ""; deNovo = true; }
+    else if (agora && completo) avDados.agora = agora;
+    if (srv) {
+      avDados.todos = srv.podeVer; avDados.srv = srv;
+      if (!srv.podeVer) { if (Object.keys(avDados.resp).length) mudou = true; avDados.resp = {}; for (const [id, p] of Object.entries(avDados.pesq)) if ((p.criado_por || "").toLowerCase() !== emailDe()) delete avDados.pesq[id]; }
+    }
+    gravarAv(); sincronizarAv.erro = "";
+  } catch (e) { console.error("avaliações:", e); sincronizarAv.erro = e.message; }
+  finally { sincronizarAv.rodando = false; }
+  aoMudarAv(mudou);
+  if (deNovo) { sincronizarAv.quando = 0; setTimeout(() => sincronizarAv(true), 0); return; }
+  enviarPessoasAv();
+}
+// pesquisa excluída (aqui ou em outro aparelho): sai da lista, das respostas e da fila; o detalhe aberto volta para a lista
+function tirarPesqAv(id) {
+  const tinha = !!avDados.pesq[id] || pendAv().some(p => p.id === id);
+  delete avDados.pesq[id];
+  for (const [rid, r] of Object.entries(avDados.resp)) if (r.pesquisa_id === id) delete avDados.resp[rid];
+  const l = pendAv(); if (l.some(p => p.id === id)) gravarPendAv(l.filter(p => p.id !== id));
+  if (tinha && avTela?.det === id) { voltarListaAv(); aviso("Esta pesquisa foi excluída."); }
+  return tinha;
+}
+// a fila das pesquisas criadas sem internet: cada uma vai ao servidor (criar é idempotente pelo id: repetir não duplica)
+async function enviarPendAv(dentro) {
+  if (!conta || !ctBase() || !navigator.onLine || enviarPendAv.rodando) return;
+  let l = minhasPendAv(); if (!l.length) return;   // só as desta conta (aparelho usado por mais de uma pessoa: cada uma manda as suas)
+  enviarPendAv.rodando = true;
+  let mudou = false;
+  try {
+    for (const p of l.slice()) {
+      try {
+        const r = await avApi("/api/pesquisas", { method: "POST", fundo: true,
+          json: { id: p.id, token: p.token, questionario: p.questionario, cliente: p.cliente, titulo: p.titulo, dados: p.dados, dias: p.dias || 60 } });
+        const n = r?.pesquisa || r;
+        if (n?.id) avDados.pesq[n.id] = n;
+        l = pendAv().filter(x => x.id !== p.id); gravarPendAv(l); mudou = true;
+      } catch (e) {
+        if (!e.status) break;                      // sem conexão: tenta depois
+        l = pendAv(); const x = l.find(y => y.id === p.id); if (!x) continue;
+        if (e.status === 410) { l = l.filter(y => y.id !== p.id); aviso(`A pesquisa "${p.titulo} - ${p.cliente}" foi excluída.`); }
+        else if (e.status === 409) {                // id ou token já usados por outra pesquisa (muito raro): gera de novo e tenta na próxima vez
+          const velho = x.id; x.id = b32Av(16); x.token = b32Av(12); x.link = ""; x.erro = "O link mudou: mande o link novo.";
+          if (avTela?.det === velho) avTela.det = x.id;
+        } else if (e.status !== 429 && e.status < 500) x.erro = e.message;   // recusada (formato, sem permissão): fica com a mensagem
+        gravarPendAv(l); mudou = true;
+      }
+    }
+  } finally { enviarPendAv.rodando = false; }
+  if (mudou) { gravarAv(); if (!dentro) aoMudarAv(true); }
+}
+// quem pode criar pesquisas sem conta da VPX (convidados com a Brigada) e quem vê as respostas: o servidor não lê o OneDrive, então o
+// administrador fixo manda a lista quando as permissões são lidas ou salvas (só quando mudou)
+async function enviarPessoasAv() {
+  if (!conta || !ehAdminFixo() || !perm || !ctBase() || !navigator.onLine) return;
+  const rec = perm.recusados || [], conv = (em, u) => !emailVpx(em) || !!u?.convidado;
+  const funcs = u => u?.admin ? TODAS_FUNCOES : u?.funcoes || padraoDe(perm) || [];
+  const us = Object.entries(perm.usuarios || {}).filter(([em]) => !rec.includes(em));
+  const criar = us.filter(([em, u]) => conv(em, u) && funcs(u).includes("trein")).map(([em]) => em.toLowerCase()).sort();
+  const ver = us.filter(([, u]) => u?.admin || u?.funcoes?.includes("avaliacoes")).map(([em]) => em.toLowerCase()).sort();
+  const chave = ctBase() + "|" + criar.join(",") + "|" + ver.join(",");
+  if (lerLS("vpx_av_pessoas", "") === chave || enviarPessoasAv.rodando) return;
+  enviarPessoasAv.rodando = true;
+  try { await avApi("/api/pesquisas/pessoas", { method: "PUT", json: { criar, ver }, fundo: true }); gravarLS("vpx_av_pessoas", chave); }
+  catch (x) { console.error("avaliações: lista de quem cria e vê", x); }
+  finally { enviarPessoasAv.rodando = false; }
+}
+const redesAv = redesenhoSeguro("tela-av", () => desenharAv());
+function aoMudarAv(mudou = true) {
+  if (!conta) return;
+  if (!$("tela-av").hidden) redesAv();
+  if (!mudou) return;
+  if (secao === "inicio") redesenharInicio();
+  if (secao === "cliente") redesenharCliente();
+}
+
+// criar: o objeto já com a cara do que o servidor devolve (pend = ainda não chegou lá)
+function criarPesquisaAv({ cliente, titulo, dados, dias = 60 }) {
+  const agora = new Date().toISOString(), t = s => String(s ?? "").trim().slice(0, 120);
+  const d = { treinamento: t(dados.treinamento), data: dados.data || dataISO(), carga: t(dados.carga), local: t(dados.local),
+    participantes: Math.max(0, Math.min(500, parseInt(dados.participantes, 10) || 0)), instrutor: t(dados.instrutor), instrutor_email: t(dados.instrutor_email).toLowerCase(), rt: t(dados.rt) };
+  const p = { id: b32Av(16), token: b32Av(12), link: "", questionario: QUEST_AV_PADRAO.id, cliente: t(cliente), titulo: t(titulo), dados: d, dias,
+    status: "aberta", aceita_ate: new Date(Date.now() + dias * 864e5).toISOString(), criado_por: emailDe(), criado_por_nome: conta?.name || emailDe(),
+    criado_em: agora, atualizado_em: agora, n_respostas: 0, ultima_resposta: null, envios: [], pend: true };
+  const l = pendAv(); l.push(p); gravarPendAv(l);
+  aoMudarAv(true);
+  enviarPendAv();
+  return p;
+}
+// tela de sucesso do treinamento: cria a pesquisa daquele treinamento (ou reaproveita a já criada) e abre o detalhe
+function dadosDoTreinAv(t) {
+  const m = TREINAMENTOS[t.modelo];
+  return { treinamento: t.titulo || m?.titulo || t.curto || "", data: t.data || dataISO(), carga: t.ch || m?.ch || "", local: t.local || "", participantes: t.nPart || 0,
+    instrutor: t.instrutor || nomeColaborador(), instrutor_email: t.instrutor_email || emailDe(), rt: t.rt || "" };
+}
+function avaliarTreinamento(t) {
+  if (!t) return;
+  if (!podeCriarAv()) { aviso("Peça ao administrador para liberar a Brigada no app.", true); return; }
+  if (!ctBase()) { aviso("O serviço de avaliações ainda não foi configurado.", true); return; }
+  const dados = dadosDoTreinAv(t);
+  const ja = listaAv().find(p => p.cliente === t.cliente && p.dados?.data === dados.data && p.dados?.treinamento === dados.treinamento.slice(0, 120)
+    && (p.dados?.instrutor_email || "") === dados.instrutor_email.toLowerCase());
+  const p = ja || criarPesquisaAv({ cliente: t.cliente, titulo: t.curto || dados.treinamento, dados });
+  abrirAvaliacoes({ pesquisa: p.id });
+}
+
+/* ---------- tela: resultados e pesquisas (tabela com os filtros no título das colunas) ---------- */
+const avSt = { f: {}, ordem: { col: "data", desc: true } };
+const mesAv = p => (p.dados?.data || (p.criado_em || "").slice(0, 10)).slice(0, 7);
+const uniqOpsAv = (l, f, vazio) => [...new Set(l.map(f))].sort((a, b) => String(a).localeCompare(String(b), "pt-BR")).map(v => [v, v || vazio]);
+const FC_AV = {
+  id: "av", st: avSt, principal: "tit", redesenhar: () => desenharAv(),
+  filtros: {
+    trein: { rot: "Treinamento", todos: "Todos", ok: (p, v) => (p.titulo || "") === v, ops: l => uniqOpsAv(l, p => p.titulo || "", "(sem nome)") },
+    cli: { rot: "Cliente", todos: "Todos", ok: (p, v) => (p.cliente || "") === v, ops: l => uniqOpsAv(l, p => p.cliente || "", "(sem cliente)") },
+    data: { rot: "Data", todos: "Todos os períodos", ok: (p, v) => mesAv(p).startsWith(v),
+      ops: l => { const ms = [...new Set(l.map(mesAv).filter(Boolean))].sort().reverse(); return [...new Set(ms.map(m => m.slice(0, 4)))].map(a => [a, "Ano de " + a]).concat(ms.map(m => [m, nomeMesNf(m)])); } },
+    instr: { rot: "Instrutor", todos: "Todos", ok: (p, v) => (p.dados?.instrutor || "") === v, ops: l => uniqOpsAv(l, p => p.dados?.instrutor || "", "(sem instrutor)") },
+    resp: { rot: "Respostas", todos: "Todas", ok: (p, v) => v === "com" ? nRespAv(p) > 0 : nRespAv(p) === 0, ops: () => [["com", "Com respostas"], ["sem", "Sem respostas"]] },
+    nota: { rot: "Nota", todos: "Todas", ok: (p, v) => { const c = corMediaAv(notaPesqAv(p)); return v === "sem" ? !c : c === v; },
+      ops: () => [["ok", "4,5 ou mais"], ["warn", "De 3,5 a 4,4"], ["crit", "Abaixo de 3,5"], ["sem", "Sem nota"]] },
+    sit: { rot: "Situação", todos: "Todas", ok: (p, v) => sitAv(p) === v, ops: () => Object.entries(SIT_AV).map(([k, [t]]) => [k, t]) }
+  },
+  colunas: []
+};
+function colunasAv(vendo) {
+  return [
+    { col: "tit", rot: "Treinamento", cls: "av-c-tit", filtros: ["trein"], ordenar: [["A → Z", false], ["Z → A", true]] },
+    { col: "cli", rot: "Cliente", cls: "av-c-cli tar-so-pc", filtros: ["cli"], ordenar: [["A → Z", false], ["Z → A", true]] },
+    { col: "data", rot: "Data", cls: "av-c-data tar-so-pc", filtros: ["data"], ordenar: [["Mais recente primeiro", true], ["Mais antigo primeiro", false]] },
+    { col: "instr", rot: "Instrutor", cls: "av-c-instr tar-so-pc", filtros: ["instr"], ordenar: [["A → Z", false], ["Z → A", true]] },
+    { col: "resp", rot: "Resp.", cls: "av-c-resp", filtros: ["resp"], ordenar: [["Mais respostas primeiro", true], ["Menos respostas primeiro", false]] },
+    ...(vendo ? [{ col: "nota", rot: "Nota", cls: "av-c-nota", filtros: ["nota"], ordenar: [["Menor nota primeiro", false], ["Maior nota primeiro", true]] }] : []),
+    { col: "sit", rot: "Situação", cls: "av-c-sit" + (vendo ? " tar-so-pc" : ""), filtros: ["sit"], ordenar: [["Abertas primeiro", false], ["Encerradas primeiro", true]] }
+  ];
+}
+const ORD_SIT_AV = { pend: 0, aberta: 1, encerrada: 2 };
+const COLS_AV = { tit: p => p.titulo || "", cli: p => p.cliente || null, data: p => p.dados?.data || (p.criado_em || "").slice(0, 10) || null, instr: p => p.dados?.instrutor || null,
+  resp: p => nRespAv(p), nota: p => notaPesqAv(p), sit: p => ORD_SIT_AV[sitAv(p)] };
+function compAv(a, b) {
+  const o = avSt.ordem, f = COLS_AV[o.col] || COLS_AV.data, x = f(a), y = f(b);
+  if ((x == null) !== (y == null)) return x == null ? 1 : -1;
+  let r = x == null ? 0 : typeof x === "number" ? x - y : String(x).localeCompare(String(y), "pt-BR");
+  if (o.desc) r = -r;
+  return r || (b.criado_em || "").localeCompare(a.criado_em || "");
+}
+function abrirAvaliacoes(op = {}) {
+  if (!conta) return;
+  if (!podeVerAv()) { aviso("As avaliações dos treinamentos são liberadas pelo administrador.", true); return; }
+  const jaAberta = !$("tela-av").hidden;
+  if (jaAberta) fecharAv(false);
+  avTela = { vista: podeAvaliacoes() ? "res" : "pesq", det: null, novo: null, direto: !!(op.pesquisa || op.novo), abertas: new Set(), maisCom: false };
+  $("av-busca").value = "";
+  limparFC(FC_AV);
+  if (op.cliente) escolherFC(FC_AV, "cli", op.cliente);
+  $("tela-av").hidden = false;
+  $("tela-av").querySelector(".avcb-corpo").scrollTop = 0; delete rolLista["tela-av"];
+  document.body.style.overflow = "hidden";
+  if (jaAberta && history.state?.av) history.replaceState({ av: true }, ""); else history.pushState({ av: true }, "");   // o "voltar" do celular fecha a tela
+  if (op.pesquisa) abrirDetAv(op.pesquisa);
+  else if (op.novo) novoAv(op.novo === true ? {} : op.novo);
+  else desenharAv(true);
+  marcarVistoAv();
+  sincronizarAv(true);
+  clearInterval(avTimer);
+  avTimer = setInterval(() => { if ($("tela-av").hidden) clearInterval(avTimer); else sincronizarAv(true); }, 60000);
+}
+function fecharAv(voltar = true) {
+  if ($("tela-av").hidden) return;
+  const passos = ["av", "avSub", "avQr"].filter(k => history.state?.[k]).length;
+  fecharQrAv(false);
+  $("tela-av").hidden = true;
+  clearInterval(avTimer);
+  if ($("menu-op")) $("menu-op").hidden = true;
+  marcarVistoAv();
+  avTela = null;
+  document.body.style.overflow = [...document.querySelectorAll(".tela-avcb")].some(t => !t.hidden && !t.classList.contains("como-secao")) ? "hidden" : "";
+  if (voltar && passos) history.go(-passos);
+  if (secao === "inicio") redesenharInicio();   // o cartão "avaliações novas" sai
+}
+const novoComAlgoAv = () => !!avTela?.novo?.mexeu;
+function voltarListaAv() {
+  if (!avTela) return;
+  if (avTela.direto) { fecharAv(); return; }
+  fecharQrAv(false);                               // o QR aberto por cima fecha junto (o passo dele sai do histórico logo abaixo)
+  if (history.state?.avSub) { history.go(history.state.avQr ? -2 : -1); return; }   // o popstate volta para a lista
+  avTela.det = avTela.novo = null; desenharAv(true); reporRol("tela-av");
+}
+async function sairNovoAv() {
+  if (novoComAlgoAv() && !(await confirmarApagar("Sair sem criar a pesquisa?", "O que foi preenchido não fica guardado.", "Sair sem criar", "Continuar"))) return;
+  if (avTela?.novo) avTela.novo.mexeu = false;
+  voltarListaAv();
+}
+function desenharAv(forcar) {
+  pintarMenuSub();
+  if ($("tela-av").hidden || !avTela) return;
+  const sub = !!(avTela.det || avTela.novo), vendo = podeAvaliacoes();
+  $("av-lista-tela").hidden = sub; $("av-sub").hidden = !sub;
+  $("tela-av").classList.toggle("com-nav", !sub);
+  $("tela-av").classList.toggle("av-estreita", sub);   // computador: pesquisa e formulário numa coluna de 760 px
+  $("av-novo").hidden = sub || !podeCriarAv() || !ctBase();
+  $("av-titulo").textContent = avTela.novo ? "Nova pesquisa" : avTela.det ? "Pesquisa" : "Avaliações";
+  if (!sub) $("av-titulo").appendChild(el("span", "av-tit-longo", " dos treinamentos"));
+  $("av-voltar").textContent = sub && !avTela.direto ? "‹ Avaliações" : "‹ Voltar";
+  $("av-voltar").classList.toggle("voltar-lista", !sub);   // aberta pelo menu lateral do computador: sem "‹ Voltar" na lista
+  if (avTela.novo) { if (forcar) desenharNovoAv(); return; }   // as sincronizações não refazem o formulário (o que está sendo digitado fica)
+  if (avTela.det) { desenharDetAv(); return; }
+  // lista
+  if (!vendo) avTela.vista = "pesq";
+  const base = listaAv(), q = semAcento($("av-busca").value.trim());
+  avVisiveis = filtrarFC(FC_AV, base.filter(p => !q || semAcento([p.titulo, p.cliente, p.dados?.treinamento, p.dados?.instrutor, p.dados?.local, p.criado_por_nome].filter(Boolean).join(" ")).includes(q))).sort(compAv);
+  const vs = $("av-vistas"); vs.innerHTML = ""; vs.hidden = !vendo;
+  if (vendo) for (const [k, rot] of [["res", "Resultados"], ["pesq", `Pesquisas (${avVisiveis.length})`]]) {
+    const b = el("button", "", rot); b.type = "button"; b.setAttribute("aria-pressed", String(avTela.vista === k));
+    b.onclick = () => { avTela.vista = k; desenharAv(); };
+    vs.appendChild(b);
+  }
+  const erro = sincronizarAv.erro;
+  $("av-estado").textContent = !ctBase() ? "O serviço de avaliações ainda não foi configurado."
+    : sincronizarAv.rodando && !avDados.agora ? "Carregando…" : [erro, !navigator.onLine && "sem internet: mostrando a última cópia"].filter(Boolean).join(" · ");
+  const at = etiquetasFC(FC_AV);
+  $("av-fil-at").replaceChildren(...(at ? [at] : []));
+  const filtrando = !!at || !!q;
+  $("av-res").hidden = avTela.vista !== "res"; $("av-pesq").hidden = avTela.vista === "res";
+  if (avTela.vista === "res") desenharResAv(avVisiveis, base, filtrando);
+  // tabela (montada também na vista de resultados: os filtros moram no título das colunas)
+  FC_AV.colunas = colunasAv(vendo);
+  const cab = $("av-cab"), chave = JSON.stringify([avSt.f, avSt.ordem, vendo]);
+  if (cab.dataset.k !== chave || !cab.firstChild) { cab.replaceChildren(cabecalhoFC(FC_AV)); cab.dataset.k = chave; }
+  const n = avVisiveis.length, nr = avVisiveis.reduce((s, p) => s + nRespAv(p), 0), res = $("av-resumo");
+  res.textContent = `${n} pesquisa${n === 1 ? "" : "s"}${n !== base.length ? ` de ${base.length}` : ""} · ${nr} resposta${nr === 1 ? "" : "s"}`;
+  $("av-corpo").replaceChildren(...avVisiveis.map(p => linhaAv(p, vendo)));
+  if (!n && filtrando && base.length) {
+    const tr = el("tr", "fc-vazia"), td = el("td", "", "Nenhuma pesquisa com esses filtros.");
+    td.colSpan = FC_AV.colunas.length; tr.appendChild(td); $("av-corpo").appendChild(tr);
+  }
+  $("av-tab").hidden = !n && !(filtrando && base.length);
+  const vz = $("av-vazio"); vz.hidden = !!n || (filtrando && !!base.length);
+  vz.replaceChildren(vazio("avaliacao", "Nenhuma pesquisa ainda", podeCriarAv() ? "Depois de salvar um treinamento de brigada, toque em \"Enviar avaliação ao cliente\". Ou use \"+ Nova\" aqui." : "As pesquisas criadas pela equipe aparecem aqui."));
+  $("av-aviso-resp").hidden = vendo;
+  $("av-xlsx").hidden = !vendo || !respostasDeAv(avVisiveis).length;
+  $("av-exp").hidden = !n;
+}
+function linhaAv(p, vendo) {
+  const s = sitAv(p), [st, cls] = SIT_AV[s], tr = el("tr", s === "encerrada" ? "av-enc" : ""); tr.tabIndex = 0;
+  const t = el("td", "av-c-tit");
+  t.appendChild(el("span", "orc-cli", p.titulo || "(sem nome)"));
+  const sub = el("small", "orc-sub av-sub-cel", [p.cliente, p.dados?.data && dataCurta(p.dados.data)].filter(Boolean).join(" · "));
+  if (vendo) { sub.append(" "); sub.appendChild(el("span", "os-st " + cls, st)); }
+  t.appendChild(sub);
+  const n = nRespAv(p), nt = vendo ? notaPesqAv(p) : null;
+  const rc = el("td", "av-c-resp", String(n)); if (!n) rc.classList.add("av-zero");
+  const cel = [t, el("td", "av-c-cli tar-so-pc", p.cliente || "—"), el("td", "av-c-data tar-so-pc", p.dados?.data ? dataBRde(p.dados.data) : "—"), el("td", "av-c-instr tar-so-pc", p.dados?.instrutor || "—"), rc];
+  if (vendo) { const c = el("td", "av-c-nota"); c.appendChild(el("span", "av-nota " + corMediaAv(nt), fmtMediaAv(nt))); cel.push(c); }
+  const sc = el("td", "av-c-sit" + (vendo ? " tar-so-pc" : "")); sc.appendChild(el("span", "os-st " + cls, st)); cel.push(sc);
+  tr.append(...cel);
+  tr.onclick = () => abrirDetAv(p.id);
+  tr.onkeydown = ev => { if (ev.key === "Enter" && ev.target === tr) abrirDetAv(p.id); };
+  return tr;
+}
+// os números de um conjunto de respostas: cartões, médias por assunto com barras, carga horária e pontos a melhorar
+function blocoResumoAv(resps, q, op = {}) {
+  const R = resumoAv(resps, q), f = document.createDocumentFragment();
+  const cards = el("div", "av-cards");
+  const card = (rot, val, cls, sub, tit) => { const c = el("div", "av-card " + (cls || "")); c.append(el("small", "", rot), el("b", "", val)); if (sub) c.appendChild(el("span", "", sub)); if (tit) c.title = tit; cards.appendChild(c); };
+  card("Respostas", String(R.n), "", op.sub || "");
+  card("Nota geral", fmtMediaAv(R.geral.media), corMediaAv(R.geral.media), "de 1 a 5");
+  if (R.nps) card("NPS (indicação)", fmtNpsAv(R.nps.valor), R.nps.valor == null ? "" : R.nps.valor >= 50 ? "ok" : R.nps.valor >= 0 ? "warn" : "crit",
+    R.nps.n ? `${R.nps.prom} promotor${R.nps.prom === 1 ? "" : "es"} · ${R.nps.neut} neutro${R.nps.neut === 1 ? "" : "s"} · ${R.nps.detr} detrator${R.nps.detr === 1 ? "" : "es"}` : "",
+    "% de notas 9 e 10 menos % de notas de 0 a 6");
+  if (R.carga) card("Carga horária", R.carga.n ? `${R.carga.pct.adequada ?? 0}%` : "—", R.carga.n ? (R.carga.pct.adequada >= 70 ? "ok" : R.carga.pct.adequada >= 50 ? "warn" : "crit") : "", R.carga.n ? "acharam adequada" : "");
+  f.appendChild(cards);
+  if (!R.n) return f;
+  // médias por assunto
+  f.appendChild(el("p", "hub-rot", "Médias por assunto"));
+  const bs = el("div", "av-barras");
+  for (const s of R.porSecao) {
+    const l = el("div", "av-barra " + corMediaAv(s.media));
+    l.appendChild(el("span", "av-barra-rot", s.titulo));
+    const tr = el("span", "av-barra-tr"), fi = el("span", "av-barra-fi"); fi.style.width = s.media == null ? "0" : (s.media / 5 * 100).toFixed(1) + "%"; tr.appendChild(fi);
+    l.append(tr, el("b", "", fmtMediaAv(s.media)));
+    l.setAttribute("role", "img"); l.setAttribute("aria-label", `${s.titulo}: ${fmtMediaAv(s.media)} de 5`);
+    bs.appendChild(l);
+  }
+  f.appendChild(bs);
+  // carga horária: curta / adequada / longa numa barra só
+  if (R.carga?.n) {
+    f.appendChild(el("p", "hub-rot", "A carga horária foi"));
+    const w = el("div", "av-carga"), bar = el("div", "av-carga-bar"), leg = el("div", "av-carga-leg");
+    for (const [k, rot] of R.carga.opcoes) {
+      const pc = R.carga.pct[k] || 0, c = R.carga.cont[k] || 0;
+      if (pc) { const s = el("span", "av-cg-" + k); s.style.width = pc + "%"; s.title = `${rot}: ${c}`; bar.appendChild(s); }
+      const i = el("span", "av-cg-i av-cg-" + k + "-i"); i.append(el("i", "av-cg-" + k), `${rot}: ${pc}% (${c})`); leg.appendChild(i);
+    }
+    bar.setAttribute("role", "img"); bar.setAttribute("aria-label", R.carga.opcoes.map(([k, rot]) => `${rot} ${R.carga.pct[k] || 0}%`).join(", "));
+    w.append(bar, leg); f.appendChild(w);
+  }
+  // pontos a melhorar
+  f.appendChild(el("p", "hub-rot", "Pontos a melhorar"));
+  if (!R.melhorar.length) f.appendChild(el("p", "laudo-dica av-sem-melhorar", "Nenhum item com média abaixo de 4,5."));
+  else {
+    const ol = el("ol", "av-melhorar");
+    for (const x of R.melhorar) {
+      const li = el("li", "av-mel " + corMediaAv(x.media));
+      const tx = el("span", "av-mel-tx"); tx.append(el("b", "", x.texto), el("small", "", `${x.secTit} · ${x.n} resposta${x.n === 1 ? "" : "s"}`));
+      li.append(tx, el("span", "av-nota " + corMediaAv(x.media), fmtMediaAv(x.media)));
+      ol.appendChild(li);
+    }
+    f.appendChild(ol);
+  }
+  return f;
+}
+// a vista "Resultados": resumo das pesquisas filtradas, por instrutor, por treinamento e os comentários
+function desenharResAv(vis, base, filtrando) {
+  const w = $("av-res"); w.innerHTML = "";
+  const resps = respostasDeAv(vis), q = questDasAv(vis);
+  if (!resps.length) {
+    w.appendChild(vazio("avaliacao", base.length ? (filtrando ? "Nenhuma resposta com esses filtros" : "Nenhuma resposta ainda") : "Nenhuma pesquisa ainda",
+      base.length ? "Mande o link da pesquisa ao cliente (WhatsApp, e-mail ou QR code). As respostas aparecem aqui." : podeCriarAv() ? "Depois de salvar um treinamento de brigada, toque em \"Enviar avaliação ao cliente\". Ou use \"+ Nova\" aqui." : "As pesquisas criadas pela equipe aparecem aqui."));
+    return;
+  }
+  w.appendChild(blocoResumoAv(resps, q, { sub: `${vis.length} pesquisa${vis.length === 1 ? "" : "s"}` }));
+  // por instrutor e por treinamento: tocar filtra
+  const grupos = (titulo, chave, nomeDe, secId) => {
+    const m = new Map();
+    for (const p of vis) { const k = nomeDe(p) || ""; if (!m.has(k)) m.set(k, []); m.get(k).push(p); }
+    const linhas = [...m].map(([k, ps]) => { const rs = respostasDeAv(ps), R = resumoAv(rs, q); return { k, ps, rs, R, sec: secId ? R.porSecao.find(s => s.id === secId) : null }; })
+      .filter(x => x.rs.length).sort((a, b) => (b.R.geral.media ?? -1) - (a.R.geral.media ?? -1) || a.k.localeCompare(b.k, "pt-BR"));
+    if (!linhas.length) return;
+    w.appendChild(el("p", "hub-rot", titulo));
+    const l = el("div", "av-grupos");
+    for (const x of linhas) {
+      const b = el("button", "av-grupo"); b.type = "button";
+      const tx = el("span", "av-grupo-tx"); tx.appendChild(el("b", "", x.k || "(sem nome)"));
+      tx.appendChild(el("small", "", [`${x.rs.length} resposta${x.rs.length === 1 ? "" : "s"} em ${x.ps.length} pesquisa${x.ps.length === 1 ? "" : "s"}`,
+        x.sec && `${x.sec.titulo}: ${fmtMediaAv(x.sec.media)}`, x.R.carga?.n && `carga adequada ${x.R.carga.pct.adequada || 0}%`, x.R.nps?.n && `NPS ${fmtNpsAv(x.R.nps.valor)}`].filter(Boolean).join(" · ")));
+      b.append(tx, el("span", "av-nota " + corMediaAv(x.R.geral.media), fmtMediaAv(x.R.geral.media)));
+      const ligado = String(avSt.f[chave] ?? "") === x.k;
+      b.setAttribute("aria-pressed", String(ligado)); b.title = ligado ? "Tirar o filtro" : "Ver só " + (x.k || "estes");
+      b.onclick = () => { escolherFC(FC_AV, chave, ligado ? "" : x.k); desenharAv(); };
+      l.appendChild(b);
+    }
+    w.appendChild(l);
+  };
+  grupos("Por instrutor", "instr", p => p.dados?.instrutor, "instrutor");
+  grupos("Por treinamento", "trein", p => p.titulo, null);
+  // comentários: os mais novos primeiro
+  const pergT = perguntasAv(q).filter(p => p.tipo === "texto"), porId = Object.fromEntries(vis.map(p => [p.id, p]));
+  const com = resps.filter(r => pergT.some(p => (r.textos?.[p.id] || "").trim())).sort((a, b) => (b.criado_em || "").localeCompare(a.criado_em || ""));
+  if (com.length) {
+    w.appendChild(el("p", "hub-rot", `Comentários (${com.length})`));
+    const l = el("div", "av-coms"), max = avTela.maisCom ? 60 : 5;
+    for (const r of com.slice(0, max)) l.appendChild(comentarioAv(r, porId[r.pesquisa_id], pergT, q));
+    w.appendChild(l);
+    if (com.length > 5) { const b = el("button", "laudo-link", avTela.maisCom ? "Mostrar menos" : `Ver mais comentários (${Math.min(com.length, 60) - 5})`); b.type = "button"; b.onclick = () => { avTela.maisCom = !avTela.maisCom; desenharAv(); }; w.appendChild(b); }
+  }
+}
+function comentarioAv(r, p, pergT, q) {
+  const c = el("div", "av-com");
+  for (const x of pergT) { const t = (r.textos?.[x.id] || "").trim(); if (!t) continue; const d = el("p", "av-com-t"); d.append(el("small", "", ROT_TEXTO_AV[x.id] || x.texto), t); c.appendChild(d); }
+  const nt = mediaRespostaAv(r, q), pe = el("div", "av-com-pe");
+  pe.append(el("span", "", [papelAv(q, r.papel), r.nome, p && [p.titulo, p.cliente].filter(Boolean).join(" - "), dataCurtaCt(r.criado_em)].filter(Boolean).join(" · ")));
+  if (nt != null) pe.appendChild(el("span", "av-nota " + corMediaAv(nt), fmtMediaAv(nt)));
+  c.appendChild(pe);
+  if (p && !avTela.det) { c.tabIndex = 0; c.classList.add("av-com-lk"); c.onclick = () => abrirDetAv(p.id); c.onkeydown = e => { if (e.key === "Enter") abrirDetAv(p.id); }; c.title = "Abrir a pesquisa"; }
+  return c;
+}
+function defPdfAv() {
+  desenharAv();
+  const vendo = podeAvaliacoes(), busca = $("av-busca").value.trim(), resps = vendo ? respostasDeAv(avVisiveis) : [], q = questDasAv(avVisiveis), R = resumoAv(resps, q);
+  const COR = { ok: "ok", warn: "warn", crit: "crit" }, SC = { aberta: "azul", encerrada: "apag", pend: "warn" };
+  const nota = vendo && R.n ? [
+    "Médias por assunto: " + R.porSecao.map(s => `${s.titulo} ${fmtMediaAv(s.media)}`).join("; ") + ".",
+    R.carga?.n ? "Carga horária: " + R.carga.opcoes.map(([k, rot]) => `${rot.toLowerCase()} ${R.carga.pct[k] || 0}%`).join(", ") + "." : "",
+    R.melhorar.length ? "Pontos a melhorar: " + R.melhorar.map(x => `${x.texto} (${x.secTit}, ${fmtMediaAv(x.media)})`).join("; ") + "." : "Pontos a melhorar: nenhum item com média abaixo de 4,5."
+  ].filter(Boolean).join("\n") : vendo ? "" : "As respostas ficam com a administração.";
+  return { titulo: "Avaliações dos treinamentos", nome: "Avaliações dos treinamentos", paisagem: true,
+    filtros: [busca && `Busca: "${busca}"`, ...textosFiltrosFC(FC_AV)],
+    resumo: vendo ? [["Pesquisas", String(avVisiveis.length)], ["Respostas", String(R.n)], ["Nota geral", fmtMediaAv(R.geral.media), COR[corMediaAv(R.geral.media)]],
+      ["NPS", fmtNpsAv(R.nps?.valor ?? null)], ["Carga horária adequada", R.carga?.n ? (R.carga.pct.adequada || 0) + "%" : "-"]]
+      : [["Pesquisas", String(avVisiveis.length)], ["Respostas", String(avVisiveis.reduce((s, p) => s + nRespAv(p), 0))]],
+    colunas: [{ t: "Treinamento", w: 2 }, { t: "Cliente", w: 2.2 }, { t: "Data", w: 1 }, { t: "Instrutor", w: 1.8 }, { t: "Respostas", w: 1, al: "c" },
+      ...(vendo ? [{ t: "Nota", w: 0.8, al: "c" }, { t: "NPS", w: 0.8, al: "c" }] : []), { t: "Situação", w: 1.3 }],
+    linhas: avVisiveis.map(p => {
+      const s = sitAv(p), rs = vendo ? respostasDeAv([p]) : [], Rp = vendo ? resumoAv(rs, questDeAv(p.questionario)) : null;
+      return { c: [p.titulo, p.cliente || "-", p.dados?.data ? dataBRde(p.dados.data) : "-", p.dados?.instrutor || "-", String(nRespAv(p)),
+        ...(vendo ? [{ t: fmtMediaAv(Rp.geral.media), cor: COR[corMediaAv(Rp.geral.media)] }, fmtNpsAv(Rp.nps?.valor ?? null)] : []), { t: SIT_AV[s][0], cor: SC[s] }] };
+    }),
+    nota };
+}
+const pdfAv = () => relatorioPDF(defPdfAv());
+// planilha: uma linha por resposta (com as notas de cada pergunta) + as pesquisas
+async function exportarAv() {
+  try {
+    if (!window.XLSX) await carregarScript(SHEETJS);
+    desenharAv();
+    const q = questDasAv(avVisiveis), pergs = perguntasAv(q), porId = Object.fromEntries(avVisiveis.map(p => [p.id, p]));
+    const resps = respostasDeAv(avVisiveis).sort((a, b) => (porId[a.pesquisa_id]?.dados?.data || "").localeCompare(porId[b.pesquisa_id]?.dados?.data || "") || (a.criado_em || "").localeCompare(b.criado_em || ""));
+    const valor = (p, v) => p.tipo === "nota" ? (v === 0 ? "Não se aplica" : notaOkAv(v) ? v : "") : p.tipo === "escolha" ? ((p.opcoes || []).find(([k]) => k === v)?.[1] || v || "") : p.tipo === "nps" ? (Number.isInteger(v) ? v : "") : v || "";
+    const l1 = [["Treinamento", "Cliente", "Data do treinamento", "Instrutor", "Respondida em", "Participou como", "Nome", ...pergs.map(p => `${p.secTit}: ${p.texto}`), "Nota geral da resposta"]];
+    for (const r of resps) {
+      const p = porId[r.pesquisa_id] || {}, nt = mediaRespostaAv(r, q);
+      l1.push([p.titulo || "", p.cliente || "", p.dados?.data ? dataBRde(p.dados.data) : "", p.dados?.instrutor || "", dataHoraCt(r.criado_em), papelAv(q, r.papel), r.nome || "",
+        ...pergs.map(x => valor(x, x.tipo === "texto" ? r.textos?.[x.id] : r.notas?.[x.id])), nt == null ? "" : arred1Av(nt)]);
+    }
+    const ws = XLSX.utils.aoa_to_sheet(l1);
+    ws["!cols"] = [22, 26, 12, 22, 18, 22, 22, ...pergs.map(p => ({ wch: p.tipo === "texto" ? 40 : 14 })), 12].map(w => typeof w === "number" ? { wch: w } : w);
+    const l2 = [["Treinamento", "Cliente", "Data", "Carga horária", "Instrutor", "Local", "Participantes", "Respostas", "Nota geral", "NPS", "Carga horária adequada (%)", "Situação", "Criada por", "Link"]];
+    for (const p of avVisiveis) {
+      const R = resumoAv(respostasDeAv([p]), questDeAv(p.questionario));
+      l2.push([p.titulo || "", p.cliente || "", p.dados?.data ? dataBRde(p.dados.data) : "", p.dados?.carga || "", p.dados?.instrutor || "", p.dados?.local || "", p.dados?.participantes || "",
+        nRespAv(p), R.geral.media == null ? "" : arred1Av(R.geral.media), R.nps?.valor ?? "", R.carga?.n ? R.carga.pct.adequada || 0 : "", SIT_AV[sitAv(p)][0], p.criado_por_nome || p.criado_por || "", linkAv(p)]);
+    }
+    const ws2 = XLSX.utils.aoa_to_sheet(l2); ws2["!cols"] = [22, 26, 12, 12, 22, 24, 12, 10, 10, 8, 14, 16, 22, 46].map(w => ({ wch: w }));
+    const R = resumoAv(resps, q), l3 = [["Assunto / pergunta", "Média (1 a 5)", "Respostas"]];
+    for (const s of R.porSecao) {
+      l3.push([s.titulo, s.media == null ? "" : arred1Av(s.media), s.n]);
+      for (const x of Object.values(R.porPergunta).filter(x => x.secao === s.id)) l3.push(["   " + x.texto, x.media == null ? "" : arred1Av(x.media), x.n]);
+    }
+    l3.push([], ["Nota geral", R.geral.media == null ? "" : arred1Av(R.geral.media), R.n], ["NPS", R.nps?.valor ?? "", R.nps?.n || 0]);
+    if (R.carga) for (const [k, rot] of R.carga.opcoes) l3.push(["Carga horária: " + rot, (R.carga.pct[k] || 0) + "%", R.carga.cont[k] || 0]);
+    const ws3 = XLSX.utils.aoa_to_sheet(l3); ws3["!cols"] = [70, 14, 10].map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Respostas"); XLSX.utils.book_append_sheet(wb, ws2, "Pesquisas"); XLSX.utils.book_append_sheet(wb, ws3, "Resumo");
+    const nome = `Avaliações dos treinamentos - ${dataISO()}`;
+    compartilharArquivo(new File([XLSX.write(wb, { bookType: "xlsx", type: "array" })], nome + ".xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nome, `${nome} - VPX`);
+  } catch (e) { aviso("Não foi possível gerar a planilha: " + e.message, true); }
+}
+
+/* ---------- uma pesquisa: link (WhatsApp, copiar, QR, e-mail), situação, resultado e respostas ---------- */
+function abrirDetAv(id) {
+  if (!avTela) { abrirAvaliacoes({ pesquisa: id }); return; }
+  if (!avTela.det && !avTela.novo && !avTela.direto) guardarRol("tela-av");
+  avTela.det = id; avTela.novo = null; avTela.abertas = new Set();
+  if (!avTela.direto && !history.state?.avSub) history.pushState({ av: true, avSub: true }, "");   // o "voltar" volta para a lista
+  desenharAv(true);
+  $("tela-av").querySelector(".avcb-corpo").scrollTop = 0;
+}
+const textoLinkAv = p => [`Olá! Gostaríamos muito da sua opinião sobre o treinamento "${p.dados?.treinamento || p.titulo}"${p.dados?.data ? ` do dia ${dataBRde(p.dados.data)}` : ""}${p.cliente ? ` (${p.cliente})` : ""}.`,
+  "A avaliação leva uns 2 minutos e ajuda a VPX Engenharia a melhorar os treinamentos:", linkAv(p), "", assinaturaVPX()].join("\n");
+// antes de mandar o link de uma pesquisa que ainda não chegou ao serviço: tenta enviar agora e, se continuar na fila, pergunta
+async function linkProntoAv(p) {
+  if (!p.pend) return true;
+  if (navigator.onLine) { await enviarPendAv(); if (!pesqAv(p.id)?.pend) { desenharAv(true); return true; } }
+  return !!(await perguntar({ titulo: "A pesquisa ainda não foi enviada",
+    texto: "O link só vai funcionar quando a pesquisa chegar ao serviço de avaliações (com internet e com o app aberto). Mandar mesmo assim?", sim: "Mandar", nao: "Voltar" }));
+}
+function whatsAv(p) { window.open("https://wa.me/?text=" + encodeURIComponent(textoLinkAv(p)), "_blank", "noopener"); }
+// a matriz do QR code (qrcode-generator, o mesmo da via final dos contratos; guardado pelo sw.js)
+async function qrAv(txt) {
+  if (!window.qrcode) await carregarScript(QRCODE_LIB);
+  const q = qrcode(0, "M"); q.addData(txt); q.make();
+  return q;
+}
+function svgQrAv(q) {
+  const n = q.getModuleCount(), m = 4, ns = "http://www.w3.org/2000/svg";
+  let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + m} ${y + m}h1v1h-1z`;
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${n + 2 * m} ${n + 2 * m}`); svg.setAttribute("shape-rendering", "crispEdges");
+  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "QR code do link da avaliação");
+  const bg = document.createElementNS(ns, "rect"); bg.setAttribute("width", "100%"); bg.setAttribute("height", "100%"); bg.setAttribute("fill", "#fff");
+  const ph = document.createElementNS(ns, "path"); ph.setAttribute("d", d); ph.setAttribute("fill", "#000");
+  svg.append(bg, ph);
+  return svg;
+}
+// QR em tela cheia: os participantes escaneiam na tela do celular do instrutor; o "voltar" fecha
+async function abrirQrAv(p) {
+  const w = $("av-qr-corpo"); w.innerHTML = "";
+  w.appendChild(el("h1", "av-qr-tit", "Avalie o treinamento"));
+  w.appendChild(el("p", "av-qr-sub", [p.titulo, p.cliente].filter(Boolean).join(" · ")));
+  const cx = el("div", "av-qr-caixa"); w.appendChild(cx);
+  w.appendChild(el("p", "av-qr-dica", "Aponte a câmera do celular para o código e toque no link que aparecer."));
+  w.appendChild(el("p", "av-qr-link", linkAv(p)));
+  if (p.pend) w.appendChild(el("p", "avcb-aviso warn", "Esta pesquisa ainda não chegou ao serviço de avaliações: o link só funciona depois que o app conseguir enviá-la (com internet)."));
+  $("tela-av-qr").hidden = false;
+  history.pushState({ ...(history.state || {}), avQr: true }, "");
+  try { cx.appendChild(svgQrAv(await qrAv(linkAv(p)))); }
+  catch (e) { console.error(e); cx.appendChild(el("p", "avcb-nota", "Não foi possível montar o QR code (na primeira vez ele precisa de internet). Mande o link pelo WhatsApp ou por e-mail.")); }
+}
+function fecharQrAv(voltar = true) {
+  if ($("tela-av-qr").hidden) return;
+  $("tela-av-qr").hidden = true; $("av-qr-corpo").innerHTML = "";
+  if (voltar && history.state?.avQr) history.back();
+}
+// o QR code como imagem (PNG) para mandar no grupo do prédio ou imprimir
+async function compartilharQrAv(p) {
+  try {
+    const q = await qrAv(linkAv(p)), n = q.getModuleCount();
+    const W = 1080, tam = 760, cel = Math.floor(tam / (n + 8)), lado = cel * (n + 8), x0 = (W - lado) / 2, y0 = 230;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = y0 + lado + 300;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = "#1C3C61"; g.fillRect(0, 0, W, 14);
+    g.textAlign = "center"; g.fillStyle = "#13253B";
+    g.font = "700 60px Barlow, Arial, sans-serif"; g.fillText("Avalie o treinamento", W / 2, 110);
+    g.font = "500 38px Barlow, Arial, sans-serif"; g.fillStyle = "#3D5168";
+    const linhaTx = (t, y, max = W - 120) => { let s = t; while (g.measureText(s).width > max && s.length > 4) s = s.slice(0, -2); g.fillText(s === t ? s : s.trimEnd() + "…", W / 2, y); };
+    linhaTx([p.titulo, p.cliente].filter(Boolean).join(" · "), 170);
+    g.fillStyle = "#000";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect(x0 + (x + 4) * cel, y0 + (y + 4) * cel, cel, cel);
+    g.fillStyle = "#13253B"; g.font = "600 38px Barlow, Arial, sans-serif";
+    linhaTx("Aponte a câmera do celular para o código", y0 + lado + 70);
+    g.font = "400 30px Barlow, Arial, sans-serif"; g.fillStyle = "#3D5168";
+    linhaTx(linkAv(p), y0 + lado + 125);
+    g.fillStyle = "#EB9D2B"; g.font = "700 34px Barlow, Arial, sans-serif"; g.fillText("VPX Engenharia", W / 2, y0 + lado + 220);
+    const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
+    const arq = new File([blob], `Avaliação - ${limparNome([p.titulo, p.cliente].filter(Boolean).join(" - "))}.png`, { type: "image/png" });
+    compartilharArquivo(arq, "Avaliação do treinamento", textoLinkAv(p));
+  } catch (e) { console.error(e); aviso("Não foi possível montar a imagem do QR code: " + e.message, true); }
+}
+async function emailAv(p) {
+  if (p.pend) { aviso("A pesquisa ainda não chegou ao serviço de avaliações. Com internet o app envia sozinho; depois dá para mandar o e-mail.", true); return; }
+  if (!abertaAv(p)) { aviso("A pesquisa está encerrada: reabra as respostas para mandar o e-mail.", true); return; }
+  const f = fichas?.[p.cliente], ct = f ? ordenarContatos(f.contatos).find(c => c.email) : null;
+  const r = await perguntar({ titulo: "Enviar a avaliação por e-mail", texto: "O cliente recebe um e-mail da VPX Engenharia com o botão \"Avaliar o treinamento\". Se ele responder ao e-mail, a resposta chega para você.",
+    campos: [{ id: "para", rotulo: "E-mail de quem vai avaliar", valor: ct?.email || "", max: 120, dica: "nome@exemplo.com" }, { id: "nome", rotulo: "Nome (opcional)", valor: ct?.nome || "", max: 80 }], sim: "Enviar", nao: "Voltar" });
+  if (!r) return;
+  const para = (r.campos.para || "").trim().toLowerCase(), nome = (r.campos.nome || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) { aviso("Confira o e-mail.", true); return; }
+  try {
+    aviso("Enviando…");
+    const x = await avApi(`/api/pesquisas/${encodeURIComponent(p.id)}/email`, { method: "POST", json: { para, nome } });
+    if (x?.pesquisa?.id) { avDados.pesq[x.pesquisa.id] = x.pesquisa; gravarAv(); }
+    aviso(`E-mail enviado para ${para}.`); desenharAv(true);
+  } catch (e) { aviso("Não foi possível enviar o e-mail: " + e.message, true); }
+}
+async function statusAv(p, status) {
+  if (p.pend) { aviso("Espere a pesquisa chegar ao serviço de avaliações (com internet).", true); return; }
+  if (status === "encerrada" && !(await perguntar({ titulo: "Encerrar as respostas?", texto: "O link deixa de aceitar respostas e mostra \"Esta avaliação foi encerrada\". Dá para reabrir depois.", sim: "Encerrar", nao: "Voltar" }))) return;
+  try {
+    const x = await avApi(`/api/pesquisas/${encodeURIComponent(p.id)}/status`, { method: "POST", json: { status } });
+    if (x?.pesquisa?.id) { avDados.pesq[x.pesquisa.id] = x.pesquisa; gravarAv(); }
+    aviso(status === "aberta" ? "A pesquisa voltou a aceitar respostas." : "Respostas encerradas."); desenharAv(true);
+  } catch (e) { aviso("Não foi possível mudar: " + e.message, true); }
+}
+const podeExcluirAv = p => p.pend ? (p.criado_por || "").toLowerCase() === emailDe() || ehAdminFixo() : ehAdminFixo() || ((p.criado_por || "").toLowerCase() === emailDe() && !(p.n_respostas || 0));
+async function excluirAv(p) {
+  const n = nRespAv(p);
+  if (!(await confirmarApagar("Excluir esta pesquisa?", `"${p.titulo}"${p.cliente ? " - " + p.cliente : ""}${n ? `, com ${n} resposta${n === 1 ? "" : "s"}` : ""}. O link deixa de funcionar e as respostas são apagadas. Não dá para desfazer.`, "Excluir a pesquisa", "Voltar"))) return;
+  if (p.pend && !avDados.pesq[p.id]) {
+    gravarPendAv(pendAv().filter(x => x.id !== p.id));
+    avExcluidasAqui.add(p.id); voltarListaAv(); aviso("Pesquisa excluída."); aoMudarAv(true); return;
+  }
+  try {
+    await avApi(`/api/pesquisas/${encodeURIComponent(p.id)}/excluir`, { method: "POST", json: {} });
+  } catch (e) { if (e.status !== 410 && e.status !== 404) { aviso("Não foi possível excluir: " + e.message, true); return; } }
+  avExcluidasAqui.add(p.id);
+  const aberta = avTela?.det === p.id;
+  delete avDados.pesq[p.id];
+  for (const [rid, r] of Object.entries(avDados.resp)) if (r.pesquisa_id === p.id) delete avDados.resp[rid];
+  gravarPendAv(pendAv().filter(x => x.id !== p.id)); gravarAv();
+  if (aberta) voltarListaAv();
+  aviso("Pesquisa excluída."); aoMudarAv(true);
+}
+const valorRespAv = (q, x, r) => {
+  if (x.tipo === "texto") return (r.textos?.[x.id] || "").trim();
+  const v = r.notas?.[x.id];
+  if (x.tipo === "nota") return v === 0 ? (x.na || "Não se aplica") : notaOkAv(v) ? `${v} · ${(q.escala || [])[v - 1] || ""}` : "—";
+  if (x.tipo === "escolha") return (x.opcoes || []).find(([k]) => k === v)?.[1] || "—";
+  if (x.tipo === "nps") return Number.isInteger(v) ? `${v} de 10` : "—";
+  return v == null ? "—" : String(v);
+};
+function cartaoRespostaAv(r, q) {
+  const d = el("details", "av-resp"); d.open = avTela.abertas.has(r.id);
+  d.ontoggle = () => { if (d.open) avTela.abertas.add(r.id); else avTela.abertas.delete(r.id); };
+  const s = el("summary"), nt = mediaRespostaAv(r, q), tx = el("span", "av-resp-tx");
+  tx.append(el("b", "", r.nome || papelAv(q, r.papel)), el("small", "", [r.nome && papelAv(q, r.papel), dataHoraCt(r.criado_em)].filter(Boolean).join(" · ")));
+  s.append(tx, el("span", "av-nota " + corMediaAv(nt), fmtMediaAv(nt)));
+  d.appendChild(s);
+  const corpo = el("div", "av-resp-corpo");
+  for (const sec of q.secoes || []) {
+    const itens = (sec.perguntas || []).map(x => [x, valorRespAv(q, x, r)]).filter(([x, v]) => x.tipo !== "texto" || v);
+    if (!itens.length) continue;
+    corpo.appendChild(el("h3", "av-resp-sec", sec.id === "instrutor" && r._instr ? `Instrutor: ${r._instr}` : sec.titulo));
+    const dl = el("dl", "av-resp-dl");
+    for (const [x, v] of itens) {
+      const dd = el("dd", x.tipo === "texto" ? "av-resp-texto" : "", v);
+      if (x.tipo === "nota" && notaOkAv(r.notas?.[x.id])) dd.classList.add("av-v-" + corMediaAv(r.notas[x.id]));
+      dl.append(el("dt", "", x.texto), dd);
+    }
+    corpo.appendChild(dl);
+  }
+  d.appendChild(corpo);
+  return d;
+}
+function desenharDetAv() {
+  const id = avTela.det, w = $("av-sub"); w.innerHTML = "";
+  const p = pesqAv(id);
+  if (!p) { w.appendChild(el("p", "avcb-nota", navigator.onLine ? "Carregando a pesquisa…" : "Esta pesquisa não está no aparelho (sem internet).")); return; }
+  const vendo = podeAvaliacoes(), s = sitAv(p), [st, cls] = SIT_AV[s], meu = (p.criado_por || "").toLowerCase() === emailDe();
+  const card = el("div", "nf-card av-card" + (s === "encerrada" ? " canc" : s === "pend" ? " pend" : ""));
+  const l1 = el("span", "os-num", "Avaliação do treinamento"); l1.appendChild(el("span", "os-st " + cls, st)); card.appendChild(l1);
+  card.append(el("b", "", p.titulo || "(sem nome)"));
+  if (p.cliente) card.appendChild(el("small", "", p.cliente));
+  card.appendChild(el("small", "", [p.dados?.data && dataBRde(p.dados.data), p.dados?.carga, p.dados?.instrutor && "Instrutor: " + p.dados.instrutor].filter(Boolean).join(" · ")));
+  const n = nRespAv(p);
+  card.appendChild(el("small", "av-card-n", n ? `${n} resposta${n === 1 ? "" : "s"}${p.ultima_resposta ? " · a última em " + dataHoraCt(p.ultima_resposta) : ""}` : "Nenhuma resposta ainda"));
+  w.appendChild(card);
+  if (p.pend) {
+    const a = el("div", "avcb-aviso warn av-pend");
+    a.append(el("span", "", p.erro ? `Não foi possível enviar a pesquisa ao serviço: ${p.erro}` : "Esta pesquisa ainda não chegou ao serviço de avaliações (sem internet). O link só funciona depois que ela for enviada; o app tenta de novo sozinho."));
+    const b = el("button", "laudo-link", "Tentar agora"); b.type = "button"; b.onclick = async () => { if (!navigator.onLine) { aviso("Sem internet.", true); return; } aviso("Enviando…"); await enviarPendAv(); if (!pesqAv(id)?.pend) aviso("Pesquisa enviada. O link já funciona."); desenharAv(true); };
+    a.appendChild(b); w.appendChild(a);
+  } else if (p.erro) w.appendChild(el("p", "avcb-aviso warn", p.erro));
+  // o link
+  w.appendChild(el("h2", "secao", "Mandar para o cliente"));
+  const lk = el("div", "av-link"); lk.append(ic("clipe"), el("span", "av-link-url", linkAv(p))); w.appendChild(lk);
+  const ac = el("div", "av-acoes");
+  const bt = (cls, ico, txt, fn, dis) => { const b = comIc(el("button", "btn " + cls), ico, txt); b.type = "button"; b.onclick = fn; b.disabled = !!dis; ac.appendChild(b); return b; };
+  bt("prim av-larga", "conversa", "Enviar pelo WhatsApp", async () => { if (await linkProntoAv(p)) whatsAv(p); });
+  bt("sec", "qr", "Mostrar QR code", () => abrirQrAv(p));
+  bt("sec", "compartilhar", "Compartilhar QR code", async () => { if (await linkProntoAv(p)) compartilharQrAv(p); });
+  bt("sec", "copiar", "Copiar link", async () => { if (await linkProntoAv(p)) copiarTextoCt(linkAv(p)); });
+  // U+2060 (invisível) depois do hífen: no celular a quebra fica em "Enviar por" / "e-mail", não em "e-" / "mail"
+  bt("sec", "email", "Enviar por e-\u2060mail", () => emailAv(p), p.pend || !abertaAv(p));
+  w.appendChild(ac);
+  w.appendChild(el("p", "laudo-dica", "No fim do treinamento, mostre o QR code na tela: cada participante escaneia e responde no próprio celular. O mesmo link aceita várias respostas (o responsável e os brigadistas)."));
+  if (p.envios?.length) {
+    w.appendChild(el("p", "hub-rot", "E-mails enviados"));
+    const ul = el("ul", "av-envios");
+    for (const e of p.envios.slice().sort((a, b) => (b.quando || "").localeCompare(a.quando || ""))) {
+      const li = el("li", e.ok || e.enviando ? "" : "av-falhou"); li.append(el("b", "", e.para || ""), el("small", "", `${dataHoraCt(e.quando)} · ${e.ok ? "enviado" : e.enviando ? "enviando" : "não foi enviado"}`)); ul.appendChild(li);
+    }
+    w.appendChild(ul);
+  }
+  // detalhes
+  w.appendChild(el("h2", "secao", "Detalhes"));
+  const det = el("div", "os-det"), dl = el("dl");
+  const par = (k, v) => { if (v || v === 0) dl.append(el("dt", "", k), el("dd", "", String(v))); };
+  par("Cliente", p.cliente);
+  par("Treinamento", p.dados?.treinamento || p.titulo);
+  par("Data", p.dados?.data && dataBRde(p.dados.data));
+  par("Carga horária", p.dados?.carga);
+  par("Local", p.dados?.local);
+  par("Participantes", p.dados?.participantes || "");
+  par("Instrutor", p.dados?.instrutor);
+  par("Responsável técnico", p.dados?.rt);
+  par("Criada por", [p.criado_por_nome || p.criado_por, dataHoraCt(p.criado_em)].filter(Boolean).join(" · "));
+  par(s === "encerrada" ? "Aceitava respostas até" : "Aceita respostas até", p.aceita_ate && dataHoraCt(p.aceita_ate));
+  det.appendChild(dl); w.appendChild(det);
+  const links = el("div", "tar-links");
+  const link = (txt, fn, c = "") => { const b = el("button", "laudo-link " + c, txt); b.type = "button"; b.onclick = fn; links.appendChild(b); };
+  if (!p.pend && (meu || vendo)) link(abertaAv(p) ? "Encerrar as respostas" : "Reabrir as respostas", () => statusAv(p, abertaAv(p) ? "encerrada" : "aberta"));
+  if (p.cliente && todosClientes().includes(p.cliente)) link("Abrir a página do cliente", () => { const c = p.cliente; if (fecharTelasPorCima()) abrirCliente(c); });
+  if (links.children.length) w.appendChild(links);
+  // resultado e respostas: só para quem vê as respostas
+  if (vendo) {
+    const q = questDeAv(p.questionario), rs = respostasDeAv([p]).sort((a, b) => (b.criado_em || "").localeCompare(a.criado_em || ""));
+    w.appendChild(el("h2", "secao", "Resultado desta pesquisa"));
+    if (!rs.length) w.appendChild(el("p", "laudo-dica", "As respostas aparecem aqui assim que o cliente responder."));
+    else {
+      w.appendChild(blocoResumoAv(rs, q));
+      const pergT = perguntasAv(q).filter(x => x.tipo === "texto"), com = rs.filter(r => pergT.some(x => (r.textos?.[x.id] || "").trim()));
+      if (com.length) { w.appendChild(el("p", "hub-rot", `Comentários (${com.length})`)); const l = el("div", "av-coms"); com.forEach(r => l.appendChild(comentarioAv(r, p, pergT, q))); w.appendChild(l); }
+      w.appendChild(el("h2", "secao", `Respostas (${rs.length})`));
+      const l = el("div", "av-resps");
+      rs.forEach(r => l.appendChild(cartaoRespostaAv({ ...r, _instr: p.dados?.instrutor }, q)));
+      w.appendChild(l);
+    }
+  } else w.appendChild(el("p", "avcb-nota av-so-adm", `As respostas ficam com a administração.${n ? ` Esta pesquisa já tem ${n} resposta${n === 1 ? "" : "s"}.` : ""}`));
+  if (podeExcluirAv(p)) {
+    const x = comIc(el("button", "btn sec perigo tar-excluir av-excluir"), "lixeira", "Excluir pesquisa"); x.type = "button";
+    x.onclick = () => excluirAv(p);
+    w.appendChild(x);
+  }
+}
+
+/* ---------- nova pesquisa (treinamento feito antes, ou quando faltou internet na tela de sucesso) ---------- */
+function novoAv(pre = {}) {
+  if (!podeCriarAv()) { aviso("Peça ao administrador para liberar a Brigada no app.", true); return; }
+  if (!avTela) { abrirAvaliacoes({ novo: pre || true }); return; }
+  if (!avTela.det && !avTela.novo && !avTela.direto) guardarRol("tela-av");
+  avTela.det = null;
+  avTela.novo = { cliente: pre.cliente || "", modelo: "basico", outro: "", data: dataISO(), carga: TREINAMENTOS.basico.ch, local: "", instrutor: emailDe(), part: "", rt: "", dias: 60, mexeu: false };
+  if (!avTela.direto && !history.state?.avSub) history.pushState({ av: true, avSub: true }, "");
+  desenharAv(true);
+  $("tela-av").querySelector(".avcb-corpo").scrollTop = 0;
+}
+function desenharNovoAv() {
+  const n = avTela.novo, w = $("av-sub"); w.innerHTML = "";
+  const f = el("div", "av-form");
+  f.appendChild(el("p", "laudo-dica", "Para um treinamento já feito. Depois de criar, mande o link ao cliente pelo WhatsApp, por e-mail ou mostre o QR code."));
+  const mexeu = () => { n.mexeu = true; };
+  const inp = (rot, val, fn, op = {}) => {
+    const l = el("label", "campo"); l.appendChild(el("span", "", rot));
+    const i = document.createElement("input"); i.type = op.tipo || "text";
+    if (op.modo) i.inputMode = op.modo; if (op.ph) i.placeholder = op.ph; if (op.max) i.maxLength = op.max; if (op.min != null) i.min = op.min; if (op.maxN != null) i.max = op.maxN;
+    i.autocomplete = "off"; i.value = val ?? ""; i.oninput = () => { fn(i.value); mexeu(); }; if (op.id) i.id = op.id;
+    l.appendChild(i); return l;
+  };
+  const sel = (rot, val, ops, fn, id) => {
+    const l = el("label", "campo"); l.appendChild(el("span", "", rot));
+    const s = document.createElement("select"); if (id) s.id = id;
+    for (const [v, t] of ops) { const o = document.createElement("option"); o.value = v; o.textContent = t; s.appendChild(o); }
+    s.value = val; s.onchange = () => { fn(s.value); mexeu(); };
+    l.appendChild(s); return l;
+  };
+  // cliente
+  const wc = el("div", "campo"); wc.id = "av-n-cli"; wc.appendChild(el("span", "", "Cliente *"));
+  const bc = el("button", "cliente" + (n.cliente ? "" : " vazio")); bc.type = "button"; bc.appendChild(el("strong", "", n.cliente || "Escolher o cliente"));
+  bc.onclick = () => abrirDialogo(nome => { if (!todosClientes().includes(nome)) { aviso("Escolha um cliente da lista.", true); return; } n.cliente = nome; mexeu(); desenharNovoAv(); }, true);
+  wc.appendChild(bc); f.appendChild(wc);
+  // treinamento
+  const wt = el("div", "campo"); wt.id = "av-n-trein"; wt.appendChild(el("span", "", "Treinamento *"));
+  const tp = el("div", "tipos av-tipos");
+  for (const [k, m] of [...Object.entries(TREINAMENTOS), ["outro", { curto: "Outro", ch: "" }]]) {
+    const b = el("button", "", m.curto); b.type = "button"; b.setAttribute("aria-pressed", String(n.modelo === k));
+    if (m.ch) b.appendChild(el("small", "", m.ch));
+    b.onclick = () => { if (n.modelo === k) return; const antes = TREINAMENTOS[n.modelo]?.ch || ""; n.modelo = k; if (!n.carga || n.carga === antes) n.carga = m.ch || ""; mexeu(); desenharNovoAv(); if (k === "outro") $("av-n-outro")?.focus(); };
+    tp.appendChild(b);
+  }
+  wt.appendChild(tp); f.appendChild(wt);
+  if (n.modelo === "outro") f.appendChild(inp("Nome do treinamento *", n.outro, v => { n.outro = v; }, { max: 120, ph: "Ex.: Treinamento de abandono de área", id: "av-n-outro" }));
+  const g2 = el("div", "tar-2col");
+  g2.append(inp("Data do treinamento *", n.data, v => { n.data = v; }, { tipo: "date", id: "av-n-data" }), inp("Carga horária", n.carga, v => { n.carga = v; }, { max: 40, ph: "Ex.: 4 horas" }));
+  f.appendChild(g2);
+  f.appendChild(inp("Local", n.local, v => { n.local = v; }, { max: 120, ph: "Ex.: salão de festas" }));
+  const eq = pessoasEquipe();
+  if (!eq.some(x => x.email === n.instrutor)) eq.unshift({ email: n.instrutor, nome: conta?.name || n.instrutor });
+  f.appendChild(sel("Instrutor *", n.instrutor, eq.map(x => [x.email, x.nome]), v => { n.instrutor = v; }, "av-n-instr"));
+  const g3 = el("div", "tar-2col");
+  g3.append(inp("Participantes", n.part, v => { n.part = v; }, { tipo: "number", modo: "numeric", min: 0, maxN: 500, ph: "Quantos" }),
+    sel("Aceitar respostas por", String(n.dias), [["15", "15 dias"], ["30", "30 dias"], ["60", "60 dias"], ["90", "90 dias"], ["180", "180 dias"]], v => { n.dias = +v; }));
+  f.appendChild(g3);
+  f.appendChild(sel("Responsável técnico", n.rt, [["", "Nenhum"], ...CONFIG.responsaveis.map(([nm]) => [nm, nm])], v => { n.rt = v; }));
+  const ok = comIc(el("button", "btn prim av-criar"), "avaliacao", "Criar a pesquisa"); ok.type = "button"; ok.onclick = criarDoFormAv;
+  f.appendChild(ok);
+  w.appendChild(f);
+}
+function criarDoFormAv() {
+  const n = avTela?.novo; if (!n) return;
+  const nomeT = n.modelo === "outro" ? n.outro.trim() : TREINAMENTOS[n.modelo]?.curto;
+  const falta = !n.cliente ? ["Escolha o cliente", "av-n-cli"] : !nomeT ? ["Escreva o nome do treinamento", n.modelo === "outro" ? "av-n-outro" : "av-n-trein"]
+    : !/^\d{4}-\d{2}-\d{2}$/.test(n.data || "") ? ["Escolha a data do treinamento", "av-n-data"] : !n.instrutor ? ["Escolha o instrutor", "av-n-instr"] : null;
+  if (falta) { const a = $(falta[1]); if (a) { a.scrollIntoView({ behavior: "smooth", block: "center" }); a.classList.add("piscar"); setTimeout(() => a.classList.remove("piscar"), 1600); } aviso(falta[0] + "."); return; }
+  const eq = pessoasEquipe(), instr = eq.find(x => x.email === n.instrutor)?.nome || (n.instrutor === emailDe() ? conta?.name : "") || n.instrutor;
+  const p = criarPesquisaAv({ cliente: n.cliente, titulo: nomeT, dias: n.dias || 60,
+    dados: { treinamento: n.modelo === "outro" ? nomeT : TREINAMENTOS[n.modelo].titulo, data: n.data, carga: n.carga, local: n.local, participantes: n.part, instrutor: instr, instrutor_email: n.instrutor, rt: n.rt } });
+  avTela.novo = null; avTela.det = p.id; avTela.abertas = new Set();
+  desenharAv(true);
+  $("tela-av").querySelector(".avcb-corpo").scrollTop = 0;
+  aviso(p.pend && !navigator.onLine ? "Pesquisa criada. Sem internet: ela vai ao serviço quando o sinal voltar." : "Pesquisa criada.");
+}
+
+/* ---------- ligações da tela ---------- */
+$("av-voltar").onclick = () => { if (avTela?.novo) sairNovoAv(); else if (avTela?.det) voltarListaAv(); else fecharAv(); };
+$("av-novo").onclick = () => novoAv();
+$("av-busca").oninput = () => { clearTimeout(desenharAv.t); desenharAv.t = setTimeout(() => desenharAv(), 200); };
+$("av-pdf").onclick = pdfAv;
+$("av-xlsx").onclick = exportarAv;
+$("av-atualizar").onclick = () => { avDados.agora = ""; sincronizarAv(true); };   // tudo de novo (não só o que mudou)
+$("av-qr-voltar").onclick = () => fecharQrAv();
+$("ok-aval").onclick = () => avaliarTreinamento(relatorio?.trein);
+window.addEventListener("online", () => { enviarPendAv(); sincronizarAv(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && conta) sincronizarAv(); });
+
 async function iniciarApp() {
   // equipe de campo (convidado): só entra depois que o administrador libera o pedido de acesso
   if (ehConvidado()) {
@@ -22382,7 +23540,8 @@ async function iniciarApp() {
   sincronizarCol(colTar, true);                   // tarefas (cartão no Início e número no menu lateral); o funil só ao abrir (no celular)
   sincronizarCol(colCc, true);                    // centros de custo (listas do comprovante, das solicitações e das transações)
   permOk.then(() => sincronizarCol(colFu, true), () => {});
-  permOk.then(() => sincronizarContratos(true), () => {});   // contratos (assinatura eletrônica): número "esperando a sua assinatura" e o documento final dos que terminaram   // computador: número do funil no painel do Início, só depois de conferir as permissões (sincronizarCol confere pode("funil"))
+  permOk.then(() => sincronizarContratos(true), () => {});
+  permOk.then(() => sincronizarAv(true), () => {});   // avaliações dos treinamentos: as criadas sem internet vão ao servidor; as respostas novas chegam (cartão do Início)   // contratos (assinatura eletrônica): número "esperando a sua assinatura" e o documento final dos que terminaram   // computador: número do funil no painel do Início, só depois de conferir as permissões (sincronizarCol confere pode("funil"))
   await restaurarItens();                         // fotos guardadas no celular da última vez
   if (secao === "inicio") redesenharInicio();     // "Continuar de onde parou" com o que foi recuperado
   tentarPendentes();
@@ -22452,7 +23611,7 @@ $("nav").querySelectorAll("button").forEach(b => b.onclick = () => {
 });
 // no computador o menu lateral marca as ITs e a Administração enquanto estão abertas
 for (const id of ["tela-os", "tela-avcb", "tela-eqv", "tela-nf", "tela-ch", "tela-orc"]) if ($(id)) new MutationObserver(() => { if (conta) atualizarNav(); }).observe($(id), { attributes: true, attributeFilter: ["hidden"] });   // a opção marcada no submenu acompanha
-for (const id of ["tela-its", "tela-admin", "tela-tar", "tela-funil", "tela-pc", "tela-perfil", "tela-ct"]) new MutationObserver(() => { if ($(id).hidden) $(id).classList.remove("pela-lateral"); if (conta) atualizarNav(); }).observe($(id), { attributes: true, attributeFilter: ["hidden"] });
+for (const id of ["tela-its", "tela-admin", "tela-tar", "tela-funil", "tela-pc", "tela-perfil", "tela-ct", "tela-av"]) new MutationObserver(() => { if ($(id).hidden) $(id).classList.remove("pela-lateral"); if (conta) atualizarNav(); }).observe($(id), { attributes: true, attributeFilter: ["hidden"] });
 if ($("tela-tr")) new MutationObserver(() => { if (conta) atualizarNav(); }).observe($("tela-tr"), { attributes: true, attributeFilter: ["hidden"] });
 /* submenus do menu lateral do computador (pedido do Gustavo em 13/11/2026, como no Fin365): a setinha à direita do item e também o nome
    do item mostram ou escondem as opções embaixo (desde 13/11/2026 o nome não abre mais tela: a pessoa escolhe a opção). Cada opção: [chave, rótulo, quem vê, o que abre, seção de fundo].
@@ -22465,7 +23624,8 @@ const SUBMENUS_NAV = {
     [null, "Novo registro"],                       // títulos de grupo (pedido do Gustavo em 13/11/2026, item 3 da análise do menu)
     ...MODOS_APP.filter(([m]) => m !== "comp").map(([m, , nome]) => ["m-" + m, nome, () => pode(m), () => abrirModulo(m)]),
     [null, "Controles"],
-    ["avcb", "AVCB, extintores e mangueiras", () => pode("avcb") || pode("equip"), () => abrirAvcb(), "reg"]   // uma tela só (pedido do Gustavo em 13/11/2026)
+    ["avcb", "AVCB, extintores e mangueiras", () => pode("avcb") || pode("equip"), () => abrirAvcb(), "reg"],   // uma tela só (pedido do Gustavo em 13/11/2026)
+    ["av", "Avaliações dos treinamentos", () => podeVerAv(), () => abrirAvaliacoes(), "reg"]   // pesquisa de satisfação dos treinamentos de brigada (26/11/2026)
   ],
   funil: [
     ["vendas", "Vendas", () => pode("funil"), () => abrirFunil()],   // os grupos (Em negociação, Prospecção, Encerradas, Todas) ficam na própria tela (pedido do Gustavo em 13/11/2026)
@@ -22515,7 +23675,7 @@ function abrirDoSubmenu(pai, [chave, , , fn, fundo]) {
     if (fundo && secao !== fundo) irPara(fundo, true);
     else if (fundo === "fin" && finDe !== "fin") { finDe = "fin"; desenharFin(); }   // Financeiro já aberto pelo quadrado Comprovante: o "‹ Operacional" sai
     fn();
-    const tela = chave === "ct" ? "tela-ct" : { tar: "tela-tar", funil: "tela-funil", sol: "tela-pc", op: "tela-tar" }[pai];   // Contratos abre a própria tela (não a do Comercial)
+    const tela = chave === "ct" ? "tela-ct" : chave === "av" ? "tela-av" : { tar: "tela-tar", funil: "tela-funil", sol: "tela-pc", op: "tela-tar" }[pai];   // Contratos abre a própria tela (não a do Comercial)
     if (tela && !$(tela).hidden) $(tela).classList.add("pela-lateral");
   };
   if (secao === "agenda") {
@@ -22559,6 +23719,7 @@ function montarSubmenusNav() {
 function opcaoNavAtual() {
   const ab = id => !!$(id) && !$(id).hidden;
   if (ab("tela-ct")) return ["funil", "ct"];       // contratos (podem estar por cima do Comercial)
+  if (ab("tela-av")) return ["op", "av"];          // avaliações dos treinamentos
   if (ab("tela-ch")) return ["fin", "comph"];
   if (ab("tela-tr") && trTela) {
     const m = trTela.modo;
@@ -22744,7 +23905,7 @@ let saiuDoCampo = 0;
 // só quando o campo continua à vista (Enter, clique fora); quando a tela troca e o campo some, não conta
 document.addEventListener("focusout", e => { const c = e.target; if (c.matches?.(CAMPO_TEXTO)) setTimeout(() => { if (c.isConnected && c.offsetParent) saiuDoCampo = Date.now(); }, 0); }, true);
 const rascunhoAberto = () => !!(tarTela?.nova || fuTela?.nova || osTela?.nova || nfTela?.nova || trTela?.novo || trTela?.aberto || trTela?.cad?.edit
-  || (pcNovo && !$("tela-pc").hidden) || agForm || novoAvcb || eq?.editando || fichaTela?.editando || !!ctTela?.novo || !!ctTela?.assinar);
+  || (pcNovo && !$("tela-pc").hidden) || agForm || novoAvcb || eq?.editando || fichaTela?.editando || !!ctTela?.novo || !!ctTela?.assinar || !!avTela?.novo);
 // no computador: Ctrl+K abre "Escolher cliente" e vai para a página dele; "/" põe o cursor na busca da tela;
 // Esc fecha a tela aberta por cima (o mesmo que "‹ Voltar"); num campo de texto, só sai do campo; Backspace = "voltar" (fora dos campos de texto)
 document.addEventListener("keydown", e => {
@@ -23013,6 +24174,16 @@ window.addEventListener("popstate", () => {
     if (!history.state?.ct) { descartarRascunhoCt(); fecharCt(false); return; }
     if (sub && !ctTela.direto && !history.state?.ctSub) { descartarRascunhoCt(); ctTela.det = ctTela.novo = ctTela.fim = ctTela.assinar = null; desenharCt(true); reporRol("tela-ct"); return; }
     return;                                        // voltou do visualizador ou da assinatura para o contrato
+  }
+  // avaliações dos treinamentos: o QR code em tela cheia fecha sozinho; "voltar" numa pesquisa ou na nova volta para a lista; na lista, fecha
+  if (!$("tela-av-qr").hidden) { if (!history.state?.avQr) fecharQrAv(false); return; }
+  if (!$("tela-av").hidden) {
+    const sub = !!(avTela?.det || avTela?.novo);
+    const sai = !history.state?.av || (sub && !avTela.direto && !history.state?.avSub);
+    if (sai && novoComAlgoAv() && !confirm("Sair sem criar a pesquisa?")) { history.pushState(avTela.direto ? { av: true } : { av: true, avSub: true }, ""); return; }
+    if (!history.state?.av) { fecharAv(false); return; }
+    if (sub && !avTela.direto && !history.state?.avSub) { avTela.det = avTela.novo = null; desenharAv(true); reporRol("tela-av"); return; }
+    return;                                        // voltou do visualizador (PDF exportado) ou do QR code
   }
   // tarefas e funil: "voltar" no detalhe volta para a lista; na lista, fecha (as tarefas podem estar por cima do funil)
   if (!$("tela-tar").hidden) {

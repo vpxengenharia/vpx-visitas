@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1C3C61">
+<title>Avaliação do treinamento · VPX Engenharia</title>
+<link rel="icon" href="https://vpxengenharia.github.io/vpx-visitas/icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{--azul:#1C3C61;--titulo:#1C3C61;--laranja:#EB9D2B;--fundo:#EDF0F4;--cartao:#fff;--tinta:#1d2733;--suave:#5b6675;--linha:#d6dce4;--campo:#9aa6b5;--ok:#1f7a45;--ok-bg:#e3f4ea;--erro:#b3261e;--erro-bg:#fde8e6;--aviso-bg:#fff4e0;--aviso:#8a5300;--sel:#1C3C61;--sel-tx:#fff;--btn:#f6f8fb}
+@media (prefers-color-scheme:dark){:root{--fundo:#0f1722;--cartao:#18222f;--tinta:#e7edf4;--suave:#a5b1bf;--linha:#2b3848;--campo:#5a6b82;--ok:#7fd3a0;--ok-bg:#16301f;--erro:#ff9b92;--erro-bg:#3a1714;--aviso-bg:#33270f;--aviso:#f4c46d;--titulo:#cfe0f5;--sel:#cfe0f5;--sel-tx:#0f1722;--btn:#1e2a39}}
+*{box-sizing:border-box;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 Barlow,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:18px 16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(16,30,50,.06)}
+.cab{display:flex;flex-direction:column;gap:10px;padding-top:calc(18px + env(safe-area-inset-top))}
+.cab img{height:38px;width:auto;display:block}
+h1{font:700 25px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--titulo);margin:0}
+h2{font:700 20px/1.25 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--titulo);margin:0 0 4px}
+h1:focus,h2:focus{outline:none}
+p{margin:0 0 10px}
+.suave{color:var(--suave);font-size:15px}
+dl.dados{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--fundo);font-size:15.5px}
+dl.dados dt{color:var(--suave);font-weight:600}
+dl.dados dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+fieldset.perg{border:0;margin:0;padding:14px 0 16px;border-top:1px solid var(--linha);min-width:0}
+fieldset.perg:first-of-type{border-top:0}
+fieldset.perg legend{padding:0;font-weight:600;font-size:16.5px;line-height:1.35;margin:0 0 10px;float:left;width:100%}
+fieldset.perg legend+*{clear:both}
+fieldset.perg.falta{background:var(--erro-bg);border-radius:12px;padding:12px 10px 14px;margin:6px -6px;border-top-color:transparent}
+fieldset.perg.falta legend::after{content:" (falta responder)";color:var(--erro);font-weight:700}
+.botoes{display:grid;gap:6px}
+.notas{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nps{grid-template-columns:repeat(6,1fr)}
+.escolhas{grid-template-columns:repeat(3,1fr)}
+.papeis{grid-template-columns:1fr}
+button.op{min-height:52px;border:1.5px solid var(--campo);border-radius:12px;background:var(--btn);color:var(--tinta);font:600 15px/1.2 Barlow,sans-serif;cursor:pointer;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+button.op b{font:700 21px/1 Barlow,sans-serif}
+button.op small{font-size:12.5px;font-weight:600;color:var(--suave);line-height:1.15;text-align:center}
+.papeis button.op{align-items:flex-start;text-align:left;padding:10px 14px;font-size:16px}
+button.op[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:var(--sel-tx)}
+button.op[aria-pressed="true"] small{color:var(--sel-tx)}
+button.op.na{margin-top:6px;width:100%;min-height:46px;font-size:15px}
+.extremos{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--suave);font-weight:600;margin-top:6px}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+label.campo{display:block;margin:4px 0 0}
+input[type=text],textarea{width:100%;font:17px Barlow,sans-serif;color:var(--tinta);background:var(--cartao);border:1.5px solid var(--campo);border-radius:12px;padding:12px 14px;min-height:50px}
+textarea{resize:none;overflow:hidden;min-height:84px;line-height:1.4}
+input:focus,textarea:focus{outline:none;border-color:var(--laranja);box-shadow:0 0 0 3px rgba(235,157,43,.3)}
+.contador{text-align:right;font-size:13px;color:var(--suave);margin-top:3px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:12px;border:0;font:700 18px Barlow,sans-serif;cursor:pointer;padding:10px 16px;margin:8px 0 0}
+.btn.prim{background:var(--laranja);color:#13253B}
+.btn.sec{background:transparent;color:var(--tinta);border:1.5px solid var(--campo);font-size:16px;min-height:50px}
+.btn[disabled]{opacity:.6;cursor:default}
+.erro{background:var(--erro-bg);color:var(--erro);border-radius:10px;padding:10px 12px;margin:10px 0 0;font-weight:600}
+.aviso{background:var(--aviso-bg);color:var(--aviso);border-radius:10px;padding:12px;margin:0;font-weight:600}
+.fim{text-align:center;padding:28px 16px}
+.selo-ok{width:72px;height:72px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.selo-ok svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rodape{text-align:center;color:var(--suave);font-size:13.5px;padding:6px 16px 26px}
+.rodape a{color:inherit}
+[hidden]{display:none!important}
+.carregando{text-align:center;padding:40px 0;color:var(--suave)}
+/* celular estreito: o rótulo da nota só no primeiro e no último botão */
+@media (max-width:459px){.notas button.op:not(:first-child):not(:last-child) small{display:none}}
+@media (min-width:560px){.nps{grid-template-columns:repeat(11,1fr)}button.op b{font-size:22px}}
+@media (min-width:700px){main{padding:24px 16px}.cartao{padding:22px 24px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="cartao cab">
+    <picture><source srcset="https://vpxengenharia.github.io/vpx-visitas/logo-branco.png" media="(prefers-color-scheme: dark)"><img src="https://vpxengenharia.github.io/vpx-visitas/logo.png" alt="VPX Engenharia"></picture>
+    <h1 id="titulo" tabindex="-1">Avaliação do treinamento</h1>
+    <dl class="dados" id="dados" hidden></dl>
+  </header>
+  <div id="carregando" class="carregando" role="status">Carregando a avaliação…</div>
+  <section id="sec-estado" class="cartao" hidden><p class="aviso" id="estado-txt" role="alert"></p>
+    <button class="btn sec" id="btn-tentar" type="button" hidden>Tentar de novo</button></section>
+
+  <section id="sec-ja" class="cartao" hidden>
+    <p class="aviso" role="status">Você já respondeu esta avaliação neste aparelho. Obrigado!</p>
+    <button class="btn sec" id="btn-de-novo" type="button">Responder de novo (outra pessoa neste aparelho)</button>
+  </section>
+
+  <form id="form" novalidate hidden>
+    <section class="cartao">
+      <p>Sua opinião ajuda a VPX Engenharia a melhorar os treinamentos. Leva uns 2 minutos.</p>
+      <fieldset class="perg" id="p-papel" data-perg="papel">
+        <legend>Você participou como</legend>
+        <div class="botoes papeis" id="papeis"></div>
+      </fieldset>
+      <label class="campo"><span class="suave">Seu nome (opcional)</span><input type="text" id="nome" maxlength="80" autocomplete="name"></label>
+    </section>
+    <div id="secoes"></div>
+    <section class="cartao">
+      <button class="btn prim" id="btn-enviar" type="submit">Enviar avaliação</button>
+      <p class="erro" id="erro" role="alert" hidden></p>
+    </section>
+  </form>
+
+  <section id="sec-fim" class="cartao fim" role="status" hidden>
+    <div class="selo-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="fim-titulo" tabindex="-1">Obrigado pela avaliação!</h2>
+    <p>Suas respostas foram registradas e vão ajudar a VPX Engenharia a melhorar os próximos treinamentos.</p>
+  </section>
+</main>
+<p class="rodape">VPX Engenharia · <a href="tel:+5571991949900">(71) 99194-9900</a> · <a href="mailto:contato@vpxengenharia.com.br">contato@vpxengenharia.com.br</a></p>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const m = location.pathname.match(/^\/a\/([a-z2-7]{12})\/?$/);
+const token = m ? m[1] : "";
+const CH_RASC = "vpx_aval_" + token, CH_OK = "vpx_aval_ok_" + token;
+let info = null, quest = null, resp = novaResposta(), enviando = false, tentouEnviar = false;
+function novaResposta() { return { papel: "", nome: "", notas: {}, textos: {} }; }
+const dataBR = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "") ? s.split("-").reverse().join("/") : "";
+function ler(ch) { try { return localStorage.getItem(ch); } catch { return null; } }
+function gravar(ch, v) { try { if (v == null) localStorage.removeItem(ch); else localStorage.setItem(ch, v); } catch {} }
+function guardarRascunho() { gravar(CH_RASC, JSON.stringify(resp)); }
+function estado(msg, deNovo) { $("carregando").hidden = true; $("estado-txt").textContent = msg; $("btn-tentar").hidden = !deNovo; $("sec-estado").hidden = false; }
+function el(tag, props, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+  for (const f of filhos) if (f != null) e.append(f);
+  return e;
+}
+async function api(caminho, corpo) {
+  let r;
+  try {
+    r = await fetch(caminho, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : { cache: "no-store" });
+  } catch { throw new Error("Sem conexão com a internet. Confira o sinal e tente de novo: suas respostas não se perderam."); }
+  let d = null; try { d = await r.json(); } catch {}
+  if (!r.ok) throw Object.assign(new Error((d && d.erro) || "O serviço não respondeu (código " + r.status + "). Tente de novo daqui a pouco."), { status: r.status });
+  return d || {};
+}
+
+// as perguntas que precisam de resposta, na ordem da página (o papel primeiro)
+function obrigatorias() {
+  const l = ["papel"];
+  for (const s of quest.secoes) for (const p of s.perguntas) if (p.tipo !== "texto") l.push(p.id);
+  return l;
+}
+const respondida = id => id === "papel" ? !!resp.papel : resp.notas[id] !== undefined;
+function faltando() { return obrigatorias().filter(id => !respondida(id)); }
+function pintarFalta() {
+  if (!tentouEnviar) return;
+  const f = faltando();
+  for (const fs of document.querySelectorAll("fieldset.perg")) fs.classList.toggle("falta", f.includes(fs.dataset.perg));
+  const er = $("erro");
+  if (!f.length && /^Falta/.test(er.textContent)) { er.hidden = true; er.textContent = ""; }
+  else if (f.length && /^Falta/.test(er.textContent)) er.textContent = textoFalta(f.length);
+}
+const textoFalta = n => n === 1 ? "Falta 1 resposta (marcada em vermelho)." : `Faltam ${n} respostas (marcadas em vermelho).`;
+
+// um grupo de botões (só um marcado): cada botão com aria-pressed
+function grupo(cls, opcoes, atual, aoEscolher) {
+  const g = el("div", { class: "botoes " + cls });
+  const marcar = v => { for (const b of g.querySelectorAll("button.op")) b.setAttribute("aria-pressed", String(b.dataset.v === String(v))); };
+  for (const o of opcoes) {
+    const b = el("button", { type: "button", class: "op" + (o.cls ? " " + o.cls : ""), "aria-pressed": "false", "data-v": String(o.v) });
+    if (o.aria) b.setAttribute("aria-label", o.aria);
+    if (o.num != null) { b.append(el("b", { text: String(o.num) })); if (o.rot) b.append(el("small", { text: o.rot })); }
+    else b.textContent = o.rot;
+    b.addEventListener("click", () => { marcar(o.v); aoEscolher(o.v); });
+    g.append(b);
+  }
+  if (atual !== undefined && atual !== "") marcar(atual);
+  return g;
+}
+function escolher(id, v) {
+  if (id === "papel") resp.papel = v; else resp.notas[id] = v;
+  guardarRascunho(); pintarFalta();
+}
+// comentário: campo que cresce com o texto, com o contador de 1000
+function campoTexto(p) {
+  const fs = el("fieldset", { class: "perg", "data-perg": p.id });
+  const leg = el("legend", { id: "l-" + p.id, text: p.texto });
+  const ta = el("textarea", { id: "t-" + p.id, maxlength: "1000", rows: "3", "aria-labelledby": leg.id, "aria-describedby": "c-" + p.id });
+  ta.value = resp.textos[p.id] || "";
+  const cont = el("div", { class: "contador", id: "c-" + p.id });
+  const crescer = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; cont.textContent = ta.value.length + "/1000"; };
+  ta.addEventListener("input", () => { resp.textos[p.id] = ta.value.slice(0, 1000); guardarRascunho(); crescer(); });
+  requestAnimationFrame(crescer);
+  fs.append(leg, ta, cont);
+  return fs;
+}
+function pergunta(p) {
+  if (p.tipo === "texto") return campoTexto(p);
+  const fs = el("fieldset", { class: "perg", id: "p-" + p.id, "data-perg": p.id });
+  fs.append(el("legend", { text: p.texto }));
+  const atual = resp.notas[p.id];
+  if (p.tipo === "nota") {
+    let na = null;
+    const ops = quest.escala.map((rot, i) => ({ v: i + 1, num: i + 1, rot, aria: (i + 1) + " - " + rot }));
+    const g = grupo("notas", ops, atual, v => { if (na) na.setAttribute("aria-pressed", "false"); escolher(p.id, v); });
+    fs.append(g);
+    if (p.na) {
+      na = el("button", { type: "button", class: "op na", "aria-pressed": String(atual === 0), text: p.na });
+      na.addEventListener("click", () => { for (const b of g.querySelectorAll("button.op")) b.setAttribute("aria-pressed", "false"); na.setAttribute("aria-pressed", "true"); escolher(p.id, 0); });
+      fs.append(na);
+    }
+  } else if (p.tipo === "nps") {
+    fs.append(grupo("nps", Array.from({ length: 11 }, (_, i) => ({ v: i, num: i, aria: i === 0 ? "0 - Nada provável" : i === 10 ? "10 - Muito provável" : String(i) })), atual, v => escolher(p.id, v)),
+      el("div", { class: "extremos", "aria-hidden": "true" }, el("span", { text: "0 = Nada provável" }), el("span", { text: "10 = Muito provável" })));
+  } else if (p.tipo === "escolha") {
+    fs.append(grupo("escolhas", p.opcoes.map(o => ({ v: o[0], rot: o[1] })), atual, v => escolher(p.id, v)));
+  }
+  return fs;
+}
+function montarFormulario() {
+  $("papeis").replaceWith(Object.assign(grupo("papeis", quest.papeis.map(x => ({ v: x[0], rot: x[1] })), resp.papel, v => escolher("papel", v)), { id: "papeis" }));
+  $("nome").value = resp.nome || "";
+  const box = $("secoes"); box.textContent = "";
+  for (const s of quest.secoes) {
+    const titulo = s.id === "instrutor" && info.pesquisa.dados.instrutor ? "Instrutor: " + info.pesquisa.dados.instrutor : s.titulo;
+    const sec = el("section", { class: "cartao" }, el("h2", { text: titulo }));
+    for (const p of s.perguntas) sec.append(pergunta(p));
+    box.append(sec);
+  }
+  $("form").hidden = false;
+}
+$("nome").addEventListener("input", e => { resp.nome = e.target.value.slice(0, 80); guardarRascunho(); });
+
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (enviando) return;
+  tentouEnviar = true;
+  const er = $("erro"), f = faltando();
+  pintarFalta();
+  if (f.length) {
+    er.textContent = textoFalta(f.length); er.hidden = false;
+    const fs = document.querySelector(`fieldset.perg[data-perg="${f[0]}"]`);
+    if (fs) { fs.scrollIntoView({ block: "center", behavior: "smooth" }); const b = fs.querySelector("button"); if (b) setTimeout(() => b.focus({ preventScroll: true }), 350); }
+    return;
+  }
+  er.hidden = true; er.textContent = "";
+  const btn = $("btn-enviar");
+  enviando = true; btn.disabled = true; btn.textContent = "Enviando…";
+  try {
+    const textos = {};
+    for (const [k, v] of Object.entries(resp.textos)) if (String(v || "").trim()) textos[k] = String(v).trim();
+    await api("/api/p/responder", { t: token, nome: (resp.nome || "").trim(), papel: resp.papel, notas: resp.notas, textos });
+  } catch (e) {
+    if (e.status === 409) {
+      enviando = false; gravar(CH_RASC, null);
+      $("form").hidden = true; $("sec-ja").hidden = true;
+      estado(/encerrada/i.test(e.message) ? "Esta avaliação foi encerrada. Obrigado pela disposição em responder!" : e.message);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      $("titulo").focus({ preventScroll: true });
+      return;
+    }
+    enviando = false; btn.disabled = false; btn.textContent = "Enviar avaliação";
+    er.textContent = e.message; er.hidden = false; er.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    return;
+  }
+  gravar(CH_OK, new Date().toISOString()); gravar(CH_RASC, null);
+  $("form").hidden = true; $("sec-ja").hidden = true;
+  $("sec-fim").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  $("fim-titulo").focus({ preventScroll: true });
+});
+$("btn-de-novo").addEventListener("click", () => {
+  resp = novaResposta(); tentouEnviar = false; gravar(CH_RASC, null);
+  $("sec-ja").hidden = true; montarFormulario();
+  $("titulo").focus();
+});
+
+function mostrarDados(p) {
+  const dl = $("dados"), d = p.dados || {};
+  const linhas = [["Cliente", p.cliente], ["Treinamento", d.treinamento || p.titulo], ["Data", dataBR(d.data)], ["Carga horária", d.carga], ["Instrutor", d.instrutor]];
+  for (const [k, v] of linhas) if (v) dl.append(el("dt", { text: k }), el("dd", { text: v }));
+  dl.hidden = !dl.children.length;
+}
+async function iniciar() {
+  if (!token) { estado("Link incompleto. Abra o endereço completo da avaliação que você recebeu (pelo WhatsApp, e-mail ou QR code)."); return; }
+  try { info = await api("/api/p/info?t=" + token); }
+  catch (e) {
+    if (e.status === 404) estado("Não encontramos esta avaliação. Se você acabou de receber o link, tente de novo daqui a alguns minutos; se continuar, fale com a VPX Engenharia.", true);
+    else estado(e.message, true);
+    return;
+  }
+  quest = info.questionario;
+  $("carregando").hidden = true;
+  mostrarDados(info.pesquisa);
+  if (!quest) { estado("Esta avaliação não está disponível."); return; }
+  if (!info.pesquisa.aberta) { estado("Esta avaliação foi encerrada. Obrigado!"); return; }
+  try { const r = JSON.parse(ler(CH_RASC) || "null"); if (r && typeof r === "object") resp = { ...novaResposta(), ...r, notas: { ...(r.notas || {}) }, textos: { ...(r.textos || {}) } }; } catch {}
+  if (ler(CH_OK)) { $("sec-ja").hidden = false; return; }
+  montarFormulario();
+}
+$("btn-tentar").addEventListener("click", () => {
+  $("sec-estado").hidden = true; $("btn-tentar").hidden = true; $("carregando").hidden = false;
+  iniciar();
+});
+iniciar();
+</script>
+</body>
+</html>

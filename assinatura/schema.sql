@@ -87,3 +87,33 @@ CREATE UNIQUE INDEX idx_evt_anterior ON eventos (envelope_id, anterior);   -- do
 CREATE INDEX idx_sessoes_sig ON sessoes (signatario_id);
 CREATE INDEX idx_exc_codigo ON excluidos (codigo);
 CREATE INDEX idx_exc_quando ON excluidos (excluido_em);
+
+-- Avaliação dos treinamentos de brigada (pesquisa de satisfação do cliente; docs/avaliacao-treinamentos.md, 26/11/2026).
+-- Em um banco que já existe, o servidor cria estas tabelas sozinho (prepararBanco, CREATE TABLE IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS pesquisas (
+  id TEXT PRIMARY KEY,               -- 16 letras base32 minúsculas (gerado pelo app, para poder criar sem internet)
+  token TEXT NOT NULL UNIQUE,        -- 12 letras base32 minúsculas: o link é /a/<token>
+  questionario TEXT NOT NULL,        -- "brigada-v1"
+  cliente TEXT NOT NULL,             -- até 120
+  titulo TEXT NOT NULL,              -- ex.: "Brigada básico" (até 120)
+  dados TEXT NOT NULL,               -- JSON: { treinamento, data (AAAA-MM-DD), carga, local, participantes (número), instrutor, instrutor_email, rt }
+  status TEXT NOT NULL,              -- "aberta" | "encerrada"
+  aceita_ate TEXT NOT NULL,          -- ISO; depois disso a página diz que a pesquisa foi encerrada
+  criado_por TEXT NOT NULL, criado_por_nome TEXT, criado_em TEXT NOT NULL, atualizado_em TEXT NOT NULL,
+  n_respostas INTEGER NOT NULL DEFAULT 0, ultima_resposta TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_pesq_atual ON pesquisas (atualizado_em);
+CREATE INDEX IF NOT EXISTS idx_pesq_criador ON pesquisas (criado_por);
+CREATE TABLE IF NOT EXISTS pesq_respostas (
+  id TEXT PRIMARY KEY, pesquisa_id TEXT NOT NULL, criado_em TEXT NOT NULL,
+  nome TEXT, papel TEXT NOT NULL, notas TEXT NOT NULL, textos TEXT,     -- JSON
+  ip_hash TEXT, aparelho TEXT                                           -- ip_hash: SHA-256 (CHAVE_LINKS + ip), só para limitar abusos (a tarefa diária apaga depois de 7 dias)
+);
+CREATE INDEX IF NOT EXISTS idx_presp_pesq ON pesq_respostas (pesquisa_id, criado_em);
+CREATE INDEX IF NOT EXISTS idx_presp_quando ON pesq_respostas (criado_em);
+-- quem cria (convidados com a Brigada) e quem vê as respostas: o administrador manda a lista pelo app (PUT /api/pesquisas/pessoas)
+CREATE TABLE IF NOT EXISTS pesq_pessoas (email TEXT PRIMARY KEY, criar INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, desde TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS pesq_envios (id INTEGER PRIMARY KEY AUTOINCREMENT, pesquisa_id TEXT NOT NULL, para TEXT NOT NULL, quando TEXT NOT NULL, por TEXT NOT NULL, ok INTEGER NOT NULL, detalhe TEXT);
+CREATE INDEX IF NOT EXISTS idx_penv_pesq ON pesq_envios (pesquisa_id);
+CREATE INDEX IF NOT EXISTS idx_penv_por ON pesq_envios (por, quando);
+CREATE TABLE IF NOT EXISTS pesq_excluidas (id TEXT PRIMARY KEY, excluida_em TEXT NOT NULL, por TEXT NOT NULL);

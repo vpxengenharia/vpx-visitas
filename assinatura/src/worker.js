@@ -5,6 +5,7 @@
 // o PDF entra e sai como fluxo (KV) e o hash SHA-256 é calculado no navegador.
 import PAGINA_ASSINAR from "./pagina-assinar.html";
 import PAGINA_VERIFICAR from "./pagina-verificar.html";
+import PAGINA_AVALIAR from "./pagina-avaliar.html";   // avaliação dos treinamentos (docs/avaliacao-treinamentos.md)
 import SCHEMA from "../schema.sql";
 
 const LOGO = "https://vpxengenharia.github.io/vpx-visitas/logo.png";
@@ -113,7 +114,9 @@ async function prepararBanco(env) {
       // contratos excluídos pelo administrador (25/11/2026): a lápide e os links que deixaram de valer
       "CREATE TABLE IF NOT EXISTS excluidos (id TEXT PRIMARY KEY, codigo TEXT NOT NULL, titulo TEXT, status_antes TEXT, excluido_em TEXT NOT NULL, excluido_por TEXT NOT NULL)",
       "CREATE TABLE IF NOT EXISTS excluidos_tokens (hash TEXT PRIMARY KEY, envelope_id TEXT NOT NULL)",
-      "CREATE INDEX IF NOT EXISTS idx_exc_codigo ON excluidos (codigo)", "CREATE INDEX IF NOT EXISTS idx_exc_quando ON excluidos (excluido_em)");
+      "CREATE INDEX IF NOT EXISTS idx_exc_codigo ON excluidos (codigo)", "CREATE INDEX IF NOT EXISTS idx_exc_quando ON excluidos (excluido_em)",
+      // avaliação dos treinamentos (26/11/2026; docs/avaliacao-treinamentos.md): as mesmas tabelas do schema.sql
+      ...SQL_PESQUISAS);
     await env.DB.batch(cmds.map(c => env.DB.prepare(c)));
   }
   bancoPronto = true;
@@ -189,6 +192,23 @@ async function evento(env, envId, tipo, op = {}) {
   }
   throw new Error("trilha: não foi possível gravar o evento " + tipo);
 }
+// "chave de rede" para os limites por IP: o IPv4 como está; o IPv6 só com os 4 primeiros grupos (o /64, que é de uma casa ou de um servidor);
+// IPv4 escrito como IPv6 (::ffff:a.b.c.d) vira o IPv4
+function redeIp(ip0) {
+  let ip = String(ip0 || "").trim().toLowerCase();
+  if (!ip.includes(":")) return ip;
+  ip = ip.replace(/%.*$/, "").replace(/^\[|\]$/g, "");
+  const v4 = ip.match(/^(?:0{1,4}:){0,5}ffff:(\d{1,3}(?:\.\d{1,3}){3})$/) || ip.match(/^::(?:ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (v4) return v4[1];
+  const partes = ip.split("::"), ga = partes[0] ? partes[0].split(":") : [], gb = partes.length > 1 && partes[1] ? partes[1].split(":") : [];
+  const fim = partes.length > 1 ? gb : ga;          // um IPv4 no fim (ex.: 64:ff9b::1.2.3.4) ocupa 2 grupos
+  if (fim.length && fim[fim.length - 1].includes(".")) {
+    const p = fim.pop().split(".").map(n => Number(n) & 255);
+    fim.push(((p[0] << 8) | p[1]).toString(16), ((p[2] << 8) | p[3]).toString(16));
+  }
+  const meio = partes.length > 1 ? Array(Math.max(0, 8 - ga.length - gb.length)).fill("0") : [];
+  return "v6:" + [...ga, ...meio, ...gb].slice(0, 4).map(x => (x || "0").padStart(4, "0").slice(-4)).join(":");
+}
 const quemPede = req => ({
   ip: req.headers.get("CF-Connecting-IP") || (req.headers.get("X-Forwarded-For") || "").split(",")[0].trim() || "127.0.0.1",
   aparelho: limitar(req.headers.get("User-Agent") || "", 300),
@@ -252,17 +272,21 @@ async function conferirJwt(env, tok) {
 }
 // Só contas da própria VPX (o fluxo de cadastro da equipe de campo deixa qualquer pessoa virar convidada do Microsoft 365 da VPX):
 // convidado (claim "idp") e e-mail de fora do domínio são recusados. O que cada um pode fazer vem depois (gestores, criador, signatário).
-async function autenticar(env, req) {
+// o login do pedido (id_token da Microsoft, ou o atalho do modo de teste), sem decidir ainda o que a pessoa pode fazer
+async function loginDoPedido(env, req, msgSemLogin) {
   const h = req.headers.get("Authorization") || "";
-  if (!h.startsWith("Bearer ")) throw falha(401, "Entre na sua conta da VPX para usar os contratos.");
+  if (!h.startsWith("Bearer ")) throw falha(401, msgSemLogin);
   const tok = h.slice(7).trim();
-  let quem;
   if (tok.startsWith("teste:")) {               // atalho só do modo de teste: "teste:<email>|<nome>"
     if (env.MODO_TESTE !== "1") throw falha(401, "Login inválido.");
     const [email, nome] = tok.slice(6).split("|");
     if (!emailValido(email)) throw falha(401, "Login de teste inválido.");
-    quem = { email: email.toLowerCase(), nome: nome || email, convidado: false };
-  } else quem = await conferirJwt(env, tok);
+    return { email: email.toLowerCase(), nome: nome || email, convidado: false };
+  }
+  return conferirJwt(env, tok);
+}
+async function autenticar(env, req) {
+  const quem = await loginDoPedido(env, req, "Entre na sua conta da VPX para usar os contratos.");
   if (quem.convidado || !quem.email.endsWith(DOMINIO)) throw falha(403, "Os contratos são só para as contas da VPX Engenharia.");
   quem.admin = listaEmails(env.ADMINS).includes(quem.email);
   quem.gestor = quem.admin || !!(await env.DB.prepare("SELECT 1 AS x FROM gestores WHERE email = ?").bind(quem.email).first());
@@ -270,7 +294,8 @@ async function autenticar(env, req) {
 }
 
 /* ---------- e-mails (Resend; no modo de teste ficam numa lista) ---------- */
-function htmlEmail({ titulo, paragrafos = [], botao, url, rodape }) {
+// marca = o texto fixo do pé do e-mail (os das pesquisas dos treinamentos trocam por "pesquisa de satisfação dos treinamentos")
+function htmlEmail({ titulo, paragrafos = [], botao, url, rodape, marca = "assinatura eletrônica de documentos" }) {
   const ps = paragrafos.filter(Boolean).map(p => `<p style="margin:0 0 14px;font-size:15px;line-height:1.5;color:#1d2733">${p}</p>`).join("");
   const b = botao && url ? `<p style="margin:22px 0"><a href="${esc(url)}" style="background:#EB9D2B;color:#1C3C61;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px;display:inline-block;font-size:16px">${esc(botao)}</a></p>` : "";
   return `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#EDF0F4;font-family:Barlow,Arial,sans-serif">
@@ -279,7 +304,7 @@ function htmlEmail({ titulo, paragrafos = [], botao, url, rodape }) {
 <tr><td style="padding:22px 26px 6px"><img src="${LOGO}" alt="VPX Engenharia" height="40" style="height:40px"></td></tr>
 <tr><td style="padding:10px 26px 22px"><h1 style="font-size:20px;color:#1C3C61;margin:0 0 16px">${esc(titulo)}</h1>${ps}${b}
 ${rodape ? `<p style="margin:18px 0 0;font-size:12.5px;color:#5b6675;line-height:1.5">${rodape}</p>` : ""}</td></tr></table>
-<p style="font-size:12px;color:#7a8594;margin:14px 0 0">VPX Engenharia · assinatura eletrônica de documentos</p></td></tr></table></body></html>`;
+<p style="font-size:12px;color:#7a8594;margin:14px 0 0">VPX Engenharia · ${esc(marca)}</p></td></tr></table></body></html>`;
 }
 // devolve { ok, id, erro }: quem chama só registra "e-mail enviado" quando deu certo (e grava "email_falhou" quando não)
 let ultimoEnvio = 0;
@@ -926,6 +951,403 @@ async function rotaFinal(env, req, tok) {
     "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(nome)}` } });
 }
 
+/* ---------- avaliação dos treinamentos de brigada (pesquisa de satisfação do cliente) ---------- */
+// Referência: docs/avaliacao-treinamentos.md (pedido do Gustavo em 26/11/2026). Um link por treinamento (/a/<token>) que aceita várias
+// respostas, sem login; as rotas do app aceitam também os convidados (a equipe de campo, que dá os treinamentos).
+// Questionário versionado: trocar uma pergunta = criar "brigada-v2" (as respostas antigas continuam ligadas às perguntas delas).
+const QUESTIONARIOS = {
+  "brigada-v1": {
+    id: "brigada-v1",
+    titulo: "Avaliação do treinamento",
+    escala: ["Muito ruim", "Ruim", "Regular", "Bom", "Excelente"],
+    papeis: [["resp", "Responsável pela contratação (síndico, gestor, administradora)"],
+      ["part", "Participante do treinamento (brigadista)"], ["outro", "Outro"]],
+    secoes: [
+      { id: "conteudo", titulo: "Conteúdo", perguntas: [
+        { id: "c1", tipo: "nota", texto: "Adequação do conteúdo à realidade do seu prédio ou empresa" },
+        { id: "c2", tipo: "nota", texto: "Clareza na explicação dos assuntos" },
+        { id: "c3", tipo: "nota", texto: "Parte prática (uso de extintores, simulado)", na: "Não teve parte prática" },
+        { id: "c4", tipo: "nota", texto: "Material e equipamentos usados no treinamento" }] },
+      { id: "carga", titulo: "Carga horária e organização", perguntas: [
+        { id: "h1", tipo: "escolha", texto: "A carga horária foi", opcoes: [["curta", "Curta demais"], ["adequada", "Adequada"], ["longa", "Longa demais"]] },
+        { id: "h2", tipo: "nota", texto: "Pontualidade e cumprimento do horário combinado" },
+        { id: "h3", tipo: "nota", texto: "Organização do treinamento (preparação, local e equipamentos levados)" }] },
+      { id: "instrutor", titulo: "Instrutor", perguntas: [
+        { id: "i1", tipo: "nota", texto: "Domínio do assunto" },
+        { id: "i2", tipo: "nota", texto: "Clareza e didática nas explicações" },
+        { id: "i3", tipo: "nota", texto: "Atenção às dúvidas e à participação do grupo" },
+        { id: "i4", tipo: "nota", texto: "Postura, cordialidade e apresentação" }] },
+      { id: "resultado", titulo: "Resultado", perguntas: [
+        { id: "r1", tipo: "nota", texto: "Preparo dos participantes para agir numa emergência depois do treinamento" },
+        { id: "r2", tipo: "nota", texto: "Satisfação geral com o treinamento" },
+        { id: "r3", tipo: "nps", texto: "De 0 a 10, quanto você indicaria a VPX Engenharia a outro condomínio ou empresa?" }] },
+      { id: "coment", titulo: "Comentários (opcional)", perguntas: [
+        { id: "t1", tipo: "texto", texto: "O que você mais gostou?" },
+        { id: "t2", tipo: "texto", texto: "O que podemos melhorar? (conteúdo, carga horária, instrutor…)" },
+        { id: "t3", tipo: "texto", texto: "Algum assunto que gostaria de ver num próximo treinamento?" }] }
+    ]
+  }
+};
+// as tabelas (iguais às do schema.sql): criadas também num banco que já existia (prepararBanco, ramo do banco antigo)
+const SQL_PESQUISAS = [
+  `CREATE TABLE IF NOT EXISTS pesquisas (id TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, questionario TEXT NOT NULL, cliente TEXT NOT NULL, titulo TEXT NOT NULL,
+    dados TEXT NOT NULL, status TEXT NOT NULL, aceita_ate TEXT NOT NULL, criado_por TEXT NOT NULL, criado_por_nome TEXT, criado_em TEXT NOT NULL, atualizado_em TEXT NOT NULL,
+    n_respostas INTEGER NOT NULL DEFAULT 0, ultima_resposta TEXT)`,
+  "CREATE INDEX IF NOT EXISTS idx_pesq_atual ON pesquisas (atualizado_em)",
+  "CREATE INDEX IF NOT EXISTS idx_pesq_criador ON pesquisas (criado_por)",
+  "CREATE TABLE IF NOT EXISTS pesq_respostas (id TEXT PRIMARY KEY, pesquisa_id TEXT NOT NULL, criado_em TEXT NOT NULL, nome TEXT, papel TEXT NOT NULL, notas TEXT NOT NULL, textos TEXT, ip_hash TEXT, aparelho TEXT)",
+  "CREATE INDEX IF NOT EXISTS idx_presp_pesq ON pesq_respostas (pesquisa_id, criado_em)",
+  "CREATE INDEX IF NOT EXISTS idx_presp_quando ON pesq_respostas (criado_em)",
+  "CREATE TABLE IF NOT EXISTS pesq_pessoas (email TEXT PRIMARY KEY, criar INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 0, desde TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS pesq_envios (id INTEGER PRIMARY KEY AUTOINCREMENT, pesquisa_id TEXT NOT NULL, para TEXT NOT NULL, quando TEXT NOT NULL, por TEXT NOT NULL, ok INTEGER NOT NULL, detalhe TEXT)",
+  "CREATE INDEX IF NOT EXISTS idx_penv_pesq ON pesq_envios (pesquisa_id)",
+  "CREATE INDEX IF NOT EXISTS idx_penv_por ON pesq_envios (por, quando)",
+  "CREATE TABLE IF NOT EXISTS pesq_excluidas (id TEXT PRIMARY KEY, excluida_em TEXT NOT NULL, por TEXT NOT NULL)"
+];
+const RE_ID_PESQ = /^[a-z2-7]{16}$/, RE_TOKEN_PESQ = /^[a-z2-7]{12}$/;
+const CAMPOS_TXT_PESQ = { treinamento: "Treinamento", carga: "Carga horária", local: "Local", instrutor: "Instrutor", rt: "Responsável técnico" };
+const CHAVES_DADOS_PESQ = [...Object.keys(CAMPOS_TXT_PESQ), "data", "participantes", "instrutor_email"];
+const MAX_PESQ_DIA = 60, MAX_EMAIL_PESQ = 10, MAX_EMAIL_PESQ_DIA = 40, MAX_RESP_PESQ = 300, MAX_RESP_IP_PESQ = 40, MAX_RESP_IP = 120, PESQ_PAGINA = 500;
+const MSG_PESQ_403 = "Peça ao administrador para liberar a Brigada no app.";
+const MSG_PESQ_404 = "Pesquisa não encontrada.", MSG_PESQ_410 = "Esta pesquisa foi excluída.";
+const MSG_LINK_PESQ = "Link de avaliação inválido ou excluído.";
+const MARCA_PESQ = "pesquisa de satisfação dos treinamentos";
+
+// login das rotas das pesquisas: como o dos contratos, mas aceita convidados (a equipe de campo entra como convidada)
+async function autenticarPesq(env, req) {
+  const quem = await loginDoPedido(env, req, "Entre na sua conta para usar as avaliações dos treinamentos.");
+  quem.admin = listaEmails(env.ADMINS).includes(quem.email);
+  const pp = await env.DB.prepare("SELECT criar, ver FROM pesq_pessoas WHERE email = ?").bind(quem.email).first();
+  const daVpx = !quem.convidado && quem.email.endsWith(DOMINIO);
+  quem.podeCriar = quem.admin || daVpx || !!pp?.criar;
+  quem.podeVer = quem.admin || !!pp?.ver;
+  if (!quem.podeCriar && !quem.podeVer) throw falha(403, MSG_PESQ_403);
+  return quem;
+}
+const pesqAberta = (p, h = agora()) => p.status === "aberta" && p.aceita_ate > h;
+const dadosPesq = p => { try { const d = JSON.parse(p.dados || "{}"); return d && typeof d === "object" ? d : {}; } catch { return {}; } };
+const linkPesq = (env, req, p) => urlPublica(env, req) + "/a/" + p.token;
+function pubPesq(env, req, p, envios = []) {
+  return { id: p.id, token: p.token, link: linkPesq(env, req, p), questionario: p.questionario, cliente: p.cliente, titulo: p.titulo, dados: dadosPesq(p),
+    status: p.status, aceita_ate: p.aceita_ate, aberta: pesqAberta(p), criado_por: p.criado_por, criado_por_nome: p.criado_por_nome, criado_em: p.criado_em,
+    atualizado_em: p.atualizado_em, n_respostas: p.n_respostas, ultima_resposta: p.ultima_resposta,
+    envios: envios.map(e => ({ para: e.para, quando: e.quando, ok: !!e.ok, ...(!e.ok && e.detalhe === "enviando" ? { enviando: true } : {}) })) };
+}
+function pubResp(r) {
+  const js = (s, pad) => { try { const o = JSON.parse(s || ""); return o && typeof o === "object" ? o : pad; } catch { return pad; } };
+  return { id: r.id, pesquisa_id: r.pesquisa_id, criado_em: r.criado_em, nome: r.nome || "", papel: r.papel, notas: js(r.notas, {}), textos: js(r.textos, {}) };
+}
+// os e-mails mandados de cada pesquisa (50 por consulta: o D1 aceita até 100 valores por comando)
+async function enviosDe(env, ids) {
+  const por = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const lote = ids.slice(i, i + 50);
+    const rs = (await env.DB.prepare(`SELECT pesquisa_id, para, quando, ok, detalhe FROM pesq_envios WHERE pesquisa_id IN (${lote.map(() => "?").join(",")}) ORDER BY id`).bind(...lote).all()).results || [];
+    for (const r of rs) (por[r.pesquisa_id] ||= []).push(r);
+  }
+  return por;
+}
+const lerPesqLinha = (env, id) => env.DB.prepare("SELECT * FROM pesquisas WHERE id = ?").bind(id).first();
+const pesqExcluida = (env, id) => env.DB.prepare("SELECT 1 AS x FROM pesq_excluidas WHERE id = ?").bind(id).first();
+// a pesquisa, ou 404 (não existe) / 410 (foi excluída)
+async function lerPesq(env, id) {
+  const p = await lerPesqLinha(env, id);
+  if (p) return p;
+  throw (await pesqExcluida(env, id)) ? falha(410, MSG_PESQ_410) : falha(404, MSG_PESQ_404);
+}
+async function pesqCompleta(env, req, id) { const p = await lerPesq(env, id); return pubPesq(env, req, p, (await enviosDe(env, [id]))[id] || []); }
+// os dados do treinamento: só as chaves conhecidas; textos até 120, data AAAA-MM-DD, participantes 0–500, e-mail do instrutor válido ou vazio
+function conferirDadosPesq(d) {
+  if (d == null) d = {};
+  if (typeof d !== "object" || Array.isArray(d)) throw falha(400, "Dados do treinamento inválidos.");
+  for (const k of Object.keys(d)) if (!CHAVES_DADOS_PESQ.includes(k)) throw falha(400, `Dado do treinamento desconhecido: ${limitar(k, 40)}.`);
+  const o = {};
+  for (const [k, nome] of Object.entries(CAMPOS_TXT_PESQ)) {
+    const v = d[k];
+    if (v == null || v === "") { o[k] = ""; continue; }
+    if (typeof v !== "string" && typeof v !== "number") throw falha(400, `${nome}: valor inválido.`);
+    const s = String(v).trim().replace(/\s+/g, " ");
+    if (s.length > 120) throw falha(400, `${nome}: passa de 120 letras.`);
+    o[k] = s;
+  }
+  const data = d.data == null ? "" : d.data;
+  const t = typeof data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data) ? Date.parse(data + "T12:00:00Z") : NaN;   // 2026-02-30 não vale
+  if (data !== "" && (isNaN(t) || new Date(t).toISOString().slice(0, 10) !== data))
+    throw falha(400, "Data do treinamento inválida (use AAAA-MM-DD).");
+  o.data = data;
+  if (d.participantes == null || d.participantes === "") o.participantes = null;
+  else {
+    const n = Number(d.participantes);
+    if (typeof d.participantes === "boolean" || !Number.isInteger(n) || n < 0 || n > 500) throw falha(400, "O número de participantes deve ser de 0 a 500.");
+    o.participantes = n;
+  }
+  const em = d.instrutor_email == null ? "" : String(d.instrutor_email).trim().toLowerCase();
+  if (em && (!emailValido(em) || em.length > 200)) throw falha(400, "E-mail do instrutor inválido.");
+  o.instrutor_email = em;
+  return o;
+}
+// confere uma resposta pelo questionário (as mesmas regras da página) e devolve só o que o questionário conhece
+function conferirRespostaPesq(q, c) {
+  if (!q.papeis.some(x => x[0] === c.papel)) throw falha(400, "Diga como você participou do treinamento.");
+  if (c.nome != null && typeof c.nome !== "string") throw falha(400, "Nome inválido.");
+  const nome = String(c.nome ?? "").trim().replace(/\s+/g, " ");
+  if (nome.length > 80) throw falha(400, "O nome passa de 80 letras.");
+  const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  const ent = obj(c.notas), entT = obj(c.textos), notas = {}, textos = {}, faltam = [];
+  for (const s of q.secoes) for (const p of s.perguntas) {
+    if (p.tipo === "texto") {
+      const t = entT[p.id];
+      if (t == null) continue;
+      if (typeof t !== "string") throw falha(400, `Resposta inválida em "${p.texto}".`);
+      const tt = t.trim();
+      if (tt.length > 1000) throw falha(400, `O comentário passa de 1000 letras: "${p.texto}".`);
+      if (tt) textos[p.id] = tt;
+      continue;
+    }
+    const v = ent[p.id];
+    if (v === undefined || v === null || v === "") { faltam.push(p.texto); continue; }
+    let certo = false;
+    if (p.tipo === "nota") certo = Number.isInteger(v) && ((v >= 1 && v <= 5) || (v === 0 && !!p.na));
+    else if (p.tipo === "nps") certo = Number.isInteger(v) && v >= 0 && v <= 10;
+    else if (p.tipo === "escolha") certo = p.opcoes.some(o => o[0] === v);
+    if (!certo) throw falha(400, `Resposta fora da escala em "${p.texto}".`);
+    notas[p.id] = v;
+  }
+  if (faltam.length) throw falha(400, faltam.length === 1 ? `Falta responder: "${faltam[0]}".` : `Faltam ${faltam.length} respostas. A primeira: "${faltam[0]}".`);
+  return { nome, notas, textos };
+}
+function emailPesquisa(env, req, p, para, nome, quem) {
+  const d = dadosPesq(p), link = linkPesq(env, req, p), trein = d.treinamento || p.titulo;
+  const quando = d.data ? ` em ${dataBR(d.data)}` : "", instr = d.instrutor ? `, com o instrutor ${d.instrutor}` : "";
+  const ola = nome ? `Olá, ${nome.split(" ")[0]}.` : "Olá.";
+  return { para, responder: quem.email, assunto: `Avaliação do treinamento - ${p.titulo} - ${p.cliente}`,
+    html: htmlEmail({ titulo: "Avalie o treinamento de brigada", marca: MARCA_PESQ, botao: "Avaliar o treinamento", url: link,
+      paragrafos: [esc(ola), `A VPX Engenharia quer saber a sua opinião sobre o treinamento <b>${esc(trein)}</b> realizado para <b>${esc(p.cliente)}</b>${esc(quando + instr)}.`,
+        "São perguntas rápidas sobre o conteúdo, a carga horária e o instrutor. Leva uns 2 minutos, no celular ou no computador.",
+        "Se outras pessoas participaram do treinamento, pode repassar este e-mail: cada uma pode responder."],
+      rodape: "Se você não esperava este e-mail, pode ignorá-lo." }),
+    texto: `${ola}\nA VPX Engenharia quer saber a sua opinião sobre o treinamento "${trein}" realizado para ${p.cliente}${quando}${instr}.\nLeva uns 2 minutos: ${link}\nSe outras pessoas participaram do treinamento, pode repassar este e-mail: cada uma pode responder.${assinaturaTexto}` };
+}
+
+/* rotas do app (com login) */
+async function rotaPesquisas(env, req, url, quem) {
+  const m = req.method, p = url.pathname;
+  if (p === "/api/pesquisas/pessoas") return rotaPessoasPesq(env, req, quem);
+  if (p === "/api/pesquisas" && m === "GET") return listarPesquisas(env, req, url, quem);
+  if (p === "/api/pesquisas" && m === "POST") return criarPesquisa(env, req, quem);
+  const mm = p.match(/^\/api\/pesquisas\/([a-z2-7]{16})\/(status|email|excluir)$/);
+  if (!mm) throw falha(404, "Rota desconhecida.");
+  if (m !== "POST") throw falha(405, "Método não permitido.");
+  const id = mm[1], acao = mm[2];
+  const pq = await lerPesq(env, id), criador = pq.criado_por === quem.email;
+  if (!criador && !quem.podeVer) throw falha(404, MSG_PESQ_404);   // quem só cria não vê as pesquisas dos outros
+  const c = acao === "excluir" ? {} : await lerJson(req), h = agora();
+
+  if (acao === "status") {
+    if (c.status !== "aberta" && c.status !== "encerrada") throw falha(400, "Situação inválida.");
+    const ate = c.status === "aberta" && pq.aceita_ate <= h ? somaDias(h, 30) : pq.aceita_ate;   // reabrir uma vencida: mais 30 dias
+    const r = await env.DB.prepare("UPDATE pesquisas SET status = ?, aceita_ate = ?, atualizado_em = ? WHERE id = ?").bind(c.status, ate, h, id).run();
+    if (!r.meta?.changes) await lerPesq(env, id);    // excluída no meio: 410
+    return json({ pesquisa: await pesqCompleta(env, req, id) });
+  }
+
+  if (acao === "email") {
+    if (!pesqAberta(pq, h)) throw falha(409, "Esta avaliação está encerrada. Reabra as respostas antes de mandar o e-mail.");
+    const para = String(c.para || "").trim().toLowerCase(), nome = limitar(c.nome, 80).replace(/\s+/g, " ");
+    if (!emailValido(para) || para.length > 200) throw falha(400, "E-mail inválido. Confira o endereço.");
+    // a vaga é reservada num comando só, ANTES de mandar (a conta e a gravação juntas: pedidos ao mesmo tempo não passam juntos do limite);
+    // os envios que falharam continuam contando
+    const res = await env.DB.prepare(`INSERT INTO pesq_envios (pesquisa_id, para, quando, por, ok, detalhe) SELECT ?, ?, ?, ?, 0, 'enviando'
+      WHERE EXISTS (SELECT 1 FROM pesquisas WHERE id = ?) AND (SELECT COUNT(*) FROM pesq_envios WHERE pesquisa_id = ?) < ?
+        AND (SELECT COUNT(*) FROM pesq_envios WHERE por = ? AND quando > ?) < ?`)
+      .bind(id, para, h, quem.email, id, id, MAX_EMAIL_PESQ, quem.email, somaDias(h, -1), MAX_EMAIL_PESQ_DIA).run();
+    if (!res.meta?.changes) {
+      await lerPesq(env, id);                          // excluída no meio: 410
+      const n = await env.DB.prepare("SELECT COUNT(*) AS np FROM pesq_envios WHERE pesquisa_id = ?").bind(id).first();
+      if ((n?.np || 0) >= MAX_EMAIL_PESQ) throw falha(429, `Esta avaliação já foi mandada por e-mail ${MAX_EMAIL_PESQ} vezes. Mande o link pelo WhatsApp ou mostre o QR code.`);
+      throw falha(429, `Limite de ${MAX_EMAIL_PESQ_DIA} e-mails de avaliação por dia atingido. Tente de novo amanhã ou mande o link pelo WhatsApp.`);
+    }
+    const vaga = res.meta.last_row_id;
+    const r = await mandarEmail(env, emailPesquisa(env, req, pq, para, nome, quem));
+    await env.DB.batch([
+      env.DB.prepare("UPDATE pesq_envios SET ok = ?, detalhe = ?, quando = ? WHERE id = ?")
+        .bind(r.ok ? 1 : 0, limitar(r.ok ? (r.id ? "id " + r.id : "") : r.erro, 300) || null, agora(), vaga),
+      env.DB.prepare("UPDATE pesquisas SET atualizado_em = ? WHERE id = ?").bind(agora(), id)
+    ]);
+    if (!r.ok) throw falha(502, "O e-mail não saiu (" + r.erro + "). Tente de novo daqui a pouco ou mande o link pelo WhatsApp.");
+    return json({ pesquisa: await pesqCompleta(env, req, id) });
+  }
+
+  // excluir: o administrador (em qualquer situação) ou quem criou, enquanto não há respostas. Num comando só (D1 batch = uma transação):
+  // grava pesq_excluidas e apaga as respostas, os envios e a pesquisa — só se a condição ainda valer (uma resposta pode chegar no mesmo instante)
+  if (!quem.admin && !(criador && pq.n_respostas === 0))
+    throw falha(403, criador ? "Esta pesquisa já tem respostas: só o administrador pode excluí-la." : "Só o administrador (ou quem criou a pesquisa, enquanto não há respostas) pode excluí-la.");
+  const ex = "EXISTS (SELECT 1 FROM pesq_excluidas WHERE id = ?)";
+  const res = await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO pesq_excluidas (id, excluida_em, por) SELECT id, ?, ? FROM pesquisas WHERE id = ? AND (? = 1 OR n_respostas = 0)").bind(h, quem.email, id, quem.admin ? 1 : 0),
+    env.DB.prepare(`DELETE FROM pesq_respostas WHERE pesquisa_id = ? AND ${ex}`).bind(id, id),
+    env.DB.prepare(`DELETE FROM pesq_envios WHERE pesquisa_id = ? AND ${ex}`).bind(id, id),
+    env.DB.prepare(`DELETE FROM pesquisas WHERE id = ? AND ${ex}`).bind(id, id)
+  ]);
+  if (!res[3].meta?.changes && !(await pesqExcluida(env, id))) throw falha(403, "Esta pesquisa acabou de receber uma resposta: só o administrador pode excluí-la.");
+  console.log("pesquisa excluída", id, "por", quem.email);
+  return json({ ok: true });
+}
+async function listarPesquisas(env, req, url, quem) {
+  // "agora" = hora do servidor no começo. 1ª página: com "desde", volta 5 min (uma gravação pode terminar depois desta leitura).
+  // Páginas seguintes: cada lista anda pelo seu cursor exato "<data>|<id>" (apos_p, apos_r, apos_e), sem voltar os 5 min — assim
+  // mais de 500 linhas na mesma janela de 5 min não fazem a mesma página voltar para sempre
+  const hora = agora(), d0 = url.searchParams.get("desde") || "";
+  let desde = "";
+  if (d0) { const t = Date.parse(d0); if (isNaN(t)) throw falha(400, "Data inválida em 'desde'."); desde = new Date(t - 5 * 60000).toISOString(); }
+  // só no modo de teste: páginas menores (_pag), para o teste dos cursores não precisar de 500 respostas
+  const PAG = env.MODO_TESTE === "1" && Number(url.searchParams.get("_pag")) > 0 ? Number(url.searchParams.get("_pag")) : PESQ_PAGINA;
+  const cursor = nome => {
+    const v = url.searchParams.get(nome);
+    if (v == null) return null;
+    const i = v.lastIndexOf("|"), ts = i < 0 ? "" : v.slice(0, i), id = i < 0 ? "" : v.slice(i + 1);
+    if (i < 0 || (ts && isNaN(Date.parse(ts))) || id.length > 64) throw falha(400, `Cursor inválido em '${nome}'.`);
+    return [ts, id];
+  };
+  // a condição de cada lista: depois do cursor, ou desde a data
+  const depois = (col, cur) => cur ? [`(${col} > ? OR (${col} = ? AND id > ?))`, [cur[0], cur[0], cur[1]]] : [`${col} >= ?`, [desde]];
+  const cP = cursor("apos_p"), cR = cursor("apos_r"), cE = cursor("apos_e");
+  const [wP, aP] = depois("atualizado_em", cP), [wR, aR] = depois("criado_em", cR), [wE, aE] = depois("excluida_em", cE);
+  let sql = "SELECT * FROM pesquisas WHERE " + wP; const args = [...aP];
+  if (!quem.podeVer) { sql += " AND criado_por = ?"; args.push(quem.email); }
+  const lidas = (await env.DB.prepare(sql + ` ORDER BY atualizado_em, id LIMIT ${PAG + 1}`).bind(...args).all()).results || [];
+  const resps = quem.podeVer ? (await env.DB.prepare(`SELECT id, pesquisa_id, criado_em, nome, papel, notas, textos FROM pesq_respostas WHERE ${wR}
+    ORDER BY criado_em, id LIMIT ${PAG + 1}`).bind(...aR).all()).results || [] : [];
+  // excluídas: só os ids aleatórios (o aparelho só apaga o que já tinha)
+  const excl = (await env.DB.prepare(`SELECT id, excluida_em FROM pesq_excluidas WHERE ${wE} ORDER BY excluida_em, id LIMIT ${PAG + 1}`).bind(...aE).all()).results || [];
+  const pesqs = lidas.slice(0, PAG), rs = resps.slice(0, PAG), ex = excl.slice(0, PAG), envios = await enviosDe(env, pesqs.map(x => x.id));
+  // o cursor de cada lista: a última linha que veio; lista vazia = o que foi mandado (ou a data, na 1ª página)
+  const cur = (l, col, c) => l.length ? l[l.length - 1][col] + "|" + l[l.length - 1].id : c ? c[0] + "|" + c[1] : desde + "|";
+  return json({ agora: hora, podeVer: quem.podeVer, podeCriar: quem.podeCriar, admin: quem.admin, questionarios: QUESTIONARIOS,
+    pesquisas: pesqs.map(x => pubPesq(env, req, x, envios[x.id] || [])), respostas: rs.map(pubResp),
+    excluidas: ex.map(r => r.id), mais: lidas.length > PAG || resps.length > PAG || excl.length > PAG,
+    cursores: { p: cur(pesqs, "atualizado_em", cP), r: cur(rs, "criado_em", cR), e: cur(ex, "excluida_em", cE) } });
+}
+async function criarPesquisa(env, req, quem) {
+  if (!quem.podeCriar) throw falha(403, MSG_PESQ_403);
+  const c = await lerJson(req);
+  const id = typeof c.id === "string" ? c.id : "", token = typeof c.token === "string" ? c.token : "";
+  if (!RE_ID_PESQ.test(id)) throw falha(400, "Identificador da pesquisa inválido.");
+  if (!RE_TOKEN_PESQ.test(token)) throw falha(400, "Código do link da pesquisa inválido.");
+  if (!QUESTIONARIOS[c.questionario]) throw falha(400, "Questionário desconhecido. Atualize o app.");
+  const txt = (v, nome) => { const s = typeof v === "string" ? v.trim().replace(/\s+/g, " ") : ""; if (!s || s.length > 120) throw falha(400, `${nome}: informe de 1 a 120 letras.`); return s; };
+  const cliente = txt(c.cliente, "Cliente"), titulo = txt(c.titulo, "Título"), dados = conferirDadosPesq(c.dados);
+  let dias = 60;
+  if (c.dias != null && c.dias !== "") { dias = Number(c.dias); if (typeof c.dias === "boolean" || !Number.isInteger(dias) || dias < 1 || dias > 365) throw falha(400, "O prazo para responder deve ser de 1 a 365 dias."); }
+  if (await pesqExcluida(env, id)) throw falha(410, MSG_PESQ_410);
+  // idempotente: o app manda de novo a mesma pesquisa (resposta perdida, fila sem internet) e recebe a que já existe
+  const mesma = async ja => {
+    if (ja.criado_por !== quem.email) throw falha(409, "Conflito: gere a pesquisa de novo.");
+    return json({ pesquisa: await pesqCompleta(env, req, id) }, 200);
+  };
+  const ja = await lerPesqLinha(env, id);
+  if (ja) return mesma(ja);
+  if (await env.DB.prepare("SELECT 1 AS x FROM pesquisas WHERE token = ?").bind(token).first()) throw falha(409, "Conflito: gere a pesquisa de novo.");
+  const h = agora();
+  // a conta do dia e a gravação num comando só (pedidos ao mesmo tempo não passam juntos do limite)
+  let ins;
+  try {
+    ins = await env.DB.prepare(`INSERT INTO pesquisas (id, token, questionario, cliente, titulo, dados, status, aceita_ate, criado_por, criado_por_nome, criado_em, atualizado_em, n_respostas)
+      SELECT ?, ?, ?, ?, ?, ?, 'aberta', ?, ?, ?, ?, ?, 0 WHERE (SELECT COUNT(*) FROM pesquisas WHERE criado_por = ? AND criado_em > ?) < ?`)
+      .bind(id, token, c.questionario, cliente, titulo, JSON.stringify(dados), somaDias(h, dias), quem.email, limitar(quem.nome, 120) || null, h, h,
+        quem.email, somaDias(h, -1), MAX_PESQ_DIA).run();
+  } catch (x) {
+    if (!/UNIQUE|constraint/i.test(String(x?.message))) throw x;
+    const outra = await lerPesqLinha(env, id);      // dois pedidos iguais ao mesmo tempo: o 2º devolve a do 1º
+    if (outra) return mesma(outra);
+    throw falha(409, "Conflito: gere a pesquisa de novo.");
+  }
+  if (!ins.meta?.changes) throw falha(429, `Limite de ${MAX_PESQ_DIA} pesquisas por dia atingido. Tente de novo amanhã.`);
+  return json({ pesquisa: await pesqCompleta(env, req, id) }, 201);
+}
+// quem cria (convidados com a Brigada) e quem vê as respostas: o administrador fixo manda a lista inteira pelo app
+async function rotaPessoasPesq(env, req, quem) {
+  if (!quem.admin) throw falha(403, "Só o administrador muda quem cria e quem vê as avaliações.");
+  if (req.method === "GET") {
+    const rs = (await env.DB.prepare("SELECT email, criar, ver FROM pesq_pessoas ORDER BY email").all()).results || [];
+    return json({ criar: rs.filter(r => r.criar).map(r => r.email), ver: rs.filter(r => r.ver).map(r => r.email) });
+  }
+  if (req.method !== "PUT") throw falha(405, "Método não permitido.");
+  const c = await lerJson(req);
+  const lista = a => {
+    if (a != null && !Array.isArray(a)) throw falha(400, "Lista inválida.");
+    const l = [...new Set((a || []).map(x => String(x ?? "").trim().toLowerCase()).filter(Boolean))];
+    if (l.length > 500) throw falha(400, "Lista grande demais (até 500 e-mails).");
+    for (const x of l) if (!emailValido(x) || x.length > 200) throw falha(400, `E-mail inválido: ${limitar(x, 80)}.`);
+    return l;
+  };
+  const criar = lista(c.criar), ver = lista(c.ver), h = agora(), todos = [...new Set([...criar, ...ver])];
+  const cmds = [env.DB.prepare("DELETE FROM pesq_pessoas")];
+  for (let i = 0; i < todos.length; i += 25) {      // 25 linhas x 4 valores por comando (o D1 aceita até 100 valores)
+    const lote = todos.slice(i, i + 25);
+    cmds.push(env.DB.prepare(`INSERT INTO pesq_pessoas (email, criar, ver, desde) VALUES ${lote.map(() => "(?, ?, ?, ?)").join(", ")}`)
+      .bind(...lote.flatMap(e => [e, criar.includes(e) ? 1 : 0, ver.includes(e) ? 1 : 0, h])));
+  }
+  await env.DB.batch(cmds);
+  return json({ ok: true });
+}
+
+/* rotas públicas (a página /a/<token>, sem login) */
+async function pesqPorToken(env, t) {
+  if (typeof t !== "string" || !RE_TOKEN_PESQ.test(t)) throw falha(404, MSG_LINK_PESQ);
+  const p = await env.DB.prepare("SELECT * FROM pesquisas WHERE token = ?").bind(t).first();
+  if (!p) throw falha(404, MSG_LINK_PESQ);
+  return p;
+}
+async function rotaPesqPublica(env, req, url) {
+  const p = url.pathname;
+  if (p === "/api/p/info") {
+    if (req.method !== "GET") throw falha(405, "Método não permitido.");
+    const pq = await pesqPorToken(env, url.searchParams.get("t")), d = dadosPesq(pq);
+    // sem e-mails nem quem criou
+    return json({ pesquisa: { cliente: pq.cliente, titulo: pq.titulo, dados: { treinamento: d.treinamento || "", data: d.data || "", carga: d.carga || "", instrutor: d.instrutor || "", local: d.local || "" },
+      aberta: pesqAberta(pq), aceita_ate: pq.aceita_ate }, questionario: QUESTIONARIOS[pq.questionario] || null });
+  }
+  if (p === "/api/p/responder") {
+    if (req.method !== "POST") throw falha(405, "Método não permitido.");
+    const c = await lerJson(req), pq = await pesqPorToken(env, c.t), h = agora();
+    if (!pesqAberta(pq, h)) throw falha(409, "Esta avaliação foi encerrada.");
+    if (pq.n_respostas >= MAX_RESP_PESQ) throw falha(409, "Esta avaliação já recebeu o número máximo de respostas. Obrigado!");
+    const q = QUESTIONARIOS[pq.questionario];
+    if (!q) throw falha(409, "Esta avaliação não está disponível.");
+    const r = conferirRespostaPesq(q, c);
+    // ip_hash: só para limitar abusos (o IP não fica guardado)
+    const qp = quemPede(req), ipHash = await sha256((env.CHAVE_LINKS || "") + "|" + redeIp(qp.ip)), umaHora = somaDias(h, -1 / 24);
+    // por IP e por pesquisa: pelo menos 40, ou a turma + 10 (o QR mostrado na sala: todos no mesmo Wi-Fi saem pelo mesmo IP), até o teto da pesquisa;
+    // o total por IP nunca fica abaixo do da pesquisa
+    const limIpPesq = Math.min(MAX_RESP_PESQ, Math.max(MAX_RESP_IP_PESQ, (Number(dadosPesq(pq).participantes) || 0) + 10)), limIp = Math.max(MAX_RESP_IP, limIpPesq);
+    const msg429 = "Muitas respostas seguidas. Tente de novo mais tarde. Se estiver no Wi-Fi do local, tente pelos dados móveis do celular.";
+    const lim = await env.DB.prepare("SELECT COUNT(*) AS nt, COALESCE(SUM(pesquisa_id = ?), 0) AS np FROM pesq_respostas WHERE ip_hash = ? AND criado_em > ?").bind(pq.id, ipHash, umaHora).first();
+    if ((lim?.np || 0) >= limIpPesq || (lim?.nt || 0) >= limIp) throw falha(429, msg429);
+    // num comando só: a resposta só entra se a pesquisa ainda estiver aberta e dentro dos limites (pedidos ao mesmo tempo não passam juntos)
+    const rid = novoId();
+    const [ins] = await env.DB.batch([
+      env.DB.prepare(`INSERT INTO pesq_respostas (id, pesquisa_id, criado_em, nome, papel, notas, textos, ip_hash, aparelho)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM pesquisas WHERE id = ? AND status = 'aberta' AND aceita_ate > ? AND n_respostas < ?)
+          AND (SELECT COUNT(*) FROM pesq_respostas WHERE ip_hash = ? AND criado_em > ? AND pesquisa_id = ?) < ?
+          AND (SELECT COUNT(*) FROM pesq_respostas WHERE ip_hash = ? AND criado_em > ?) < ?`)
+        .bind(rid, pq.id, h, r.nome || null, c.papel, JSON.stringify(r.notas), JSON.stringify(r.textos), ipHash, qp.aparelho || null,
+          pq.id, h, MAX_RESP_PESQ, ipHash, umaHora, pq.id, limIpPesq, ipHash, umaHora, limIp),
+      env.DB.prepare("UPDATE pesquisas SET n_respostas = n_respostas + 1, ultima_resposta = ?, atualizado_em = ? WHERE id = ? AND EXISTS (SELECT 1 FROM pesq_respostas WHERE id = ?)")
+        .bind(h, h, pq.id, rid)
+    ]);
+    if (!ins.meta?.changes) {                        // algo mudou entre a leitura e a gravação: diz o quê
+      const de = await lerPesqLinha(env, pq.id);
+      if (!de) throw falha(404, MSG_LINK_PESQ);
+      if (!pesqAberta(de)) throw falha(409, "Esta avaliação foi encerrada.");
+      if (de.n_respostas >= MAX_RESP_PESQ) throw falha(409, "Esta avaliação já recebeu o número máximo de respostas. Obrigado!");
+      throw falha(429, msg429);
+    }
+    return json({ ok: true });
+  }
+  throw falha(404, "Rota desconhecida.");
+}
+
 /* ---------- tarefa diária ---------- */
 async function tarefaDiaria(env) {
   await prepararBanco(env);
@@ -975,7 +1397,9 @@ async function tarefaDiaria(env) {
   const limpos = await env.DB.prepare(`UPDATE signatarios SET imagem = NULL, cpf = NULL, cpf_assinado = NULL, telefone = NULL, ip = NULL, aparelho = NULL, local = NULL, geo = NULL
     WHERE (imagem IS NOT NULL OR cpf IS NOT NULL OR cpf_assinado IS NOT NULL OR telefone IS NOT NULL OR ip IS NOT NULL OR geo IS NOT NULL)
       AND envelope_id IN (SELECT id FROM envelopes WHERE status IN ('cancelado', 'recusado', 'expirado') AND atualizado_em < ?)`).bind(somaDias(h, -90)).run();
-  return { expirados: "ok", lembretes, rascunhosApagados: rasc.length, pdfsApagados: velhos.length, dadosApagados: limpos.meta?.changes || 0 };
+  // avaliações dos treinamentos: o ip_hash só serve para os limites da última hora; depois de 7 dias, sai
+  const ipsPesq = await env.DB.prepare("UPDATE pesq_respostas SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND criado_em < ?").bind(somaDias(h, -7)).run();
+  return { expirados: "ok", lembretes, rascunhosApagados: rasc.length, pdfsApagados: velhos.length, dadosApagados: limpos.meta?.changes || 0, ipsPesquisas: ipsPesq.meta?.changes || 0 };
 }
 
 /* ---------- entrada ---------- */
@@ -987,14 +1411,17 @@ export default {
     try {
       if (p === "/assinar" && req.method === "GET") return await pagina(PAGINA_ASSINAR);
       if ((p === "/v" || p === "/v/" || /^\/v\/[A-Za-z0-9-]{1,20}$/.test(p)) && req.method === "GET") return await pagina(PAGINA_VERIFICAR);
+      // avaliação do treinamento: /a/<token> (sem token, ou com um token que não é deste formato, a própria página diz "Link incompleto")
+      if (/^\/a(\/[^/]*)?$/.test(p) && req.method === "GET") return await pagina(PAGINA_AVALIAR);
       if (p === "/" && req.method === "GET") return Response.redirect(url.origin + "/v", 302);
       if (p === "/favicon.ico") return Response.redirect("https://vpxengenharia.github.io/vpx-visitas/icone-192.png", 302);
       if (!p.startsWith("/api/")) throw falha(404, "Página não encontrada.");
       await prepararBanco(env);
       // rotas públicas: só a própria página (mesma origem) as chama pelo navegador
-      if (/^\/api\/(s|v|f)\//.test(p)) {
+      if (/^\/api\/(s|v|f|p)\//.test(p)) {
         if (origem && origem !== url.origin && origem !== new URL(urlPublica(env, req)).origin) throw falha(403, "Origem não permitida.");
         if (p.startsWith("/api/s/")) return await rotaPublica(env, req, url);
+        if (p.startsWith("/api/p/")) return await rotaPesqPublica(env, req, url);
         if (p.startsWith("/api/v/") && req.method === "GET") return await rotaVerificar(env, decodeURIComponent(p.slice(7)));
         if (p.startsWith("/api/f/") && req.method === "GET") return await rotaFinal(env, req, p.slice(7));
         throw falha(404, "Rota desconhecida.");
@@ -1007,14 +1434,16 @@ export default {
       // rotas do app: CORS só para as origens do app
       if (origem && !origemPermitida(env, origem)) throw falha(403, "Origem não permitida.");
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-      const quem = await autenticar(env, req);
-      const r = await rotaApp(env, req, url, quem);
+      let r;
+      if (p === "/api/pesquisas" || p.startsWith("/api/pesquisas/")) r = await rotaPesquisas(env, req, url, await autenticarPesq(env, req));   // aceita convidados
+      else r = await rotaApp(env, req, url, await autenticar(env, req));
       for (const [k, v] of Object.entries(cors)) r.headers.set(k, v);
       return r;
     } catch (x) {
       if (x instanceof ErroHttp) return json({ erro: x.message }, x.status, x.status === 403 && /Origem/.test(x.message) ? {} : cors);
       console.error(x?.stack || x);
-      return json({ erro: "Erro no serviço de assinatura. Tente de novo daqui a pouco." }, 500, cors);
+      const pesq = /^\/(a\/|a$|api\/p\/|api\/pesquisas)/.test(p);
+      return json({ erro: pesq ? "Erro no serviço de avaliações. Tente de novo daqui a pouco." : "Erro no serviço de assinatura. Tente de novo daqui a pouco." }, 500, cors);
     }
   },
   async scheduled(evento, env, ctx) { ctx.waitUntil(tarefaDiaria(env)); }
