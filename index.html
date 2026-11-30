@@ -12421,34 +12421,127 @@ async function buscarTodosAgenda() {
 function esquecerBuscaAgenda() { agTodos = null; buscarTodosAgenda.em = false; buscarTodosAgenda.erro = false; buscarTodosAgenda.gen = (buscarTodosAgenda.gen || 0) + 1; }
 function limparBuscaAgenda() { agBusca = ""; $("agenda-busca").value = ""; }
 const textoBuscaEv = e => semAcento([e.titulo, clienteDoEvento(e), e.local, e.resumo, e.org, ...(e.conv || []).flatMap(c => [c.nome, c.email])].join(" "));
-// cliente do compromisso: o guardado nele (e.cli, "" = tirado de propósito) ou, sem nada guardado, o achado no título
+// cliente do compromisso: o guardado nele (e.cli, "" = tirado de propósito) ou, sem nada guardado, o achado pelas pistas
 function clienteDoEvento(e) {
   if (typeof e.cli === "string") return e.cli;
-  return clienteNoTitulo(e.titulo);
+  return clienteAutoEvento(e);
 }
-// cliente cujo nome aparece INTEIRO no título, palavra por palavra, sem acento ("Visita técnica - Solar da Lagoa" → "Solar da Lagoa").
-// Mais rígido que o clienteDeNome das notas fiscais, que aceita metade das palavras e uma letra de diferença: num título
-// de agenda isso ligava "Visita técnica - Shopping Bela Vista" ao cliente "Vista Patamares" ("visita" ≈ "vista").
-// Nome de uma palavra só comum ("Comercial", "Centro") ou curta não conta; havendo vários, vale o nome mais comprido
-// (os ativos antes dos arquivados).
-const memoCliAg = new Map();
-function clienteNoTitulo(titulo) {
-  if (!titulo || !clientes.length) return "";
-  const k = clientes.length + "|" + clientesArq.length + "|" + titulo;   // a busca chama para cada compromisso: o guardado vem antes de montar a lista
-  if (memoCliAg.has(k)) return memoCliAg.get(k);
-  if (memoCliAg.size > 3000) memoCliAg.clear();
+/* Cliente achado num compromisso sem cliente guardado (30/11/2026: o Gustavo não via o cliente na maioria dos compromissos reais —
+   "Treinamento de Brigada - Nau - Dia 1" (pasta "NAU Barra"), "Projeto Jardim Di Napoli" (pasta "Jadim Di Napoli"),
+   "Treinamento de Brigada - Turma 2" só com o endereço; a 1ª versão exigia o nome da pasta inteiro e igual no título).
+   Pistas, nesta ordem (a primeira que achar vale):
+   1. o nome do cliente inteiro no título, palavra por palavra e na ordem, sem acento; com 2 palavras ou mais, cada uma pode ter
+      uma letra de diferença ("Jardim"/"Jadim"); com 1 palavra só, igual, não comum e com 4 letras ou mais; vale o nome mais comprido;
+   2. o endereço do local = o do AVCB ou da ficha de um cliente (mesmo número e as palavras da rua; só se for de um cliente só);
+   3. um convidado com o e-mail de um contato da ficha, ou com o domínio do e-mail igual ao nome do cliente ("adm@naubarra.com");
+   4. num título de serviço (visita, vistoria, laudo, treinamento, brigada, reunião…), uma palavra que só o nome de um cliente tem,
+      igual, não comum ("Nau" → NAU Barra). "Vista", "Bela" e outras de nome de prédio não contam (antes "Visita técnica - Shopping
+      Bela Vista" virava "Vista Patamares");
+   5. o nome inteiro (2 palavras ou mais) nas observações. */
+const PAL_NAO_UNICA = new Set(("vista bela boa nova novo grande santa santo sao real royal premium plaza prime tower torre torres hotel shopping casa clinica loja escola empresa grupo condominio " +
+  "cliente teste manha tarde noite dia janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro avenida cidade restaurante materiais construcao engenharia total " +
+  "patamares pituba ondina piata cabula vitoria itaigara stiep vermelho graca canela horto imbui paralela brotas federacao itapua stella maris amaralina rio barris nazare liberdade " +
+  "eduardo paulo luiz luis fernando wilson laura felipe maria joao jose carlos ana pedro marcos marcio rafael rodrigo gustavo william lucas bruno andre antonio francisco ricardo roberto sergio jorge daniel diego tiago thiago mateus gabriel juliana fernanda patricia camila carla claudia juiz").split(" "));
+const TRAB_AG = /visita|vistoria|laudo|treinamento|brigada|inspe[cç]|manuten|instala|obra|servi[cç]o|or[cç]amento|medi[cç]|teste|recarga|avcb|clcb|levantamento|entrega|reuni|projeto|alarme|hidrante|extintor|sprinkler|spda|g[aá]s\b/i;
+const DOMINIOS_COMUNS = new Set("gmail hotmail outlook yahoo icloud live msn uol bol terra ig globo vpxengenharia".split(" "));
+const RUA_FORA = new Set("rua av avenida alameda travessa praca pca estrada est rod rodovia ladeira lad largo via vila conjunto quadra lote numero km".split(" "));
+// a rua e o número de um endereço ("Av. Luís Viana Filho, 6312, Patamares" → { num: "6312", rua: ["luis", "viana", "filho"] });
+// sem o CEP e sem a sigla de rodovia (BA-099, BR-324), que não são o número da casa; endereço sem nome de rua não conta
+function chaveEndereco(s) {
+  const n = semAcento(s || "").replace(/[^a-z0-9]+/g, " ").replace(/\b\d{5} ?\d{3}\b/g, " ").replace(/\b(br|ba)\s*\d{2,3}\b/g, " ").replace(/\s+/g, " ").trim();
+  const m = n.match(/^(.*?)\b(\d{1,5})\b/);
+  if (!m) return null;
+  const rua = m[1].split(" ").filter(w => w.length > 2 && !RUA_FORA.has(w) && !PAL_FORA.has(w));
+  return rua.length ? { num: m[2], rua } : null;
+}
+let idxCliAg = null;
+function indiceClientesAg() {
   const lista = clientes.concat(clientesArq);       // clientesArq só tem os que não estão entre os ativos
-  const t = " " + palavrasNome(titulo).join(" ") + " ";
-  let melhor = "", tam = 0;
+  const fs = Object.values(fichas);                 // muda quando entra cliente, ficha (ou ficha editada) ou AVCB
+  const versao = lista.length + "|" + fs.length + "|" + fs.reduce((m, f) => (f?.atualizado || "") > m ? f.atualizado : m, "") + "|" + Object.keys(regsAvcb).length;
+  const refs = [clientes, clientesArq, fichas, regsAvcb];   // trocados a cada leitura (pasta renomeada, arquivada…)
+  if (idxCliAg?.versao === versao && idxCliAg.refs.every((r, i) => r === refs[i])) return idxCliAg;
+  const avcbs = listaAvcb(), porPalavra = new Map(), cls = [];
   for (const c of lista) {
-    const p = palavrasNome(c);
-    if (!p.length || (p.length === 1 && (PAL_COMUNS.has(p[0]) || p[0].length < 4))) continue;
-    const frase = p.join(" ");
-    if (frase.length > tam && t.includes(" " + frase + " ")) { melhor = c; tam = frase.length; }
+    // cliente com tratamento ("Sr. Felipe"): o nome só vale com o tratamento junto ("Almoço com Felipe" não é o cliente)
+    const pessoa = /^(sr|sra|dr|dra)\b/.test(semAcento(c).replace(/[^a-z0-9]+/g, " ").trim());
+    const p = pessoa ? semAcento(c).replace(/[^a-z0-9]+/g, " ").trim().split(" ") : palavrasNome(c), f = fichas[c];
+    const ends = [avcbDoCliente(c, avcbs)?.endereco, f?.endereco].map(chaveEndereco).filter(Boolean);
+    // contatos da ficha, menos administradora e síndico (atendem vários prédios)
+    const emails = (f?.contatos || []).filter(x => !/administradora|sindic/.test(semAcento(x?.funcao || ""))).map(x => (x?.email || "").trim().toLowerCase()).filter(Boolean);
+    cls.push({ c, p, junto: p.join(""), ends, emails, pessoa });
+    // pista 4: só a 1ª palavra própria do nome ("Nau" de "NAU Barra"), nunca nome de pessoa, bairro, mês ou palavra comum
+    const w = pessoa ? null : p.find(x => x.length >= 3 && !PAL_COMUNS.has(x) && !PAL_NAO_UNICA.has(x) && !/^\d+$/.test(x));
+    if (w) porPalavra.set(w, (porPalavra.get(w) || []).concat(c));
   }
-  memoCliAg.set(k, melhor);
+  idxCliAg = { versao, refs, cls, porPalavra, memo: new Map() };
+  return idxCliAg;
+}
+// pista 1 (e 5): o nome inteiro do cliente no texto; devolve o cliente de nome mais comprido. A letra de diferença
+// ("Jardim"/"Jadim") só vale com outra palavra igual e nunca numa palavra de serviço ("visita" não é "vista")
+function clienteNaFrase(texto, idx, soVarias) {
+  const t = palavrasNome(texto), tTodas = semAcento(texto).replace(/[^a-z0-9]+/g, " ").trim().split(" ");   // tTodas: com "sr", "dr"…
+  let melhor = "", peso = 0;
+  for (const { c, p, pessoa } of idx.cls) {
+    const k = p.length, tt = pessoa ? tTodas : t;
+    if (!k || k > tt.length || (soVarias && k < 2)) continue;
+    if (k === 1 && (PAL_COMUNS.has(p[0]) || p[0].length < 4)) continue;
+    for (let i = 0; i + k <= tt.length; i++) {
+      const igual = (w, j) => w === tt[i + j];
+      if (!p.every((w, j) => igual(w, j) || (k > 1 && !pessoa && !TRAB_AG.test(tt[i + j]) && parecido(w, tt[i + j]))) || !p.some(igual)) continue;
+      const pe = k * 100 + p.join("").length;
+      if (pe > peso) { melhor = c; peso = pe; }
+      break;
+    }
+  }
   return melhor;
 }
+function clienteAutoEvento(e) {
+  if (!clientes.length) return "";
+  const idx = indiceClientesAg();
+  const emails = (e.conv || []).map(x => (x?.email || "").toLowerCase()).filter(Boolean);
+  const k = [e.titulo, e.local, emails.join(","), e.resumo].join("|");   // a busca chama para cada compromisso
+  if (idx.memo.has(k)) return idx.memo.get(k);
+  if (idx.memo.size > 3000) idx.memo.clear();
+  const titulo = e.titulo === "(sem título)" ? "" : e.titulo || "";
+  const deServico = !titulo || TRAB_AG.test(semAcento(titulo));
+  let cli = titulo && clienteNaFrase(titulo, idx);
+  // 2. endereço do cliente (não numa sala/loja/andar de prédio comercial, e só em compromisso de serviço)
+  if (!cli && e.local && deServico && !/\b(sala|sl|loja|lj|conj|andar|apto?|apartamento)\b\.?\s*\d/.test(semAcento(e.local))) {
+    const ch = chaveEndereco(e.local);
+    if (ch) {
+      const achados = idx.cls.filter(x => x.ends.some(a => a.num === ch.num && a.rua.every(w => ch.rua.some(y => parecido(w, y)))));
+      if (achados.length === 1) cli = achados[0].c;
+    }
+  }
+  if (!cli && emails.length) {                      // 3. convidados
+    const porContato = idx.cls.filter(x => x.emails.some(m => emails.includes(m)));
+    if (porContato.length === 1) cli = porContato[0].c;
+    else if (!porContato.length) {
+      const doms = emails.map(m => m.split("@")[1]?.split(".")[0] || "").filter(d => d.length >= 4 && !DOMINIOS_COMUNS.has(d));
+      const porDominio = idx.cls.filter(x => !x.pessoa && x.junto.length >= 4 && !(x.p.length === 1 && (PAL_COMUNS.has(x.p[0]) || PAL_NAO_UNICA.has(x.p[0])))
+        && doms.some(d => d === x.junto || (x.p.length >= 2 && x.junto.length >= 6 && d.includes(x.junto))));
+      if (porDominio.length === 1) cli = porDominio[0].c;
+    }
+  }
+  // 4. num título de serviço, um trecho separado por " - " (ou ":", "|", "·") que é só a palavra própria de um cliente
+  //    ("Treinamento de Brigada - Nau - Dia 1" → NAU Barra); palavra solta numa frase não conta ("Reunião com Paulo")
+  if (!cli && titulo && TRAB_AG.test(semAcento(titulo))) {
+    const achados = new Set();
+    for (const trecho of titulo.split(/\s+[-–—|:·]\s+|\s*[|·]\s*/)) {
+      const ws = palavrasNome(trecho);
+      if (ws.length !== 1) continue;
+      const l = idx.porPalavra.get(ws[0]);
+      if (l && l.length === 1) achados.add(l[0]);
+    }
+    if (achados.size === 1) cli = [...achados][0];
+  }
+  if (!cli && e.resumo) cli = clienteNaFrase(e.resumo.slice(0, 400), idx, true);   // 5. observações
+  idx.memo.set(k, cli || "");
+  return cli || "";
+}
+// compatível com o nome antigo
+const clienteNoTitulo = titulo => clienteAutoEvento({ titulo });
 // título sem o nome do cliente no começo ou no fim ("Visita técnica - Tribeca" → "Visita técnica"), porque o cliente
 // já aparece em destaque logo acima; sem sobrar nada, fica o título inteiro
 function tituloSemCli(titulo, cli) {
@@ -12934,10 +13027,12 @@ function corpoEvento(f) {
   // cliente: guardado numa propriedade escondida do Outlook (PROP_CLI_AG); no novo só com cliente; na edição só se mudou
   // do guardado, ou se tirou o cliente achado no título (grava "" para o título não trazer o cliente de volta)
   const cli = (f.cliente || "").trim();
-  // lido sem a propriedade (semLer: não se sabe o guardado) e a pessoa não mexeu no cliente: não grava (não troca o guardado)
+  // lido sem a propriedade (semLer: não se sabe o guardado) e a pessoa não mexeu no cliente: não grava (não troca o guardado);
+  // o cliente só adivinhado pelas pistas e não mexido também não é gravado (só o que a pessoa escolheu ou tirou fica no Outlook)
   const grava = f.id
-    ? !(f.semLer && cli === (f.cliIni || "")) && (cli !== (f.cliOrig ?? "") || (f.cliOrig == null && f.cliAuto && !cli))
-    : cli || (f.semCli && clienteNoTitulo(f.titulo.trim()));
+    ? !(f.semLer && cli === (f.cliIni || "")) && !(f.cliOrig == null && f.cliAuto && cli === f.cliAuto)
+      && (cli !== (f.cliOrig ?? "") || (f.cliOrig == null && f.cliAuto && !cli))
+    : cli || !!f.semCli;                            // novo: com cliente, ou "" se a pessoa tirou (nenhuma pista o traz de volta)
   if (grava) ev.singleValueExtendedProperties = [{ id: PROP_CLI_AG, value: cli }];
   return ev;
 }
