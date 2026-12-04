@@ -11032,6 +11032,7 @@ function campoCentroPC(f) {
   outro.oninput = mudouCentro;
   wc.append(sel, outro); f.appendChild(wc);
 }
+const ENTREGAS_PC = ["Na obra", "No escritório", "Na casa do William", "Retirar no fornecedor", "Outro"];
 function chipsPC(rot, chave, opcoes, aoMudar) {
   const w = el("div", "campo"); w.appendChild(el("span", "", rot));
   const c = el("div", "chips");
@@ -11185,7 +11186,17 @@ function desenharNovoPC() {
     lab.appendChild(inp); f.appendChild(lab);
   } else {
     f.appendChild(chipsPC("Urgência", "urgencia", ["Normal", "Urgente"]));
-    f.appendChild(chipsPC("Entrega", "entrega", ["Na obra", "No escritório", "Retirar no fornecedor"]));
+    // local de entrega (Casa do William e "Outro" com o local escrito: pedido do Gustavo em 04/12/2026)
+    const outroEnt = el("label", "campo"); outroEnt.appendChild(el("span", "", "Qual o local de entrega? *"));
+    const inEnt = document.createElement("input"); inEnt.id = "pc-entrega-outro"; inEnt.autocomplete = "off"; inEnt.placeholder = "Ex.: endereço ou nome do local";
+    inEnt.value = pcNovo.entregaOutro || "";
+    inEnt.oninput = () => { pcNovo.entregaOutro = inEnt.value; gravarRascPC(); atualizarEnvioPC(); };
+    outroEnt.appendChild(inEnt); outroEnt.hidden = pcNovo.entrega !== "Outro";
+    f.appendChild(chipsPC("Entrega", "entrega", ENTREGAS_PC, () => {
+      outroEnt.hidden = pcNovo.entrega !== "Outro"; atualizarEnvioPC();
+      if (!outroEnt.hidden) inEnt.focus();
+    }));
+    f.appendChild(outroEnt);
     textoPC(f, "Precisa até (opcional)", "precisaAte", { tipo: "date" });
     f.appendChild(el("h3", "avcb-grupo", `Itens (${pcNovo.itens.length})`));
     pcNovo.itens.forEach((it, i) => {
@@ -11250,7 +11261,7 @@ function desenharNovoReemb(f) {
 function faltaPC() {
   const p = pcNovo;
   if (!p.centro) return "Escolha o centro de custo";
-  if (p.tipo === "compra") return p.itens.length ? "" : "Adicione pelo menos um item";
+  if (p.tipo === "compra") return p.entrega === "Outro" && !(p.entregaOutro || "").trim() ? "Escreva o local de entrega" : p.itens.length ? "" : "Adicione pelo menos um item";
   if (p.tipo === "reemb") return !(p.descricao || "").trim() ? "Diga o que foi gasto" : !(numBR(p.valor) > 0) ? "Informe o valor" : !p.dataGasto ? "Informe a data do gasto"
     : !(p.pix || "").trim() ? "Informe sua chave PIX" : !p.anexos.length ? "Anexe o comprovante do gasto" : "";
   if (!(p.favorecido || "").trim()) return "Informe o favorecido";
@@ -11283,6 +11294,7 @@ async function enviarNovoPC() {
     anexos: anexos.map((a, i) => `${nomeAnexoPC(a, i)}.${(a.name.split(".").pop() || "jpg").toLowerCase()}`),
     status: "aguardando", historico: [{ status: "aguardando", por: nomeColaborador(), em: agora.toISOString(), obs: "" }] };
   if (ehPagT(tipo)) { ped.descricao = ped.descricao.trim(); ped.favorecido = ped.favorecido.trim(); } else ped.obs = (ped.obs || "").trim();
+  if (tipo === "compra") { if (ped.entrega === "Outro") ped.entrega = (ped.entregaOutro || "").trim(); delete ped.entregaOutro; }   // "Outro" grava o local escrito
   if (tipo === "reemb") { ped.pix = ped.pix.trim(); gravarLS("vpx_reemb_pix", ped.pix); }   // a chave PIX da pessoa volta preenchida no próximo reembolso
   let pdf;
   try { pdf = await gerarPedidoPDF(ped); } catch (e) { aviso("Não foi possível gerar o PDF: " + e.message, true); return; }
