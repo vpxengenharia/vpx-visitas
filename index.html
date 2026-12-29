@@ -1364,6 +1364,19 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .perg-acoes{grid-template-columns:1fr}
 .perg-acoes .btn{width:100%}
 .perg-acoes .perigo{background:var(--erro);color:#fff}
+/* pergunta com o "Voltar" em destaque (destaqueNao): ele vem primeiro e o "sim" fica contornado, em vermelho */
+.perg-acoes.nao-primeiro #perg-nao{order:-1}
+.perg-acoes .btn.sec.perigo{background:none;color:var(--erro);border-color:var(--erro)}
+.perg-esc{display:grid;gap:8px;margin-top:6px}
+.perg-esc button{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--borda-campo,var(--linha));border-radius:var(--r-m,12px);background:var(--cartao,#fff);color:var(--tinta);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.perg-esc button[aria-pressed="true"]{border-color:var(--azul,#1C3C61);background:var(--azul,#1C3C61);color:#fff;font-weight:600}
+.perg-esc-w.perg-falta .perg-esc button{border-color:var(--erro)}
+.dlg-enviar p.perg-erro{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--erro)}
+.perg-erro[hidden],#perg-campos label[hidden]{display:none}
+@media (prefers-color-scheme:dark){
+  .perg-esc button{background:rgba(255,255,255,.04)}
+  .perg-esc button[aria-pressed="true"]{border-color:var(--tinta);background:var(--tinta);color:#13253B}
+}
 .aviso.erro{background:var(--erro);color:#fff}
 /* versão nova do app: embaixo — acima da barra de baixo nas telas de navegação e da barra de Salvar nos formulários; o fim
    da página ganha um espaço do tamanho dele (nada fica preso embaixo); fica por baixo da câmera (30) e das telas por cima (34+) */
@@ -3661,7 +3674,10 @@ function fecharAviso() { clearTimeout(aviso.t); $("aviso").className = "aviso"; 
 // o "arquivo" ({ aceita, botao }) é um botão que abre a escolha de arquivo, é sempre opcional e volta em resp.arquivos[id] (File ou nada)). O "voltar" do celular e o Esc desistem: a pergunta
 // guarda um passo no histórico e só responde quando esse passo sai (popstate), para o que está embaixo não fechar junto.
 let pergAtual = null;
-function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Voltar", perigo = false }) {
+// Campos também podem ser { tipo: "escolha", opcoes: [[valor, rótulo]] } (botões, um só marcado; volta o valor), ter "obrig" (sem resposta, a janela
+// não fecha e mostra o que falta) e "se: [id, valor]" (só aparece com aquela escolha). destaqueNao: o "não" vira o botão principal e vem primeiro
+// (para quando o recomendado é desistir, como emitir a lista de presença sem assinaturas); o "sim" fica contornado, em vermelho com "perigo".
+function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Voltar", perigo = false, destaqueNao = false }) {
   return new Promise(ok => {
     if (pergAtual) { ok(null); return; }
     $("perg-titulo").textContent = titulo;
@@ -3686,20 +3702,48 @@ function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Vo
         w.append(inp, b, info); cx.appendChild(w);
         continue;
       }
+      if (c.tipo === "escolha") {                  // botões, um só marcado; o valor fica num campo escondido
+        const w = el("div", "campo perg-esc-w"); const rot = el("span", "", c.rotulo); rot.id = "perg-esc-rot-" + c.id; w.appendChild(rot);
+        const h = document.createElement("input"); h.type = "hidden"; h.dataset.id = c.id; h.value = c.valor || "";
+        const g = el("div", "perg-esc"); g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", rot.id);
+        for (const [v, r] of c.opcoes || []) {
+          const b = el("button", "", r); b.type = "button"; b.dataset.v = v; b.setAttribute("aria-pressed", String(h.value === v));
+          b.onclick = () => { h.value = v; g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); w.classList.remove("perg-falta"); aplicarSePerg(); };
+          g.appendChild(b);
+        }
+        const err = el("p", "perg-erro", "Escolha uma opção."); err.hidden = true;
+        w.append(h, g, err);
+        if (c.obrig) w.dataset.obrig = "1";
+        cx.appendChild(w);
+        continue;
+      }
       const l = el("label", "campo"); l.appendChild(el("span", "", c.rotulo));
-      const i = document.createElement("input"); i.dataset.id = c.id;
+      if (c.se) { l.dataset.se = c.se[0]; l.dataset.seV = c.se[1]; }
+      const i = document.createElement("input"); i.dataset.id = c.id; if (c.obrig) i.required = true;
       if (c.tipo === "data") { i.type = "date"; i.min = "2000-01-01"; i.max = "2100-12-31"; }   // digitada no computador: ano com 2 dígitos virava o ano 0027
       else { i.type = "text"; i.autocomplete = "off"; i.maxLength = c.max || 80; if (c.tipo === "valor") i.inputMode = "decimal"; }
       i.value = c.valor || ""; if (c.dica) i.placeholder = c.dica;
       i.onkeydown = e => { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); $("perg-sim").click(); } };   // tecla presa (o Enter que abriu a janela) não confirma
       l.appendChild(i); cx.appendChild(l);
     }
+    aplicarSePerg();
     $("perg-sim").textContent = sim; $("perg-sim").classList.toggle("perigo", perigo); $("perg-nao").textContent = nao;
+    $("perg-sim").className = "btn " + (destaqueNao ? "sec" : "prim") + (perigo ? " perigo" : "");
+    $("perg-nao").className = "btn " + (destaqueNao ? "prim" : "sec");
+    $("perg-sim").closest(".perg-acoes").classList.toggle("nao-primeiro", destaqueNao);
     pergAtual = { ok, resp: null };
     history.pushState({ ...(history.state || {}), perg: true }, "");
     $("dlg-perg").showModal();
     // o foco começa no botão que não muda nada; no computador, a janela de preencher começa no 1º campo (como era na caixinha do navegador)
     ((campos.length && !perigo && computador.matches && cx.querySelector("input:not([type=file])")) || $("perg-nao")).focus();
+  });
+}
+// campos com "se": só aparecem com a escolha certa (o campo escondido não conta como obrigatório)
+function aplicarSePerg() {
+  const cx = $("perg-campos");
+  cx.querySelectorAll("[data-se]").forEach(l => {
+    const v = cx.querySelector(`input[type=hidden][data-id="${l.dataset.se}"]`)?.value;
+    l.hidden = v !== l.dataset.seV;
   });
 }
 function fecharPergunta(resp) {
@@ -3718,6 +3762,11 @@ $("perg-sim").onclick = () => {
   // data digitada pela metade (o navegador devolve vazio, que viraria "sem data") ou com ano fora de 2000-2100: não responde; o navegador mostra o balão no campo
   const ruim = ins.find(i => i.type === "date" && !i.checkValidity());
   if (ruim) { ruim.reportValidity(); return; }
+  // obrigatórios à vista: escolha sem nada marcado ou texto vazio (só espaços) — a janela continua aberta e mostra o que falta
+  const semEsc = [...$("perg-campos").querySelectorAll(".perg-esc-w[data-obrig]")].find(w => !w.querySelector("input[type=hidden]").value);
+  if (semEsc) { semEsc.classList.add("perg-falta"); semEsc.querySelector(".perg-erro").hidden = false; semEsc.querySelector("button")?.focus(); return; }
+  const semTx = ins.find(i => i.required && !i.closest("[hidden]") && !i.value.trim());
+  if (semTx) { semTx.value = ""; semTx.reportValidity(); semTx.focus(); return; }
   fecharPergunta({ valor: $("perg-campo").value.trim(), campos: Object.fromEntries(ins.map(i => [i.dataset.id, i.value.trim()])),
     arquivos: Object.fromEntries(todos.filter(i => i.type === "file" && i.files[0]).map(i => [i.dataset.id, i.files[0]])) });
 };
@@ -6872,24 +6921,35 @@ async function salvar() {
   // treinamento: lista de presença + certificados (com as fotos novas) para a pasta Treinamentos de Brigada; as fotos vão junto
   if (modo === "trein" && trein.modelo) {
     if (!cliente) { abrirDialogo(); return; }
-    const falta = faltaTrein();
-    if (falta) {
+    const piscarAlvo = falta => {
       const alvo = falta.alvo && $(falta.alvo);
       if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.classList.add("piscar"); setTimeout(() => alvo.classList.remove("piscar"), 1600); }
-      aviso(falta.texto + ".");
-      return;
+    };
+    let falta = faltaTrein(), semAssin = null;
+    if (falta && !falta.soAssin) { piscarAlvo(falta); aviso(falta.texto + "."); return; }
+    if (falta) {                                   // só faltam assinaturas de participantes: exceção, com pergunta e motivo
+      const rasc = trein;
+      semAssin = await perguntarSemAssin();
+      if (modo !== "trein" || trein !== rasc || !trein.modelo || enviando) return;   // o treinamento mudou enquanto a pergunta estava aberta
+      if (!semAssin) { piscarAlvo(falta); return; }   // "Voltar e colher as assinaturas"
+      if (enviandoFundo) { aviso("Aguarde um instante: o app está enviando os itens da fila. Depois toque de novo."); return; }   // a pergunta pode ficar aberta por minutos
+      falta = faltaTrein();
+      if (falta && !falta.soAssin) { piscarAlvo(falta); aviso(falta.texto + "."); return; }
+      if (!falta) semAssin = null;
+      else { semAssin.nomes = trein.part.filter(p => !p.assin).map(p => p.nome); semAssin.n = semAssin.nomes.length; semAssin.total = trein.part.length; }
     }
     const d = destinoAtual();
     const nomeT = "Treinamento - " + TREINAMENTOS[trein.modelo].curto;
     $("btn-salvar").disabled = true; $("btn-salvar").textContent = "Gerando o PDF…";
     let pdf;
-    try { pdf = await gerarTreinPDF(trein, cliente, d.autor, novos.filter(f => !f.pdf && !f.video).map(f => f.arquivo)); }
+    try { pdf = await gerarTreinPDF(semAssin ? { ...trein, semAssin } : trein, cliente, d.autor, novos.filter(f => !f.pdf && !f.video).map(f => f.arquivo)); }
     catch (e) { console.error(e); aviso("Não foi possível gerar o PDF do treinamento: " + e.message, true); atualizarBotao(); return; }
     const arquivo = new File([pdf], nomeT + ".pdf", { type: "application/pdf", lastModified: Date.now() });
     const item = { id: ++seq, modo: "trein", arquivo, url: URL.createObjectURL(arquivo), st: "nova", pdf: true, dest: d,
       prefixo: `${prefixoDe({ arquivo }, d)}_${nomeT}` };          // ex.: João da Silva_2026-10-12_Diamond_Treinamento - Brigada básico_01.pdf
     fotos.unshift(item);
     await guardarItem(item, true);
+    if (semAssin) { try { await registrarSemAssin(semAssin, trein, cliente, item); } catch (e) { console.error("brigada sem assinatura", e); } }   // logo depois do PDF: o administrador sempre fica sabendo
     await copiarParaPastaTec("trein", arquivo, cliente, d.autor);   // cópia na pasta técnica (06 - Brigada)
     // os dados para a avaliação do treinamento pelo cliente (botão "Enviar avaliação ao cliente" da tela de sucesso), antes de apagar o rascunho
     const tAv = { modelo: trein.modelo, curto: TREINAMENTOS[trein.modelo].curto, titulo: TREINAMENTOS[trein.modelo].titulo, data: trein.data, ch: trein.ch, local: trein.local,
@@ -6949,7 +7009,7 @@ async function salvar() {
   if (!fila.length) return;
   const r = await enviarFila(fila, true);
   // laudo: os dados para reabrir e a cópia da pasta técnica vão logo em seguida, pela fila
-  if (relatorio && (modo === "laudo" || modo === "insp" || modo === "serv")) setTimeout(tentarPendentes, 300);
+  if (relatorio && (modo === "laudo" || modo === "insp" || modo === "serv" || modo === "trein")) setTimeout(tentarPendentes, 300);
 
   if ((r.pendentes || r.erros) && relatorio && fila.includes(relatorio.item)) {
     // relatório pronto, mas sem internet: mostra a tela final mesmo assim, para ver e compartilhar na hora
@@ -7419,10 +7479,104 @@ function faltaTrein() {
   if (!(trein.ch || "").trim()) return { texto: "Preencha a carga horária" };
   if (!trein.resp) return { texto: "Escolha o responsável técnico", alvo: "tr-resp" };
   if (!trein.part.length) return { texto: "Adicione os participantes", alvo: "tr-part" };
-  const sem = trein.part.filter(p => !p.assin).length;
-  if (sem) return { texto: `Falta${sem > 1 ? "m" : ""} ${sem} assinatura${sem > 1 ? "s" : ""} de participante${sem > 1 ? "s" : ""}`, alvo: "tr-part" };
   if (!trein.assin) return { texto: "Assinatura do instrutor", alvo: "tr-assin" };
+  // assinaturas dos participantes: o botão continua dizendo o que falta, mas é a única falta que não trava — emitir sem elas é exceção,
+  // com pergunta e motivo (perguntarSemAssin; pedido do Gustavo em 29/12/2026: treinamentos feitos antes do app)
+  const sem = trein.part.filter(p => !p.assin).length;
+  if (sem) return { texto: `Falta${sem > 1 ? "m" : ""} ${sem} assinatura${sem > 1 ? "s" : ""} de participante${sem > 1 ? "s" : ""}`, alvo: "tr-part", soAssin: true };
   return null;
+}
+
+/* ---------- emitir a lista de presença sem a assinatura de participantes (pedido do Gustavo em 29/12/2026) ----------
+   Exceção, não costume: treinamentos feitos antes do app (ninguém assinou) ou alguém que saiu antes. O instrutor confirma numa
+   pergunta com o "Voltar e colher as assinaturas" em destaque e escolhe o motivo; a lista de presença diz "Assinatura não colhida"
+   nas linhas e traz o motivo; e um registro vai para 02 - Clientes › 00 - Usuários do app › Brigada sem assinatura (pela fila,
+   funciona sem internet), que o administrador vê na página da Brigada ("Emitidos sem assinatura"). */
+const MOTIVOS_SEM_ASSIN = [["antes", "Treinamento feito antes do aplicativo"], ["saiu", "Participante saiu antes de assinar"],
+  ["celular", "Problema no celular na hora"], ["outro", "Outro motivo"]];
+const MOTIVO_CURTO_SA = { antes: "antes do app", saiu: "saiu antes de assinar", celular: "problema no celular" };
+const PASTA_SEM_ASSIN = "Brigada sem assinatura";   // em 02 - Clientes › 00 - Usuários do app (a equipe de campo grava em 02 - Clientes)
+const juntarNomes = l => l.length < 2 ? (l[0] || "") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
+async function perguntarSemAssin() {
+  const nomes = trein.part.filter(p => !p.assin).map(p => p.nome), n = nomes.length;
+  if (!n) return null;
+  const quem = n <= 6 ? juntarNomes(nomes) : nomes.slice(0, 5).join(", ") + ` e mais ${n - 5}`;
+  const r = await perguntar({
+    titulo: n === 1 ? "Emitir sem a assinatura de 1 participante?" : `Emitir sem a assinatura de ${n} participantes?`,
+    texto: `${quem} ${n === 1 ? "não assinou" : "não assinaram"}.\n\nA assinatura dos participantes deve ser colhida no dia do treinamento. Só emita sem ela em caso de exceção: a lista de presença vai mostrar "Assinatura não colhida" com o motivo, e o administrador fica sabendo.`,
+    campos: [{ id: "motivo", tipo: "escolha", rotulo: "Motivo *", opcoes: MOTIVOS_SEM_ASSIN, obrig: true },
+      { id: "outro", tipo: "texto", rotulo: "Qual o motivo? *", se: ["motivo", "outro"], obrig: true, max: 150, dica: "Escreva o motivo" }],
+    sim: "Emitir sem as assinaturas", nao: "Voltar e colher as assinaturas", perigo: true, destaqueNao: true });
+  if (!r) return null;
+  const cod = r.campos.motivo, motivo = cod === "outro" ? String(r.campos.outro || "").replace(/\s+/g, " ").trim() : (MOTIVOS_SEM_ASSIN.find(x => x[0] === cod) || [])[1];
+  if (!motivo) return null;
+  return { cod, motivo, nomes, n, total: trein.part.length, quando: new Date().toISOString(), por: nomeColaborador(), email: emailDe() };
+}
+// o registro para o administrador: um .json pela fila (vai quando houver internet), com o nome do PDF (parDe: o envio põe o nome final)
+async function registrarSemAssin(sa, t, cli, pdfItem) {
+  const meta = { versao: 1, cliente: cli, treinamento: TREINAMENTOS[t.modelo]?.curto || t.modelo, data: t.data, participantes: sa.total,
+    semAssinatura: sa.nomes, motivo: sa.motivo, cod: sa.cod, instrutor: sa.por, email: sa.email, emitidoEm: sa.quando };
+  const nome = "SA-" + sa.quando.replace(/\D/g, "").slice(0, 14) + "-" + Array.from(crypto.getRandomValues(new Uint8Array(3)), b => b.toString(16).padStart(2, "0")).join("");
+  const d = { modo: "visita", autor: sa.por, cliente: "", caminho: `${CONFIG.pastaUsuarios}/${PASTA_SEM_ASSIN}`, data: dataISO() };
+  const it = { id: ++seq, modo: "ld", arquivo: new File([INI_DADOS + JSON.stringify(meta).slice(1)], nome + ".json", { type: "application/json", lastModified: Date.now() }),
+    url: "", st: "pendente", pdf: true, dest: d, prefixo: nome, nomeBase: nome, parDe: pdfItem.id };
+  if (pdfItem.nomeBase) it.paiBase = pdfItem.nomeBase;
+  listaDe("ld").push(it);
+  await guardarItem(it, true);
+}
+// a lista do administrador (página da Brigada): os registros da pasta, baixados uma vez (pelo eTag), cópia em vpx_sem_assin
+let semAssinDados = lerLS("vpx_sem_assin", null) || { quando: 0, itens: {} };
+async function carregarSemAssin() {
+  const itens = [];
+  let url = `${BASE()}:/${encPath(CONFIG.pastaUsuarios + "/" + PASTA_SEM_ASSIN)}:/children?$top=200`;
+  try {
+    while (url) { const r = await graph(url); itens.push(...(r.value || [])); url = r["@odata.nextLink"] || ""; }
+  } catch (e) { if (e.status !== 404) throw e; }   // 404: ninguém emitiu sem assinatura ainda
+  const novo = {};
+  for (const it of itens.filter(x => x.file && /^SA-.*\.json$/i.test(x.name))) {
+    const ant = semAssinDados.itens[it.id];
+    if (ant && ant.eTag === it.eTag) { novo[it.id] = ant; continue; }
+    try { const dados = await (await fetch(it["@microsoft.graph.downloadUrl"])).json(); novo[it.id] = { eTag: it.eTag, dados }; }
+    catch (e) { console.error("brigada sem assinatura", it.name, e); if (ant) novo[it.id] = ant; }
+  }
+  semAssinDados = { quando: Date.now(), itens: novo };
+  gravarLS("vpx_sem_assin", semAssinDados);
+  return semAssinDados;
+}
+function blocoSemAssin(t) {
+  const caixa = el("div"); t.appendChild(caixa);
+  const pintar = () => {
+    caixa.innerHTML = "";
+    const regs = Object.values(semAssinDados.itens).map(x => x.dados).filter(Boolean).sort((a, b) => String(b.emitidoEm).localeCompare(String(a.emitidoEm)));
+    const ult30 = regs.filter(r => Date.parse(r.emitidoEm) > Date.now() - 30 * 864e5).length;
+    caixa.appendChild(el("p", "hub-rot", "Emitidos sem assinatura" + (ult30 ? ` · ${ult30} nos últimos 30 dias` : "")));
+    if (!regs.length) { caixa.appendChild(el("p", "avcb-nota", semAssinDados.quando ? "Nenhum treinamento foi emitido sem a assinatura dos participantes." : navigator.onLine ? "Carregando…" : "Sem internet: a lista aparece quando houver conexão.")); return; }
+    const l = el("div", "hub-lista");
+    const mostrar = caixa.todos ? regs : regs.slice(0, 8);
+    mostrar.forEach(r => {
+      const n = (r.semAssinatura || []).length, curto = MOTIVO_CURTO_SA[r.cod] || r.motivo;   // o motivo logo no começo (a linha corta o fim)
+      const sub = [`${n} de ${r.participantes} sem assinatura`, curto, r.instrutor, r.data && dataBRde(r.data)].filter(Boolean).join(" · ");
+      l.appendChild(linha("doc", `${r.cliente} · ${r.treinamento}`, sub, () => abrirPdfSemAssin(r)));
+    });
+    caixa.appendChild(l);
+    if (regs.length > mostrar.length) { const b = el("button", "laudo-link", `Ver todos (${regs.length})`); b.type = "button"; b.onclick = () => { caixa.todos = true; pintar(); }; caixa.appendChild(b); }
+  };
+  pintar();
+  blocoSemAssin.caixa = caixa; blocoSemAssin.pintar = pintar;   // a busca que já estava correndo pinta a caixa que estiver na tela quando terminar
+  if (navigator.onLine && conta && Date.now() - (semAssinDados.quando || 0) > 120000 && !blocoSemAssin.buscando) {
+    blocoSemAssin.buscando = true;
+    carregarSemAssin().then(() => { if (blocoSemAssin.caixa?.isConnected) blocoSemAssin.pintar(); })
+      .catch(e => { console.error(e); const cx = blocoSemAssin.caixa; if (cx?.isConnected && !Object.keys(semAssinDados.itens).length) { cx.lastChild.textContent = "Não foi possível carregar a lista agora."; } })
+      .finally(() => { blocoSemAssin.buscando = false; });
+  }
+}
+async function abrirPdfSemAssin(r) {
+  if (!r.pdf) { aviso("O PDF deste treinamento ainda não chegou ao OneDrive.", true); return; }
+  if (!navigator.onLine) { aviso("Os documentos abrem com internet.", true); return; }
+  try {
+    const it = await graph(`${BASE()}:/${encPath(`${caminhoCli(r.cliente)}/${CONFIG.pastaTreinamentos}/${r.pdf}.pdf`)}`);
+    abrirDocModulo({ id: it.id, nome: it.name, titulo: "Lista de presença e certificados", cli: r.cliente });
+  } catch (e) { console.error(e); aviso(e.status === 404 ? "Não achei o PDF na pasta do cliente (pode ter sido movido ou renomeado)." : "Não foi possível abrir: " + e.message, true); }
 }
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -7506,11 +7660,25 @@ async function gerarTreinPDF(t, cli, instrutor, arquivos) {
         const pr = doc.getImageProperties(p.assin), w = Math.min(C[4] - C[3] - 4, (H - 2) * pr.width / pr.height);
         doc.addImage(p.assin, "PNG", C[3] + 2, y + 1, w, w * pr.height / pr.width, "ap" + i, "FAST");
       } catch {}
+    } else if (t.semAssin) {                         // emitido sem a assinatura (exceção com motivo, explicada embaixo da tabela)
+      doc.setFont("helvetica", "italic"); doc.setFontSize(8.5); doc.setTextColor(...CINZA);
+      doc.text("Assinatura não colhida", C[3] + 2, y + 7);
     }
     doc.setDrawColor(215, 222, 230); doc.setLineWidth(0.2); doc.line(M, y + H, 210 - M, y + H);
     y += H;
   });
   y += 4;
+  if (t.semAssin) {                                // a exceção fica dita na própria lista, com o motivo e quem emitiu
+    const sa = t.semAssin, n = sa.nomes.length;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
+    const tx = doc.splitTextToSize(pdfLimpo(`${n === 1 ? "1 participante sem assinatura" : n + " participantes sem assinatura"}: ${juntarNomes(sa.nomes)}. Motivo informado pelo instrutor (${sa.por}): ${sa.motivo}.`), L - 8);
+    const h = tx.length * 4.3 + 5;
+    cabe(h + 4);
+    doc.setFillColor(253, 243, 229); doc.rect(M, y - 1, L, h, "F");
+    doc.setFillColor(...LARANJA); doc.rect(M, y - 1, 1.2, h, "F");
+    doc.setTextColor(...TINTA); doc.text(tx, M + 4, y + 3.3);
+    y += h + 4;
+  }
 
   // fotos da prática
   if (arquivos.length) {
@@ -13557,6 +13725,7 @@ function desenharModulo() {
       : "Pesquisa de satisfação do cliente: link, QR code e respostas", () => abrirAvaliacoes(), podeAvaliacoes() ? novasAv().length : 0));
     l.style.marginBottom = "14px"; t.appendChild(l);
   }
+  if (m === "trein" && ehAdmin()) blocoSemAssin(t);   // treinamentos emitidos sem a assinatura dos participantes (29/12/2026)
   // em andamento neste celular
   itensContinuar().filter(c => c.m === m).forEach(c => {
     const b = el("button", "hub-card continuar"); b.type = "button";
