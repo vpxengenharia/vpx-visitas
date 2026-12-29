@@ -3524,6 +3524,9 @@ const CONFIG = {
   pastaCentros: "00 - Centros de Custo",       // dentro de 02 - Clientes: cadastro de centros de custo (centros-00/01.json; 13/11/2026)
   pastaFunil: "00 - Funil Comercial",          // dentro de 02 - Clientes: oportunidades do funil comercial, em 32 arquivos (funil-00.json …)
   admins: ["gustavoponchio@vpxengenharia.com.br"],                     // administrador principal (área ⚙ e tudo liberado)
+  // Anexo J (atestado da brigada, IT 01 / IT 17 do CBMBA), 1ª página do PDF do treinamento de brigada: dados da empresa.
+  // O CCR (credenciamento da empresa no CBMBA) é renovado: trocar aqui quando mudar.
+  empresaAtestado: { razao: "VPX ENGENHARIA LTDA", cnpj: "28.289.751/0001-99", ccr: "1231/2025 – CSI" },
   contatoVPX: [                                                        // no fim do aviso ao cliente (mensagem e PDF); tirados do site da VPX
     "WhatsApp: (71) 99194-9900",
     "E-mail: contato@vpxengenharia.com.br",
@@ -7271,7 +7274,14 @@ const TREINAMENTOS = {
       "Teoria do fogo e classes de incêndio", "Tipos de extintores e agentes extintores", "Inspeção visual: lacre, manômetro e validade",
       "Técnica de uso e distância segura", "Prática de combate com extintores"] }
 };
-const treinVazio = (m = "") => ({ modelo: m, ch: TREINAMENTOS[m]?.ch || "", data: dataISO(), local: "", conteudo: TREINAMENTOS[m]?.conteudo.join("\n") || "", resp: "", part: [], assin: "" });
+// Anexo J: só nos treinamentos de brigada (IT 17); o nome do treinamento no atestado vem do modelo e pode ser trocado
+const NOME_ATESTADO = { basico: "Brigada de Emergência – Básico – Nível 1", intermediario: "Brigada de Emergência – Intermediário – Nível 1" };
+const temAnexoJ = m => !!NOME_ATESTADO[m];
+// credenciamento do instrutor no CBMBA (CCIBI): lembrado no aparelho, por pessoa, para digitar uma vez só
+const chaveCcibi = () => "vpx_ccibi_" + (emailDe() || "");
+const ccibiSalvo = () => { try { return localStorage.getItem(chaveCcibi()) || ""; } catch { return ""; } };
+const treinVazio = (m = "") => ({ modelo: m, ch: TREINAMENTOS[m]?.ch || "", data: dataISO(), local: "", conteudo: TREINAMENTOS[m]?.conteudo.join("\n") || "", resp: "", part: [], assin: "",
+  tipoAtestado: "Formação", nomeAtestado: NOME_ATESTADO[m] || "", ccibi: "" });
 let trein = lerLS("vpx_trein", null) || treinVazio();
 const gravarTrein = () => gravarLS("vpx_trein", trein);
 const caminhoTrein = () => `${caminhoCli(cliente)}/${CONFIG.pastaTreinamentos}`;
@@ -7315,7 +7325,8 @@ function ligarPad(cv, inicial, aoMudar) {
 function escolherModeloTrein(m) {
   if (enviando || m === trein.modelo) return;
   if (trein.modelo && (trein.part.length || trein.assin) && !confirm(`Trocar para ${TREINAMENTOS[m].curto}? Os participantes e assinaturas continuam; conteúdo e carga horária passam a ser os do novo modelo.`)) return;
-  trein = { ...trein, modelo: m, ch: TREINAMENTOS[m].ch, conteudo: TREINAMENTOS[m].conteudo.join("\n") };
+  const nomeAt = !trein.nomeAtestado || trein.nomeAtestado === NOME_ATESTADO[trein.modelo] ? (NOME_ATESTADO[m] || "") : trein.nomeAtestado;   // o nome digitado à mão fica
+  trein = { ...trein, modelo: m, ch: TREINAMENTOS[m].ch, conteudo: TREINAMENTOS[m].conteudo.join("\n"), nomeAtestado: nomeAt };
   gravarTrein(); montarTrein(); atualizarBotao();
 }
 function limparTrein() { trein = treinVazio(); gravarTrein(); montarTrein(); }
@@ -7360,6 +7371,26 @@ function montarTrein() {
   resp.appendChild(chips);
   raiz.appendChild(resp);
   raiz.appendChild(campo("Conteúdo programático (um assunto por linha)", "conteudo", { longo: true }));
+  if (temAnexoJ(trein.modelo)) {                   // Anexo J (atestado da brigada): 1ª página do PDF
+    if (!trein.ccibi && ccibiSalvo()) { trein.ccibi = ccibiSalvo(); gravarTrein(); }
+    if (!trein.tipoAtestado) trein.tipoAtestado = "Formação";
+    if (trein.nomeAtestado == null) trein.nomeAtestado = NOME_ATESTADO[trein.modelo];
+    raiz.appendChild(el("h2", "secao", "Atestado da brigada (Anexo J)"));
+    raiz.appendChild(el("p", "laudo-dica", "Sai na 1ª página do PDF: o atestado da IT 01 / IT 17 do CBMBA, com o nome, o CPF, o tipo e a carga horária de cada participante."));
+    const tp = el("div", "campo"); tp.appendChild(el("span", "", "Tipo do treinamento *"));
+    const chT = el("div", "chips");
+    ["Formação", "Reciclagem"].forEach(v => {
+      const b = el("button", "", v); b.type = "button"; b.setAttribute("aria-pressed", String(trein.tipoAtestado === v));
+      b.onclick = () => { trein.tipoAtestado = v; chT.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); mudouTrein(); };
+      chT.appendChild(b);
+    });
+    tp.appendChild(chT); raiz.appendChild(tp);
+    raiz.appendChild(campo("Nome do treinamento no atestado", "nomeAtestado", { dica: NOME_ATESTADO[trein.modelo] }));
+    const cc = campo("Credenciamento do instrutor no CBMBA (CCIBI) *", "ccibi", { id: "tr-ccibi", dica: "Ex.: 746/2025 - CSI" });
+    const inCc = cc.querySelector("input");
+    inCc.addEventListener("change", () => { try { localStorage.setItem(chaveCcibi(), inCc.value.trim()); } catch {} });
+    raiz.appendChild(cc);
+  }
 
   // participantes
   const hp = el("h2", "secao", `Participantes (${trein.part.length})`); hp.id = "tr-part";
@@ -7478,6 +7509,7 @@ function faltaTrein() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(trein.data || "")) return { texto: "Preencha a data" };
   if (!(trein.ch || "").trim()) return { texto: "Preencha a carga horária" };
   if (!trein.resp) return { texto: "Escolha o responsável técnico", alvo: "tr-resp" };
+  if (temAnexoJ(trein.modelo) && !(trein.ccibi || "").trim()) return { texto: "Preencha o credenciamento do instrutor (CCIBI)", alvo: "tr-ccibi" };
   if (!trein.part.length) return { texto: "Adicione os participantes", alvo: "tr-part" };
   if (!trein.assin) return { texto: "Assinatura do instrutor", alvo: "tr-assin" };
   // assinaturas dos participantes: o botão continua dizendo o que falta, mas é a única falta que não trava — emitir sem elas é exceção,
@@ -7598,6 +7630,75 @@ async function gerarTreinPDF(t, cli, instrutor, arquivos) {
   let logo = null;
   try { logo = await paraDataURL(await (await fetch("logo.png")).blob()); } catch {}
 
+  // 1ª página: Anexo J — atestado da brigada (modelo da IT 01 do CBMBA, no formato que a VPX já usava; pedido do Gustavo em 29/12/2026)
+  let paginasAnexo = 0;
+  if (temAnexoJ(t.modelo)) {
+    const E = CONFIG.empresaAtestado, endEd = (fichas[cli]?.endereco || avcbDoCliente(cli)?.endereco || t.local || "").trim();
+    const nomeTr = (t.nomeAtestado || NOME_ATESTADO[t.modelo]).trim(), tipo = t.tipoAtestado || "Formação";
+    if (logo) doc.addImage(logo, "PNG", 210 - M - 40, y, 40, 22.5, "logo", "FAST");
+    y += 34;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.setTextColor(...AZUL);
+    doc.text("ANEXO J", 105, y, { align: "center" }); y += 8;
+    doc.setFontSize(12.5); doc.text("ATESTADO DA BRIGADA DE EMERGÊNCIA", 105, y, { align: "center" }); y += 9;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(...TINTA);
+    const txt = pdfLimpo(`A ${E.razao}, CNPJ nº ${E.cnpj}, CCR nº ${E.ccr}, atesta, para os devidos fins, que as pessoas abaixo relacionadas participaram, com bom aproveitamento, do treinamento de "${nomeTr}", realizado em ${dataExtenso(t.data)}, referente à edificação ${endEd ? `${cli}, localizada na ${endEd}` : cli}, e estão aptas ao manuseio dos equipamentos de prevenção e combate a incêndio da edificação e atendimento a primeiros socorros, conforme Instrução Técnica 17 do CBMBA.`);
+    const pl = doc.splitTextToSize(txt, L);
+    doc.text(txt, M, y, { align: "justify", maxWidth: L, lineHeightFactor: 1.45 });
+    y += pl.length * 5.6 + 1;
+    doc.setFont("helvetica", "bold"); doc.text("Este atestado é válido por 1 (um) ano.", M, y); y += 8;
+    // tabela: Nome · CPF · Treinamento · Carga horária (cabeçalho repetido se passar de página)
+    const X = [M, M + L - 84, M + L - 52, M + L - 24, M + L], RH = 9;
+    const cabJ = () => {
+      doc.setFillColor(236, 239, 243); doc.rect(M, y, L, 12, "F");
+      doc.setDrawColor(200, 206, 214); doc.setLineWidth(0.25); doc.rect(M, y, L, 12);
+      X.slice(1, -1).forEach(x => doc.line(x, y, x, y + 12));
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...AZUL);
+      doc.text("Nome", (X[0] + X[1]) / 2, y + 7.4, { align: "center" });
+      doc.text("CPF", (X[1] + X[2]) / 2, y + 7.4, { align: "center" });
+      doc.text("Treinamento", (X[2] + X[3]) / 2, y + 7.4, { align: "center" });
+      doc.text(["Carga", "horária"], (X[3] + X[4]) / 2, y + 5, { align: "center" });
+      y += 12;
+    };
+    cabJ();
+    t.part.forEach(p => {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+      const nm = doc.splitTextToSize(p.nome, X[1] - X[0] - 4), h = Math.max(RH, nm.length * 4.4 + 4.6);
+      if (y + h > 262) { doc.addPage("a4", "portrait"); y = 18; cabJ(); doc.setFont("helvetica", "normal"); doc.setFontSize(10); }
+      doc.setDrawColor(200, 206, 214); doc.setLineWidth(0.25); doc.rect(M, y, L, h);
+      X.slice(1, -1).forEach(x => doc.line(x, y, x, y + h));
+      doc.setTextColor(...TINTA);
+      const meio = y + h / 2 + 1.4;
+      doc.text(nm, X[0] + 2.5, y + (h - (nm.length - 1) * 4.4) / 2 + 1.4);
+      doc.text(p.cpf, (X[1] + X[2]) / 2, meio, { align: "center" });
+      doc.text(tipo, (X[2] + X[3]) / 2, meio, { align: "center" });
+      doc.text(t.ch, (X[3] + X[4]) / 2, meio, { align: "center" });
+      y += h;
+    });
+    // assinatura do instrutor (à esquerda) e os contatos da VPX (à direita)
+    if (y + 52 > 285) { doc.addPage("a4", "portrait"); y = 22; } else y += 12;
+    doc.setDrawColor(...AZUL); doc.setLineWidth(1.2); doc.line(M, y, M + 22, y);
+    if (t.assin) { try { const pr = doc.getImageProperties(t.assin), w = Math.min(60, 18 * pr.width / pr.height); doc.addImage(t.assin, "PNG", M + (70 - w) / 2, y + 3, w, w * pr.height / pr.width, "instrJ", "FAST"); } catch {} }
+    doc.setDrawColor(...TINTA); doc.setLineWidth(0.3); doc.line(M, y + 23, M + 70, y + 23);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...TINTA);
+    doc.text(pdfLimpo(instrutor), M + 35, y + 28, { align: "center" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...CINZA);
+    doc.text("Instrutor", M + 35, y + 33, { align: "center" });
+    doc.text(pdfLimpo(`CCIBI Nº ${(t.ccibi || "").trim()}`), M + 35, y + 38, { align: "center" });
+    doc.setFontSize(10); doc.setTextColor(...TINTA);
+    CONFIG.contatoVPX.map(c => pdfLimpo(c.replace(/ - instagram\.com\/\S+/, ""))).concat("www.vpxengenharia.com.br")
+      .forEach((c, i) => doc.text(c, 210 - M, y + 8 + i * 6.5, { align: "right" }));
+    // faixa azul e laranja no pé, como no atestado que a VPX já usava
+    paginasAnexo = doc.getNumberOfPages();
+    for (let p = 1; p <= paginasAnexo; p++) {
+      doc.setPage(p);
+      doc.setFillColor(...AZUL); doc.rect(0, 290, 140, 7, "F");
+      doc.setFillColor(...LARANJA); doc.rect(140, 290, 70, 7, "F");
+      if (paginasAnexo > 1) { doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...CINZA); doc.text(`Anexo J  -  página ${p} de ${paginasAnexo}`, 105, 286, { align: "center" }); }
+    }
+    doc.setPage(paginasAnexo);
+    doc.addPage("a4", "portrait"); y = 15;
+  }
+
   if (logo) doc.addImage(logo, "PNG", M, y, 32, 18, "logo", "FAST");
   doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(...AZUL);
   doc.text("Lista de Presença", 210 - M, y + 7, { align: "right" });
@@ -7707,10 +7808,10 @@ async function gerarTreinPDF(t, cli, instrutor, arquivos) {
   assinar(t.assin, M, instrutor, "Instrutor");
   assinar(null, M + col + 16, t.resp, `Responsável técnico${crea ? " - " + crea : ""}`);
   const paginasLista = doc.getNumberOfPages();
-  for (let p = 1; p <= paginasLista; p++) {
+  for (let p = paginasAnexo + 1; p <= paginasLista; p++) {   // as páginas do Anexo J têm o próprio pé
     doc.setPage(p);
     doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...CINZA);
-    doc.text(`VPX Engenharia  -  Lista de presença  -  ${cli}  -  ${dataBR}  -  página ${p} de ${paginasLista}`, 105, 290, { align: "center" });
+    doc.text(`VPX Engenharia  -  Lista de presença  -  ${cli}  -  ${dataBR}  -  página ${p - paginasAnexo} de ${paginasLista - paginasAnexo}`, 105, 290, { align: "center" });
   }
   doc.setPage(paginasLista);
 
