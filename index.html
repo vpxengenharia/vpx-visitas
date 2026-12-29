@@ -7738,16 +7738,24 @@ async function gerarTreinPDF(t, cli, instrutor, arquivos) {
     doc.setFontSize(8.5); doc.setTextColor(...CINZA);
     const cp = doc.splitTextToSize("Conteúdo programático: " + resumo, 240).slice(0, 4);
     doc.text(cp, cx, yy, { align: "center" });
-    const ys = 172, cw = 90;
-    if (t.assin) { try { const pr = doc.getImageProperties(t.assin), w = Math.min(cw - 10, 18 * pr.width / pr.height); doc.addImage(t.assin, "PNG", 45 + (cw - w) / 2, ys - 20, w, w * pr.height / pr.width, "instr", "FAST"); } catch {} }
-    doc.setDrawColor(...TINTA); doc.setLineWidth(0.3);
-    doc.line(45, ys, 45 + cw, ys); doc.line(W - 45 - cw, ys, W - 45, ys);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...TINTA);
-    doc.text(instrutor, 45 + cw / 2, ys + 5, { align: "center" });
-    doc.text(t.resp, W - 45 - cw / 2, ys + 5, { align: "center" });
-    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...CINZA);
-    doc.text("Instrutor", 45 + cw / 2, ys + 10, { align: "center" });
-    doc.text(`Responsável técnico${crea ? " - " + crea : ""}`, W - 45 - cw / 2, ys + 10, { align: "center" });
+    // três assinaturas lado a lado: o participante (a dele, colhida na lista de presença; pedido do Gustavo em 29/12/2026), o instrutor e o responsável técnico
+    const ys = 172, cw = 72, x0 = 24, gap = (W - 2 * x0 - 3 * cw) / 2;
+    const cols = [
+      { img: p.assin, chave: "part" + t.part.indexOf(p), nome: p.nome, papel: "Participante" },
+      { img: t.assin, chave: "instr", nome: instrutor, papel: "Instrutor" },
+      { img: null, nome: t.resp, papel: `Responsável técnico${crea ? " - " + crea : ""}` }];
+    cols.forEach((c, k) => {
+      const x = x0 + k * (cw + gap), meio = x + cw / 2;
+      if (c.img) { try { const pr = doc.getImageProperties(c.img), w = Math.min(cw - 8, 18 * pr.width / pr.height); doc.addImage(c.img, "PNG", meio - w / 2, ys - 20, w, w * pr.height / pr.width, c.chave, "FAST"); } catch {} }
+      else if (k === 0 && t.semAssin) { doc.setFont("helvetica", "italic"); doc.setFontSize(8.5); doc.setTextColor(...CINZA); doc.text("Assinatura não colhida", meio, ys - 3, { align: "center" }); }
+      doc.setDrawColor(...TINTA); doc.setLineWidth(0.3); doc.line(x, ys, x + cw, ys);
+      doc.setFont("helvetica", "bold"); doc.setTextColor(...TINTA);
+      let fs = 10.5; doc.setFontSize(fs);
+      while (fs > 7.5 && doc.getTextWidth(c.nome) > cw - 2) doc.setFontSize(fs -= 0.5);   // nome comprido: letra menor, para caber na linha
+      doc.text(c.nome, meio, ys + 5, { align: "center" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...CINZA);
+      doc.text(doc.splitTextToSize(c.papel, cw), meio, ys + 10, { align: "center" });
+    });
     doc.setFontSize(8); doc.text("VPX Engenharia  -  vpxengenharia.com.br", cx, Hp - 16, { align: "center" });
   }
   return doc.output("blob");
