@@ -2598,6 +2598,46 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
   .av-grupo:hover,.av-com-lk:hover,.av-resp>summary:hover{border-color:var(--suave)}
   .av-qr-caixa{width:min(60vh,520px)}
 }
+/* ===== Barra de abas em cápsula flutuante (pedido do Gustavo em 30/12/2026, a partir do app da Volvo) =====
+   Só fora do computador. A barra flutua sobre o conteúdo (vidro), com o nome embaixo de cada ícone (escolha do Gustavo entre duas prévias);
+   a aba atual fica numa pílula que desliza (.nav::before; --aba e --abas vêm do atualizarNav) com o ícone preenchido (.nav-cheio).
+   As listas com-nav usam a altura toda e passam por baixo dela. */
+:root{--nv-fundo:rgba(255,255,255,.8);--nv-borda:rgba(19,37,59,.14);--nv-sombra:0 8px 26px rgba(19,37,59,.24),inset 0 1px 0 rgba(255,255,255,.8);--nv-pilula:#1C3C61;--nv-icone:#3D5168}
+@media (prefers-color-scheme:dark){:root{--nv-fundo:rgba(40,58,82,.78);--nv-borda:rgba(255,255,255,.16);--nv-sombra:0 8px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);--nv-pilula:#0B1522;--nv-icone:#C3CEDC}}
+.nav-cheio{display:none!important}
+@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
+  :root{--nav-alt:64px;--nav-pe:max(12px, calc(env(safe-area-inset-bottom,0px) - 10px));--nav-esp:calc(var(--nav-alt) + var(--nav-pe))}
+  .nav{left:16px;right:16px;bottom:var(--nav-pe);max-width:460px;height:var(--nav-alt);margin:0 auto;padding:5px;border:1px solid var(--nv-borda);border-radius:28px;background:var(--nv-fundo);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--nv-sombra)}
+  .nav::before{content:"";position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px) / var(--abas,5));border-radius:22px;background:var(--nv-pilula);transform:translateX(calc(100% * var(--aba,0)))}
+  .nav.sem-aba::before{opacity:0}   /* cantos de 22 px, e não meia-lua: o nome "Operacional" encostava nas pontas */
+  .nav button{min-height:0;padding:0;gap:3px;justify-content:center;border-radius:22px;color:var(--nv-icone);-webkit-user-select:none;user-select:none}
+  .nav button svg{width:24px;height:24px}
+  .nav .nav-rot{font-size:clamp(10px, 2.8vw, 12.5px);font-weight:600;line-height:1.1;white-space:nowrap}   /* 10 px só nas telas de 320 px: "Operacional" cabe na pílula */
+  .nav button[aria-current="page"],.nav button[aria-current="page"] svg{color:#fff}
+  .nav button[aria-current="page"]::before{content:none}
+  .nav button[aria-current="page"] > svg:not(.nav-cheio){display:none}
+  .nav button[aria-current="page"] > .nav-cheio{display:block!important}
+  .nav button:active{background:none}
+  .nav button:active svg{transform:scale(.88)}
+  .nav button:focus-visible{border-radius:22px}
+  .nav .avcb-qtd{top:2px;right:calc(50% - 27px);box-shadow:0 0 0 2px var(--papel)}
+  body.hub-on main{padding-bottom:calc(var(--nav-esp) + 28px)}
+  body.hub-on .tela-avcb.com-nav{bottom:0}
+  html:not(.duo-col) body.hub-on .tela-avcb.com-nav .avcb-corpo,#tela-agenda.como-secao .avcb-corpo{padding-bottom:calc(var(--nav-esp) + 28px)}
+  /* lista com-nav à vista: a barra sobe por cima dela; outra tela, o visualizador ou a de assinar por cima cobrem a barra */
+  body.hub-on:has(.tela-avcb.com-nav:not([hidden])):not(:has(.tela-avcb:not(.com-nav):not(.como-secao):not([hidden]))):not(:has(.visor-pdf:not([hidden]))) .nav{z-index:36}
+  body.hub-on .versao-nova{bottom:calc(var(--nav-esp) + 12px)}
+  body.versao-on.hub-on main{padding-bottom:calc(var(--nav-esp) + 112px)}
+}
+@media (max-width:359px){.nav{left:7px;right:7px;padding:5px 4px}.nav::before{left:4px;width:calc((100% - 8px) / var(--abas,5))}}   /* celular pequeno: mais largura para os nomes */
+@media (hover:hover) and (pointer:fine) and (max-width:899px){body.hub-on main{bottom:0}}   /* janela estreita no computador: o conteúdo também passa por baixo */
+@media (prefers-reduced-motion:no-preference){.nav::before{transition:transform .32s cubic-bezier(.3,1.25,.5,1)}.nav button svg{transition:transform .12s}}
+@media (prefers-reduced-transparency:reduce){.nav{background:var(--papel);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* coluna do Duo: a mesma pílula e o ícone preenchido na aba atual */
+.df-aba[aria-current="page"]{background:var(--nv-pilula);color:#fff}
+.df-aba[aria-current="page"] svg{color:#fff}
+.df-aba[aria-current="page"]:has(.nav-cheio) > svg:not(.nav-cheio){display:none}
+.df-aba[aria-current="page"] > .nav-cheio{display:block!important}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -2887,10 +2927,10 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
 <!-- barra de baixo: o caminho para tudo do app -->
 <div class="nav-alca" id="nav-alca" role="separator" aria-orientation="vertical" aria-label="Largura do menu" tabindex="0" title="Arraste para ajustar a largura do menu (duplo clique volta ao normal)"></div>
 <nav class="nav" id="nav" hidden aria-label="Menu principal">
-  <button data-s="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Início</button>
-  <button data-s="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg>Clientes<kbd class="nav-atalho" title="Ir para um cliente (Ctrl+K)" aria-hidden="true">Ctrl K</kbd></button>
-  <button class="so-cel" data-s="reg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 15a6.5 6.5 0 0 1 13 0M3.5 15h17v2.3a1.2 1.2 0 0 1-1.2 1.2H4.7a1.2 1.2 0 0 1-1.2-1.2zM10.4 8.8V12.5M13.6 8.8V12.5"/></svg>Operacional<span class="avcb-qtd" id="nav-reg-qtd" hidden></span></button>
-  <button data-s="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button data-s="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.4 3.5a1 1 0 0 1 1.2 0l8 6.2a1 1 0 0 1 .4.8V20a1 1 0 0 1-1 1h-4.6a1 1 0 0 1-1-1v-5H9.6v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5a1 1 0 0 1 .4-.8z"/></svg>Início</button>
+  <button data-s="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.2h9A1.5 1.5 0 0 1 15.5 4.7v3.8H19a1.5 1.5 0 0 1 1.5 1.5v10h.5a.9.9 0 0 1 0 1.8H3A.9.9 0 0 1 3 20h.5V4.7A1.5 1.5 0 0 1 5 3.2zM7 7v1.8h5V7zM7 11v1.8h5V11zM7 15v1.8h5V15z"/></svg>Clientes<kbd class="nav-atalho" title="Ir para um cliente (Ctrl+K)" aria-hidden="true">Ctrl K</kbd></button>
+  <button class="so-cel" data-s="reg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 15a6.5 6.5 0 0 1 13 0M3.5 15h17v2.3a1.2 1.2 0 0 1-1.2 1.2H4.7a1.2 1.2 0 0 1-1.2-1.2zM10.4 8.8V12.5M13.6 8.8V12.5"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.9 14.2a7.2 7.2 0 0 1 4.6-6.3v3.8a.8.8 0 0 0 1.6 0V7.4a7 7 0 0 1 1.8 0v4.3a.8.8 0 0 0 1.6 0V7.9a7.2 7.2 0 0 1 4.6 6.3z"/><path d="M3.8 15.6h16.4a.8.8 0 0 1 .8.8v1a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 17.4v-1a.8.8 0 0 1 .8-.8z"/></svg>Operacional<span class="avcb-qtd" id="nav-reg-qtd" hidden></span></button>
+  <button data-s="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 2.2a.9.9 0 0 1 .9.9V4h6.2v-.9a.9.9 0 0 1 1.8 0V4H19a2 2 0 0 1 2 2v2.6H3V6a2 2 0 0 1 2-2h2.1v-.9A.9.9 0 0 1 8 2.2zM3 10.4h18V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Agenda</button>
   <!-- no computador (menu lateral) o que fica no Mais aparece direto; no celular, só o Mais (pedido do Gustavo em 06/11/2026) -->
   <!-- tarefas e funil comercial (pedido do Gustavo em 07/11/2026): no computador, direto no menu; no celular, no Mais, em Registros e no Início -->
   <button class="so-pc" data-acao="tar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="m7.4 9.2 1.6 1.6 3-3.1M7.4 15.4 9 17l3-3.1M14.4 9.6h2.6M14.4 15.8h2.6"/></svg>Tarefas<span class="avcb-qtd" id="nav-tar-qtd" hidden></span></button>
@@ -2901,7 +2941,7 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
   <button class="so-pc" data-s="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg>Financeiro</button>
   <button class="so-pc" data-acao="its"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6.8C10 5.2 7 4.6 3.5 5v13.6c3.5-.4 6.5.2 8.5 1.8 2-1.6 5-2.2 8.5-1.8V5C17 4.6 14 5.2 12 6.8zM12 6.8v13.6"/></svg>ITs do CBM-BA</button>
   <button class="so-pc" data-acao="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h8.5M18 7h2M4 17h2.5M12 17h8"/><circle cx="15.2" cy="7" r="2.4"/><circle cx="9.2" cy="17" r="2.4"/></svg>Administração<span class="avcb-qtd" id="nav-adm-qtd" hidden></span></button>
-  <button class="so-cel" data-s="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mais<span class="avcb-qtd" id="nav-fin-qtd" hidden></span></button>
+  <button class="so-cel" data-s="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.4 5.4h15.2a1.6 1.6 0 0 1 0 3.2H4.4a1.6 1.6 0 0 1 0-3.2zM4.4 10.4h15.2a1.6 1.6 0 0 1 0 3.2H4.4a1.6 1.6 0 0 1 0-3.2zM4.4 15.4h15.2a1.6 1.6 0 0 1 0 3.2H4.4a1.6 1.6 0 0 1 0-3.2z"/></svg>Mais<span class="avcb-qtd" id="nav-fin-qtd" hidden></span></button>
   <div class="nav-conta so-pc">
     <!-- nome e e-mail: abrem "Meu perfil" (pedido do Gustavo em 14/11/2026) -->
     <button class="nc-quem" data-acao="perfil" title="Meu perfil: foto, dados e preferências"><span class="avatar" id="nav-av" aria-hidden="true"></span><span class="nc-tx"><b id="nav-conta-nome"></b><small id="nav-conta-email"></small></span><svg class="nc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -13722,6 +13762,11 @@ function atualizarNav() {
   if (conta && computador.matches) { const o = opcaoNavAtual(); if (o) atual = o[0]; }   // a tela à vista é de um submenu: marca o item dele (e não o Início ou Clientes embaixo)
   if (computador.matches && !$("tela-perfil").hidden) atual = "perfil";   // Meu perfil por cima: marca o nome no pé do menu
   nav.querySelectorAll("button").forEach(b => { if ((b.dataset.s || b.dataset.acao) === atual) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  // celular: posição da pílula que marca a aba (barra em cápsula flutuante), só entre as abas que a pessoa vê
+  const abas = [...nav.querySelectorAll("button[data-s]:not(.so-pc)")].filter(b => !b.hidden), iAba = abas.findIndex(b => b.dataset.s === atual);
+  nav.style.setProperty("--abas", abas.length || 1);
+  if (iAba >= 0) nav.style.setProperty("--aba", iAba);
+  nav.classList.toggle("sem-aba", iAba < 0);
   pintarSubmenusNav();
 }
 
@@ -24144,7 +24189,7 @@ function pintarFaixaDuo() {
       const nome = nomeDe(o), q = qtdDe(o);
       b.setAttribute("aria-label", nome + (q ? " (" + q + ")" : "")); b.title = nome;
       if (o.getAttribute("aria-current")) { b.setAttribute("aria-current", o.getAttribute("aria-current")); b.setAttribute("aria-selected", "true"); }
-      const s = o.querySelector("svg"); if (s) b.appendChild(s.cloneNode(true));
+      for (const s of o.querySelectorAll("svg")) b.appendChild(s.cloneNode(true));   // o de traço e o preenchido (aba atual)
       if (q) b.appendChild(el("span", "df-qtd", q));
       b.onclick = () => o.click();
       cx.appendChild(b);
