@@ -20709,10 +20709,29 @@ aplicarTema(); pintarBotaoTema();                  // de novo com a página inte
 
 // "Conferir meu acesso" (pedido do Gustavo em 11/11/2026: a Raquel não via os pedidos de compra e não dava para saber por quê):
 // lê as permissões de novo, testa as pastas pelo id e mostra o resultado, com um botão para copiar e mandar ao administrador
+// medidas da tela no iPhone (31/12/2026: o Duo aberto fica com ~82 px brancos em cima da logo, mesmo com --sat 0): servem para saber se a faixa
+// do relógio é do app ou do iOS. Só aparecem no app instalado no iPhone; a marca "TESTE" fica acima do alto da página (à vista = dá para desenhar ali)
+function medidasTela() {
+  if (navigator.standalone !== true) return null;
+  const d = el("div"), m = el("div", "", "TESTE"), r = n => Math.round(n * 10) / 10;
+  d.style.cssText = "position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+  m.style.cssText = "position:fixed;top:-40px;left:20px;z-index:99;padding:4px 10px;background:#EB9D2B;color:#13253B;font-weight:700;pointer-events:none";
+  document.body.append(d, m);
+  const c = getComputedStyle(d), v = window.visualViewport, t = document.querySelector(".topo").getBoundingClientRect();
+  const linhas = [
+    `Tela: ${screen.width}x${screen.height} · app: ${innerWidth}x${innerHeight} · por fora: ${outerWidth}x${outerHeight}`,
+    `Visível: ${v ? `${r(v.width)}x${r(v.height)}, início ${r(v.offsetTop)}` : "?"} · página: ${document.documentElement.clientWidth}x${document.documentElement.clientHeight}`,
+    `Margens do iPhone: cima ${c.paddingTop}, direita ${c.paddingRight}, baixo ${c.paddingBottom}, esquerda ${c.paddingLeft}`,
+    `Topo: de ${r(t.top)} a ${r(t.bottom)} · modo: ${document.documentElement.className || "comum"} · barra: ${document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.content || "?"}`
+  ];
+  d.remove();
+  return { linhas, tirar: () => m.remove() };
+}
 async function conferirAcesso() {
   if (conferirAcesso.rodando) return;
   if (!navigator.onLine) { aviso("Sem internet: conecte o aparelho para conferir o acesso.", true); return; }
   conferirAcesso.rodando = true;
+  let med = null;
   aviso("Conferindo o acesso…");
   try {
     await lerPermissoes(); aplicarPermissoes();
@@ -20746,10 +20765,12 @@ async function conferirAcesso() {
     const falta = res.filter(([, r]) => r === "SEM ACESSO").map(([n]) => n);
     if (falta.length) linhas.push("", "Falta o administrador compartilhar no OneDrive: " + falta.join(", ") + ".");
     else if (st && !st.ok && st.semAcesso) linhas.push("", "Falta o administrador compartilhar a pasta de configuração (basta ele abrir a Administração do app).");
-    const texto = linhas.join("\n");
+    let texto = linhas.join("\n");
     atualizarContadores(); if (secao === "mais") desenharMais();
     for (let i = 0; pergAtual && i < 300; i++) await espera(200);   // outra pergunta do app aberta: espera fechar (até 1 min), senão o resultado se perderia sem aviso
     if (pergAtual) { aviso("Feche a janela aberta e toque de novo em Conferir meu acesso.", true); return; }
+    med = medidasTela();
+    if (med) texto = "Medidas da tela:\n" + med.linhas.join("\n") + "\n\n" + texto;
     // copia dentro do próprio toque no botão (a pergunta só responde depois do "voltar" do histórico, e o iPhone pode recusar a cópia fora do toque)
     let copia = null;
     const copiar = () => { try { copia = navigator.clipboard.writeText("App VPX Engenharia - meu acesso\n" + texto).then(() => true, () => false); } catch { copia = Promise.resolve(false); } };
@@ -20761,7 +20782,7 @@ async function conferirAcesso() {
       else await perguntar({ titulo: "Não deu para copiar: tire uma foto desta tela", texto, sim: "Fechar", nao: "Voltar" });   // mostra de novo para a foto
     }
   } catch (e) { console.error(e); aviso("Não foi possível conferir o acesso: " + e.message, true); }
-  finally { conferirAcesso.rodando = false; }
+  finally { med?.tirar(); conferirAcesso.rodando = false; }
 }
 function sairConta() {
   if (enviando) return;
