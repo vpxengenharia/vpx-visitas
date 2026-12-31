@@ -2642,18 +2642,19 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
 .df-aba[aria-current="page"]:has(.nav-cheio) > svg:not(.nav-cheio){display:none}
 .df-aba[aria-current="page"] > .nav-cheio{display:block!important}
 
-/* Lista limpa do Operacional e do Mais (pedido do Gustavo em 31/12/2026: "mais clean", as duas abas no mesmo padrão):
-   ícone sem a caixinha, nome mais forte, linha fina só embaixo do texto e grupos com título. Mexer aqui para mudar as duas. */
-:is(#tela-reg,#tela-mais) .hub-rot{font-size:15px;margin:18px 2px 7px}
-:is(#tela-reg,#tela-mais) .hub-linha{position:relative;min-height:52px;font-weight:600;border-bottom:0}
-:is(#tela-reg,#tela-mais) .hub-linha .tx small{font-weight:400;margin-top:1px}
-:is(#tela-reg,#tela-mais) .hub-linha .ico{width:32px;display:grid;place-items:center}
-:is(#tela-reg,#tela-mais) .hub-linha .ic-caixa{width:auto;height:auto;background:none;border-radius:0}
-:is(#tela-reg,#tela-mais) .hub-linha .ic-caixa .ic{width:25px;height:25px}
-:is(#tela-reg,#tela-mais) .hub-linha + .hub-linha::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--linha)}
+/* Lista limpa do Operacional, do Mais e da página do cliente (pedido do Gustavo em 31/12/2026: "mais clean", todas no mesmo padrão):
+   ícone sem a caixinha, nome mais forte, linha fina só embaixo do texto e grupos com título. Mexer aqui para mudar todas. */
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-rot{font-size:15px;margin:18px 2px 7px}
+#tela-cliente .fr-cab > span:first-child{font-size:15px}
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha{position:relative;min-height:52px;font-weight:600;border-bottom:0}
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .tx small{font-weight:400;margin-top:1px}
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ico{width:32px;display:grid;place-items:center}
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ic-caixa{width:auto;height:auto;background:none;border-radius:0}
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:25px;height:25px}
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--linha)}
 @media (min-width:900px) and (hover:hover) and (pointer:fine),(min-width:560px) and (pointer:coarse){   /* tela larga: cada linha é um cartão, sem a linha fina */
-  :is(#tela-reg,#tela-mais) .hub-linha{border-bottom:1px solid var(--linha-cartao)}
-  :is(#tela-reg,#tela-mais) .hub-linha + .hub-linha::before{content:none}
+  :is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha{border-bottom:1px solid var(--linha-cartao)}
+  :is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:none}
 }
 </style>
 <script id="tema-app">
@@ -20418,8 +20419,8 @@ function desenharPaginaCliente() {
   const modos = MODOS_APP.filter(([m]) => m !== "comp" && pode(m));
   if (modos.length) {
     t.appendChild(el("p", "hub-rot", "Novo para este cliente"));
-    const g2 = el("div", "hub-grade compacta");
-    modos.forEach(([m, ico, nome]) => g2.appendChild(tile(ico, nome, () => abrirTrabalho(m, c))));
+    const g2 = el("div", "hub-lista");   // em lista, como no Operacional e no Mais (31/12/2026)
+    modos.forEach(([m, ico, nome]) => g2.appendChild(linha(ico, nome, "", () => abrirTrabalho(m, c))));
     t.appendChild(g2);
   }
   if (pode("ficha")) { t.appendChild(resumoFicha(c)); sincronizarFichas(); }   // contatos com Ligar e WhatsApp (pedido do Gustavo em 06/11/2026)
@@ -20428,7 +20429,7 @@ function desenharPaginaCliente() {
     const abertas = Object.values(osDados).filter(o => o.cliente === c && (o.status === "aberta" || o.status === "andamento")).sort(ordemOS);
     if (abertas.length || pode("osCriar")) t.appendChild(el("p", "hub-rot", "Ordens de serviço"));
     abertas.forEach(o => t.appendChild(cartaoOS(o, () => abrirOS({ aberta: o.numero }))));
-    if (pode("osCriar")) { const n = comIc(el("button", "btn sec"), "os", "Nova OS para este cliente"); n.type = "button"; n.style.width = "100%"; n.onclick = () => abrirOS({ nova: { cliente: c } }); t.appendChild(n); }
+    if (pode("osCriar")) { const n = el("div", "hub-lista"); n.appendChild(linha("os", "Nova OS para este cliente", "", () => abrirOS({ nova: { cliente: c } }))); t.appendChild(n); }
   }
   // tarefas abertas e oportunidades do funil deste cliente (pedido do Gustavo em 07/11/2026)
   const tCli = tarefas().filter(x => x.cliente === c && abertaTar(x) && veTar(x)).sort(ordemTar);
@@ -20436,20 +20437,20 @@ function desenharPaginaCliente() {
     t.appendChild(el("p", "hub-rot", "Tarefas"));
     tCli.slice(0, 5).forEach(x => t.appendChild(cartaoTar(x, { abrir: () => abrirTar({ aberta: x.id }), semCliente: true })));
     if (tCli.length > 5) { const m = el("button", "laudo-link", `Ver as ${tCli.length} tarefas deste cliente`); m.type = "button"; m.onclick = () => abrirTar({ filtro: "todas", busca: c }); t.appendChild(m); }
-    if (pode("tarefas")) { const n = comIc(el("button", "btn sec"), "tarefas", "Nova tarefa para este cliente"); n.type = "button"; n.style.width = "100%"; n.onclick = () => abrirTar({ nova: { cliente: c } }); t.appendChild(n); }
+    if (pode("tarefas")) { const n = el("div", "hub-lista"); n.appendChild(linha("tarefas", "Nova tarefa para este cliente", "", () => abrirTar({ nova: { cliente: c } }))); t.appendChild(n); }
   }
-  const g = el("div", "hub-grade");
-  if (pode("arquivos")) g.appendChild(tile("pasta", "Arquivos", () => comCliente(c, abrirArquivos)));
-  if (pode("pastaTec")) g.appendChild(tile("pastatec", "Pasta técnica", () => comCliente(c, abrirPastaTec)));
-  if (pode("hist")) g.appendChild(tile("historico", "Histórico", () => comCliente(c, abrirHistorico)));
-  if (pode("equip")) g.appendChild(tile("extintor", "Extintores e mangueiras", () => abrirEq(c)));
-  if (pode("laudo")) g.appendChild(tile("salvo", "Laudos salvos", () => { abrirTrabalho("laudo", c); if (cliente === c) abrirSalvos(); }));
-  if (pode("orc")) g.appendChild(tile("orcamento", "Orçamentos", () => abrirOrcamentos(c)));   // a lista de todos, já buscando este cliente
-  if (pode("nf")) g.appendChild(tile("nf", "Notas fiscais", () => abrirNotas(c)));             // idem, notas fiscais
-  if (podeContratos()) g.appendChild(tile("contrato", "Contratos", () => abrirContratos({ cli: c, aba: "todos" })));   // os contratos deste cliente (assinatura eletrônica)
-  if (podeVerAv() && listaAv().some(p => p.cliente === c)) g.appendChild(tile("avaliacao", "Avaliações", () => abrirAvaliacoes({ cliente: c })));   // avaliações dos treinamentos deste cliente
-  if (podeVerOp() && (pode("tarefas") || tarefasOp().some(x => x.cliente === c && veTar(x)))) g.appendChild(tile("operacional", "Operacional", () => abrirOp({ proj: c })));   // tarefas do cliente no Operacional
-  if (g.children.length) { t.appendChild(el("p", "hub-rot", "Documentos e controles")); if (g.children.length % 2 === 0) g.style.gridTemplateColumns = "1fr 1fr"; t.appendChild(g); }
+  const g = el("div", "hub-lista");
+  if (pode("arquivos")) g.appendChild(linha("pasta", "Arquivos", "", () => comCliente(c, abrirArquivos)));
+  if (pode("pastaTec")) g.appendChild(linha("pastatec", "Pasta técnica", "", () => comCliente(c, abrirPastaTec)));
+  if (pode("hist")) g.appendChild(linha("historico", "Histórico", "", () => comCliente(c, abrirHistorico)));
+  if (pode("equip")) g.appendChild(linha("extintor", "Extintores e mangueiras", "", () => abrirEq(c)));
+  if (pode("laudo")) g.appendChild(linha("salvo", "Laudos salvos", "", () => { abrirTrabalho("laudo", c); if (cliente === c) abrirSalvos(); }));
+  if (pode("orc")) g.appendChild(linha("orcamento", "Orçamentos", "", () => abrirOrcamentos(c)));   // a lista de todos, já buscando este cliente
+  if (pode("nf")) g.appendChild(linha("nf", "Notas fiscais", "", () => abrirNotas(c)));             // idem, notas fiscais
+  if (podeContratos()) g.appendChild(linha("contrato", "Contratos", "", () => abrirContratos({ cli: c, aba: "todos" })));   // os contratos deste cliente (assinatura eletrônica)
+  if (podeVerAv() && listaAv().some(p => p.cliente === c)) g.appendChild(linha("avaliacao", "Avaliações", "", () => abrirAvaliacoes({ cliente: c })));   // avaliações dos treinamentos deste cliente
+  if (podeVerOp() && (pode("tarefas") || tarefasOp().some(x => x.cliente === c && veTar(x)))) g.appendChild(linha("operacional", "Operacional", "", () => abrirOp({ proj: c })));   // tarefas do cliente no Operacional
+  if (g.children.length) { t.appendChild(el("p", "hub-rot", "Documentos e controles")); t.appendChild(g); }
   if (pode("equip") && (eqDados[c] || av)) t.appendChild(botoesAviso(c));   // mensagem e PDF da situação para o cliente
   if (pode("funil")) {
     const ops = oportunidades().filter(o => o.cliente === c).sort((a, b) => (b.atualizado || "").localeCompare(a.atualizado || ""));
