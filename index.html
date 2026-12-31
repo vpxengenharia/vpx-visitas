@@ -2641,6 +2641,20 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
 .df-aba[aria-current="page"] svg{color:#fff}
 .df-aba[aria-current="page"]:has(.nav-cheio) > svg:not(.nav-cheio){display:none}
 .df-aba[aria-current="page"] > .nav-cheio{display:block!important}
+
+/* Lista limpa do Operacional e do Mais (pedido do Gustavo em 31/12/2026: "mais clean", as duas abas no mesmo padrão):
+   ícone sem a caixinha, nome mais forte, linha fina só embaixo do texto e grupos com título. Mexer aqui para mudar as duas. */
+:is(#tela-reg,#tela-mais) .hub-rot{font-size:15px;margin:18px 2px 7px}
+:is(#tela-reg,#tela-mais) .hub-linha{position:relative;min-height:52px;font-weight:600;border-bottom:0}
+:is(#tela-reg,#tela-mais) .hub-linha .tx small{font-weight:400;margin-top:1px}
+:is(#tela-reg,#tela-mais) .hub-linha .ico{width:32px;display:grid;place-items:center}
+:is(#tela-reg,#tela-mais) .hub-linha .ic-caixa{width:auto;height:auto;background:none;border-radius:0}
+:is(#tela-reg,#tela-mais) .hub-linha .ic-caixa .ic{width:25px;height:25px}
+:is(#tela-reg,#tela-mais) .hub-linha + .hub-linha::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--linha)}
+@media (min-width:900px) and (hover:hover) and (pointer:fine),(min-width:560px) and (pointer:coarse){   /* tela larga: cada linha é um cartão, sem a linha fina */
+  :is(#tela-reg,#tela-mais) .hub-linha{border-bottom:1px solid var(--linha-cartao)}
+  :is(#tela-reg,#tela-mais) .hub-linha + .hub-linha::before{content:none}
+}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -20520,17 +20534,18 @@ function desenharReg() {
     t.appendChild(l);
   }
   // três grupos com título, na mesma ordem de antes (aprovado pelo Gustavo em 10/11/2026): filas de trabalho, novo registro, consultas e controles
-  let g = el("div", "hub-grade");
-  const grupo = titulo => { if (g.children.length) { g.classList.add("compacta"); t.appendChild(el("p", "hub-rot", titulo)); t.appendChild(g); } g = el("div", "hub-grade"); };   // quadrados mais baixos: os três grupos cabem numa tela
-  if (pode("os")) g.appendChild(tile("os", "OS", () => abrirOS()));
-  if (podeVerTarefas()) g.appendChild(tile("tarefas", "Tarefas", () => abrirTar()));             // como no monday (pedido do Gustavo em 07/11/2026)
+  // em lista, igual à aba Mais (pedido do Gustavo em 31/12/2026: "mais clean"); antes eram quadrados
+  let g = el("div", "hub-lista");
+  const grupo = titulo => { if (g.children.length) { t.appendChild(el("p", "hub-rot", titulo)); t.appendChild(g); } g = el("div", "hub-lista"); };
+  if (pode("os")) g.appendChild(linha("os", "Ordens de serviço", "", () => abrirOS()));
+  if (podeVerTarefas()) g.appendChild(linha("tarefas", "Tarefas", "", () => abrirTar()));             // como no monday (pedido do Gustavo em 07/11/2026)
   // Comercial: saiu daqui (pedido do Gustavo em 14/11/2026); no celular fica no Mais, no computador no menu lateral
-  if (podeSol()) g.appendChild(tile("solicitacao", "Solicitações", abrirSolicitacoes));   // compra e pagamento (saíram do Financeiro em 12/11/2026)
+  if (podeSol()) g.appendChild(linha("solicitacao", "Solicitações", "", abrirSolicitacoes));   // compra e pagamento (saíram do Financeiro em 12/11/2026)
   grupo("Filas de trabalho");
-  modos.forEach(([m, ico, nome]) => g.appendChild(tile(ico, nome, () => m === "comp" ? irPara("fin") : abrirModulo(m))));
+  modos.forEach(([m, ico, nome]) => g.appendChild(linha(ico, nome, "", () => m === "comp" ? irPara("fin") : abrirModulo(m))));
   grupo("Novo registro");
-  if (pode("avcb") || pode("equip")) g.appendChild(tile("escudo", "AVCB, extintores e mangueiras", () => abrirAvcb()));   // validades numa tela só (pedido do Gustavo em 13/11/2026)
-  if (podeVerAv()) g.appendChild(tile("avaliacao", "Avaliações", () => abrirAvaliacoes()));   // avaliações dos treinamentos pelos clientes (26/11/2026)
+  if (pode("avcb") || pode("equip")) g.appendChild(linha("escudo", "AVCB, extintores e mangueiras", "", () => abrirAvcb()));   // validades numa tela só (pedido do Gustavo em 13/11/2026)
+  if (podeVerAv()) g.appendChild(linha("avaliacao", "Avaliações", "", () => abrirAvaliacoes()));   // avaliações dos treinamentos pelos clientes (26/11/2026)
   // Orçamentos: saíram daqui e foram para o Comercial (pedido do Gustavo em 13/11/2026); na página do cliente continuam
   // Notas fiscais: saíram daqui e foram para o Financeiro (pedido do Gustavo em 13/11/2026); na página do cliente continuam
   grupo("Consultas e controles");
@@ -20642,31 +20657,30 @@ function resumoSolicitacoes() {
 function desenharMais() {
   const t = $("tela-mais"); t.innerHTML = "";
   t.appendChild(el("h1", "hub-tit", "Mais"));
+  const grupo = (titulo, l) => { if (l.children.length) { t.appendChild(el("p", "hub-rot", titulo)); t.appendChild(l); } };   // grupos com título, como no Operacional (31/12/2026)
+  const f = el("div", "hub-lista");
   if (podeSol() || podeFin()) {                    // solicitações (com o número do que espera a pessoa) e o Financeiro (comprovantes)
-    const f = el("div", "hub-lista");
     if (podeSol()) f.appendChild(linha("solicitacao", "Solicitações", resumoSolicitacoes(), abrirSolicitacoes, esperandoMim()));
     if (podeFin()) f.appendChild(linha("dinheiro", "Financeiro", (t => t.charAt(0).toUpperCase() + t.slice(1))([podeTrans() && "receitas e despesas", pode("nf") && "notas fiscais", pode("comp") && (podeTrans() || pode("nf") ? "comprovantes" : "comprovantes de compras")].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " e $1")), () => irPara("fin")));
-    t.appendChild(f);
   }
   // tarefas e funil comercial: no computador ficam no menu lateral; no celular, aqui (e também no Operacional e no Início); o Operacional é a aba do meio
-  const tf = el("div", "hub-lista");
   if (podeVerTarefas()) {
     const minhas = tarefas().filter(x => minhaTar(x) && abertaTar(x)), atr = minhas.filter(atrasadaTar).length, hj = minhas.filter(hojeTar).length;
-    tf.appendChild(linha("tarefas", "Tarefas", minhas.length ? `${minhas.length} com você` + (atr ? ` · ${atr} atrasada${atr > 1 ? "s" : ""}` : hj ? ` · ${hj} para hoje` : "") : "Nenhuma tarefa com você", () => abrirTar(), atr + hj));
+    f.appendChild(linha("tarefas", "Tarefas", minhas.length ? `${minhas.length} com você` + (atr ? ` · ${atr} atrasada${atr > 1 ? "s" : ""}` : hj ? ` · ${hj} para hoje` : "") : "Nenhuma tarefa com você", () => abrirTar(), atr + hj));
   }
-  if (pode("funil")) tf.appendChild(linha("funil", "Comercial", "Oportunidades, propostas e ligações", () => abrirFunil()));
-  if (podeVerCt()) tf.appendChild(linha("contrato", "Contratos", resumoCt(), () => abrirContratos(), nParaMimCt()));   // assinatura eletrônica (24/11/2026)
-  if (tf.children.length) t.appendChild(tf);
+  if (pode("funil")) f.appendChild(linha("funil", "Comercial", "Oportunidades, propostas e ligações", () => abrirFunil()));
+  if (podeVerCt()) f.appendChild(linha("contrato", "Contratos", resumoCt(), () => abrirContratos(), nParaMimCt()));   // assinatura eletrônica (24/11/2026)
+  grupo("Gestão", f);
   const l = el("div", "hub-lista");
   if (pode("normas")) l.appendChild(linha("livro", "ITs do CBM-BA", "Busca por palavra, funciona sem internet", abrirNormas));
   if (ehAdmin()) { const n = pedidosAcesso.length; l.appendChild(linha("ajustes", "Administração", n ? `${n} pedido${n > 1 ? "s" : ""} de acesso esperando você` : "Permissões da equipe", abrirAdmin, n)); }
-  if (l.children.length) t.appendChild(l);
+  grupo("Consultas e equipe", l);
   const c = el("div", "hub-lista");
   { const b = linha("pessoa", conta?.name || "Conta", "Meu perfil: foto, dados e preferências", abrirPerfil);   // abre Meu perfil (pedido do Gustavo em 14/11/2026)
-    b.classList.add("pf-linha"); b.querySelector(".ico").replaceChildren(avatar(42)); c.appendChild(b); }
+    b.classList.add("pf-linha"); b.querySelector(".ico").replaceChildren(avatar(32)); c.appendChild(b); }
   { const esc = temaEscuroAgora(); c.appendChild(linha(esc ? "sol" : "lua", esc ? "Modo dia" : "Modo noturno", esc ? "Deixar o app claro" : "Deixar o app escuro", alternarTema)); }
   c.appendChild(linha("sair", "Sair da conta", "", sairConta));
-  t.appendChild(c);
+  grupo("Sua conta", c);
 }
 /* Modo noturno / modo dia (pedido do Gustavo em 11/11/2026). Sem escolha, o app segue o aparelho; o botão troca para o outro modo
    e guarda a escolha neste aparelho (vpx_tema). Escolher o mesmo modo do aparelho apaga a escolha (volta a seguir o aparelho).
