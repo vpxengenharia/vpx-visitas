@@ -7,10 +7,14 @@
   "scripts": {
     "dev": "wrangler dev --port 8787 --local",
     "test": "node test/rodar-testes.mjs",
+    "anthropic-falso": "node test/anthropic-falso.mjs 8790",
     "deploy": "wrangler deploy",
     "configurar": "node configurar.mjs"
   },
   "devDependencies": {
     "wrangler": "4.159.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0"
   }
 }

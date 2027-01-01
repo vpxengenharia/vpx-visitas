@@ -1,12 +1,16 @@
 // Servidor de assinatura eletrônica de contratos da VPX Engenharia (Cloudflare Worker + D1 + KV).
-// Referência completa (rotas, banco, regras): docs/assinatura-contratos.md. Nada de segredo neste arquivo:
-// RESEND_KEY e CHAVE_LINKS vêm de "wrangler secret put" (ou do .dev.vars no modo de teste).
+// Referência completa (rotas, banco, regras): docs/assinatura-contratos.md. O mesmo servidor atende as avaliações dos treinamentos
+// (docs/avaliacao-treinamentos.md) e o assistente dos laudos (docs/assistente-laudos.md). Nada de segredo neste arquivo:
+// RESEND_KEY, CHAVE_LINKS e ANTHROPIC_API_KEY vêm de "wrangler secret put" ou do painel da Cloudflare (ou do .dev.vars no modo de teste).
 // Limite do plano grátis: 10 ms de CPU por pedido. Por isso o servidor nunca abre nem calcula o hash de PDFs:
 // o PDF entra e sai como fluxo (KV) e o hash SHA-256 é calculado no navegador.
 import PAGINA_ASSINAR from "./pagina-assinar.html";
 import PAGINA_VERIFICAR from "./pagina-verificar.html";
 import PAGINA_AVALIAR from "./pagina-avaliar.html";   // avaliação dos treinamentos (docs/avaliacao-treinamentos.md)
 import SCHEMA from "../schema.sql";
+// assistente dos laudos (docs/assistente-laudos.md): a biblioteca oficial da Anthropic, na versão fixa do package.json (o wrangler empacota)
+import Anthropic, { APIError, APIConnectionError, AuthenticationError, BadRequestError, ContentTooLargeError, InternalServerError, NotFoundError,
+  PaymentRequiredError, PermissionDeniedError, RateLimitError } from "@anthropic-ai/sdk";
 
 const LOGO = "https://vpxengenharia.github.io/vpx-visitas/logo.png";
 const B32 = "abcdefghijklmnopqrstuvwxyz234567";
@@ -57,8 +61,9 @@ const mascararCpf = c => { c = digitos(c); return c.length === 11 ? `***.${c.sli
 const nomeImprimivel = n => !/[^\x20-\x7e -ÿ]/.test(String(n || "").normalize("NFC"));
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 
-class ErroHttp extends Error { constructor(status, msg) { super(msg); this.status = status; } }
-const falha = (status, msg) => new ErroHttp(status, msg);
+// codigo (opcional): uma palavra fixa para o app decidir o que fazer sem ler o texto (as rotas do assistente usam; a resposta sai { erro, codigo })
+class ErroHttp extends Error { constructor(status, msg, codigo) { super(msg); this.status = status; if (codigo) this.codigo = codigo; } }
+const falha = (status, msg, codigo) => new ErroHttp(status, msg, codigo);
 
 /* ---------- respostas ---------- */
 function origemPermitida(env, origem) {
@@ -71,7 +76,8 @@ function cabecalhosCors(env, req) {
   const o = req.headers.get("Origin");
   if (!origemPermitida(env, o)) return {};
   return { "Access-Control-Allow-Origin": o, "Vary": "Origin", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Hash-Final",
-    "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Max-Age": "86400" };
+    "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Max-Age": "86400",
+    "Access-Control-Expose-Headers": "X-Request-Id" };   // o app lê o X-Request-Id da resposta do assistente (para suporte)
 }
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra } });
 // CSP: sem 'unsafe-inline' nos scripts — o script de dentro da página vale pelo SHA-256 dele (calculado uma vez por página) e, de fora,
@@ -116,7 +122,9 @@ async function prepararBanco(env) {
       "CREATE TABLE IF NOT EXISTS excluidos_tokens (hash TEXT PRIMARY KEY, envelope_id TEXT NOT NULL)",
       "CREATE INDEX IF NOT EXISTS idx_exc_codigo ON excluidos (codigo)", "CREATE INDEX IF NOT EXISTS idx_exc_quando ON excluidos (excluido_em)",
       // avaliação dos treinamentos (26/11/2026; docs/avaliacao-treinamentos.md): as mesmas tabelas do schema.sql
-      ...SQL_PESQUISAS);
+      ...SQL_PESQUISAS,
+      // assistente dos laudos (01/01/2027; docs/assistente-laudos.md): as mesmas tabelas do schema.sql
+      ...SQL_IA);
     await env.DB.batch(cmds.map(c => env.DB.prepare(c)));
   }
   bancoPronto = true;
@@ -1348,6 +1356,423 @@ async function rotaPesqPublica(env, req, url) {
   throw falha(404, "Rota desconhecida.");
 }
 
+/* ---------- assistente (IA): o Claude nos laudos e inspeções ---------- */
+// Referência: docs/assistente-laudos.md (pedido do Gustavo em 01/01/2027). O técnico conversa com o Claude dentro do app e o laudo vai
+// sendo preenchido. O servidor só confere o login e os limites, guarda as fotos na Anthropic (Files API) e repassa a conversa: o
+// histórico fica no aparelho e vem inteiro a cada pedido, e as ferramentas rodam no app. Aqui não fica conversa nem foto: só os
+// contadores de uso (ia_uso) e os file_id das fotos de cada conversa (ia_fotos). A chave da Anthropic é o segredo ANTHROPIC_API_KEY.
+// Plano grátis da Cloudflare (10 ms de CPU por pedido): a foto sobe em binário (uma por pedido), a resposta do Claude é repassada sem
+// interpretar (o uso é lido do começo e do fim do fluxo, depois que ele acaba) e o corpo do pedido tem tamanho máximo.
+// NUNCA registrar nos logs o texto da conversa nem as fotos (os logs do Worker ficam guardados: [observability] no wrangler.toml).
+// pedidos em 24 h corridas: por pessoa e de todos (a conta dos limites lê todas as linhas das últimas 24 h a cada pedido: com 1500 são
+// cerca de 1,1 milhão de linhas lidas por dia, dentro dos 5 milhões do plano grátis do D1, que também serve os contratos e as avaliações)
+const MAX_IA_PEDIDOS_DIA = 400, MAX_IA_PEDIDOS_DIA_TODOS = 1500;
+const MAX_IA_TOKENS_DIA = 6_000_000, MAX_IA_TOKENS_DIA_TODOS = 40_000_000;   // orçamento em 24 h, em "tokens de entrada": cerca de US$ 24 por pessoa e US$ 160 no total
+const MAX_IA_FOTOS_DIA = 300, MAX_IA_FOTO = 1_500_000;                       // fotos por pessoa em 24 h; bytes de uma foto (a cópia de 1400 px do app tem uns 300 KB)
+const MAX_IA_CORPO = 700_000;                                                // caracteres do pedido (o app recomeça a conversa num segmento novo aos 350 mil)
+const DIAS_IA_FOTO = 30;                                                     // a foto expira sozinha na Anthropic
+const MODELO_IA = "claude-opus-5-6", ESFORCOS_IA = ["low", "medium", "high", "xhigh", "max"];
+// espera total até a Anthropic começar a responder (com a nova tentativa da biblioteca e o "retry-after" que ela obedece): o app espera 100 s pelo 1º byte
+const ESPERA_IA = 95000;
+// espera total do envio de uma foto (a biblioteca obedece o "retry-after" da Anthropic sem teto): folgada para os 300 KB de uma foto
+const ESPERA_IA_FOTO = 60000;
+// preços em US$ por milhão de tokens (= milionésimos de US$ por token): [entrada, cache de 1 h gravado, cache lido, saída].
+// Os três modelos do meio são os substitutos do Opus 5.6 quando ele recusa um pedido (fallbacks). Modelo fora da tabela = custo vazio ("sem preço").
+const PRECOS_IA = {
+  "claude-opus-5-6": [4, 8, 0.20, 20], "claude-opus-5-5": [4, 8, 0.20, 20], "claude-opus-5": [5, 10, 0.50, 25], "claude-opus-4-8": [5, 10, 0.50, 25],
+  "claude-sonnet-5-6": [2, 4, 0.10, 10], "claude-haiku-5-5": [0.10, 0.20, 0.01, 0.50] };
+const precoIa = m => typeof m === "string" ? PRECOS_IA[m] || PRECOS_IA[m.replace(/-\d{8}$/, "")] || null : null;   // o id pode vir com a data no fim
+// peso de cada tipo de token no orçamento do dia (unidade = token de entrada)
+const PESO_TOKENS_IA = "entrada + 2 * cache_grav + 0.05 * cache_lido + 5 * saida";
+// as tabelas (iguais às do schema.sql): criadas também num banco que já existia (prepararBanco, ramo do banco antigo)
+const SQL_IA = [
+  "CREATE TABLE IF NOT EXISTS ia_pessoas (email TEXT PRIMARY KEY, desde TEXT NOT NULL)",
+  `CREATE TABLE IF NOT EXISTS ia_uso (id TEXT PRIMARY KEY, email TEXT NOT NULL, conv TEXT NOT NULL, em TEXT NOT NULL,
+    modelo TEXT, entrada INTEGER NOT NULL DEFAULT 0, cache_grav INTEGER NOT NULL DEFAULT 0,
+    cache_lido INTEGER NOT NULL DEFAULT 0, saida INTEGER NOT NULL DEFAULT 0, custo_micro INTEGER, parada TEXT)`,
+  "CREATE INDEX IF NOT EXISTS idx_iau_email ON ia_uso (email, em)",
+  "CREATE INDEX IF NOT EXISTS idx_iau_em ON ia_uso (em)",
+  `CREATE TABLE IF NOT EXISTS ia_fotos (id TEXT PRIMARY KEY, file_id TEXT, email TEXT NOT NULL, conv TEXT NOT NULL,
+    em TEXT NOT NULL, expira TEXT, bytes INTEGER NOT NULL DEFAULT 0)`,
+  "CREATE INDEX IF NOT EXISTS idx_iaf_conv ON ia_fotos (conv)",
+  "CREATE INDEX IF NOT EXISTS idx_iaf_email ON ia_fotos (email, em)"
+];
+const RE_CONV_IA = /^[a-z2-7]{16}$/, RE_FERRAMENTA_IA = /^[a-z_]{3,40}$/;
+// os textos são mostrados pelo app como vêm (sem "erro 4xx/5xx": o app trocaria por "a Microsoft está lenta"); o app decide o que fazer pelo codigo
+const MSG_IA_403 = "Você ainda não tem acesso ao assistente. Peça ao administrador.";
+const MSG_IA_OCUPADO = "O Claude está sobrecarregado agora. Tente de novo em um minuto.";
+const MSG_IA_CONFIG = "O assistente não está configurado.";
+const MSG_IA_GASTO = "O limite de gastos do assistente foi atingido. Avise o Gustavo.";
+const MSG_IA_GRANDE = "A conversa ficou grande demais.";
+const MSG_IA_LIMITE = "Limite de uso do assistente por hoje atingido.";
+const MSG_IA_INVALIDO = "Pedido inválido.";
+
+// login das rotas do assistente: o administrador (ADMINS) ou quem está na lista que o app manda (PUT /api/ia/pessoas = quem tem a função
+// "assistente" marcada no app). Vale para as contas da VPX e para os convidados (a equipe de campo entra como convidada).
+async function autenticarIa(env, req) {
+  const quem = await loginDoPedido(env, req, "Entre na sua conta para usar o assistente.");
+  quem.admin = !quem.convidado && listaEmails(env.ADMINS).includes(quem.email);
+  if (!quem.admin && !(await env.DB.prepare("SELECT 1 AS x FROM ia_pessoas WHERE email = ?").bind(quem.email).first())) throw falha(403, MSG_IA_403);
+  return quem;
+}
+// a chave da Anthropic (só no modo de teste: "_sem_chave" na consulta faz de conta que ela não foi posta)
+const chaveIa = (env, url) => env.MODO_TESTE === "1" && url.searchParams.has("_sem_chave") ? "" : String(env.ANTHROPIC_API_KEY || "");
+// só no modo de teste: limites menores pela consulta (_ped, _ped_todos, _tok, _tok_todos, _fotos, _espera), para o teste não precisar de 400 pedidos nem de 95 s
+function limitesIa(env, url) {
+  const l = { ped: MAX_IA_PEDIDOS_DIA, pedTodos: MAX_IA_PEDIDOS_DIA_TODOS, tok: MAX_IA_TOKENS_DIA, tokTodos: MAX_IA_TOKENS_DIA_TODOS, fotos: MAX_IA_FOTOS_DIA, espera: ESPERA_IA };
+  if (env.MODO_TESTE === "1") for (const [k, q] of [["ped", "_ped"], ["pedTodos", "_ped_todos"], ["tok", "_tok"], ["tokTodos", "_tok_todos"], ["fotos", "_fotos"], ["espera", "_espera"]]) {
+    const v = url.searchParams.get(q);
+    if (v !== null && v !== "" && Number.isFinite(+v)) l[k] = +v;
+  }
+  return l;
+}
+// o cliente da biblioteca oficial. No modo de teste (e só nele) o endereço pode ser o do servidor de mentira (test/anthropic-falso.mjs).
+// logLevel "off": a biblioteca não escreve nada nos logs (o que interessa é registrado aqui, sem o texto da conversa).
+function clienteIa(env, op = {}) {
+  return new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 45000,   // o timeout vale só até os cabeçalhos; quem vigia o stream é o app
+    logLevel: "off", openTelemetry: false,
+    ...(env.MODO_TESTE === "1" && env.ANTHROPIC_URL ? { baseURL: env.ANTHROPIC_URL } : {}), ...op });
+}
+// Erro da Anthropic ANTES de a resposta começar → o erro do nosso serviço ({ erro, codigo }). Pela classe e pelo código da biblioteca,
+// nesta ordem, nunca pelo texto da mensagem (ele muda). As únicas exceções são o limite de gastos posto pelo próprio dono da conta e os
+// créditos da conta zerados, que chegam como um 400 comum. oque = "foto" no envio de uma foto (os textos do 400 e do 413 falam da foto,
+// não da conversa).
+function erroDaAnthropic(x, oque = "conversa") {
+  // nos logs: só os códigos (nada do pedido nem da resposta)
+  if (x instanceof APIError) console.error("ia:", oque, "status", x.status ?? "-", "tipo", x.type ?? "-", "codigo", x.errorCode ?? "-", "pedido", x.requestID ?? "-");
+  else console.error("ia:", oque, x?.name || "erro", limitar(x?.message, 160));
+  if (x instanceof APIConnectionError) return falha(503, MSG_IA_OCUPADO, "ocupado");                       // sem conexão ou tempo esgotado
+  if (x?.errorCode === "enforced_spend_limit_reached" || x?.errorCode === "contract_spend_limit_reached" || x instanceof PaymentRequiredError) return falha(402, MSG_IA_GASTO, "gasto");
+  if (x instanceof AuthenticationError || x instanceof PermissionDeniedError) return falha(503, MSG_IA_CONFIG, "config");   // chave errada, apagada ou sem permissão
+  if (x instanceof NotFoundError) return x.errorCode === "file_expired" ? falha(409, "Uma foto desta conversa expirou.", "foto") : falha(503, "O modelo configurado não está disponível.", "config");
+  if (x instanceof ContentTooLargeError) return oque === "foto" ? falha(413, "A foto é grande demais para o assistente.") : falha(413, MSG_IA_GRANDE, "grande");
+  if (x instanceof RateLimitError) return falha(429, "Muitos pedidos agora. Tente de novo em alguns segundos.", "cheio");
+  if (x instanceof InternalServerError) return falha(503, MSG_IA_OCUPADO, "ocupado");                      // inclui o 529 (sobrecarga)
+  if (x instanceof BadRequestError) {
+    if (/usage limits|credit balance/i.test(x.apiMessage || "")) return falha(402, MSG_IA_GASTO, "gasto");
+    return oque === "foto" ? falha(400, "O assistente não aceitou esta foto.", "recusada") : falha(400, "O assistente não aceitou este pedido.", "pedido");
+  }
+  return falha(503, MSG_IA_OCUPADO, "ocupado");
+}
+
+const ehObjeto = v => !!v && typeof v === "object" && !Array.isArray(v);
+const soChaves = (o, permitidas) => Object.keys(o).every(k => permitidas.includes(k));
+// uma resposta guardada do Claude nunca traz arquivo: chave "file_id" ou "source" em qualquer profundidade é um pedido montado à mão
+function temChaveDeArquivo(v, nivel = 0) {
+  if (!v || typeof v !== "object") return false;
+  if (nivel > 40) return true;
+  if (Array.isArray(v)) return v.some(x => temChaveDeArquivo(x, nivel + 1));
+  return Object.keys(v).some(k => k === "file_id" || k === "source" || temChaveDeArquivo(v[k], nivel + 1));
+}
+// Confere o pedido do app ({ conv, v, system, tools, messages }) e devolve só o que vai para a Anthropic, mais os file_id citados e
+// quantos blocos de imagem o pedido tem (a mesma foto citada duas vezes conta duas: é o que entra na estimativa do orçamento).
+// O histórico vem do aparelho: nada nele é confiável. As ferramentas são remontadas só com o que o servidor conhece; as mensagens do
+// técnico só podem ter texto, foto por file_id e resultado de ferramenta; as respostas do Claude voltam como vieram (a Anthropic confere
+// que não foram mexidas), desde que não citem arquivo.
+function conferirPedidoIa(c) {
+  const ruim = () => falha(400, MSG_IA_INVALIDO);
+  if (!ehObjeto(c) || typeof c.conv !== "string" || !RE_CONV_IA.test(c.conv)) throw ruim();
+  if (typeof c.system !== "string" || c.system.length < 1 || c.system.length > 60000) throw ruim();
+  if (!Array.isArray(c.tools) || c.tools.length < 1 || c.tools.length > 24) throw ruim();
+  const nomes = new Set();
+  const tools = c.tools.map(t => {
+    if (!ehObjeto(t) || typeof t.name !== "string" || !RE_FERRAMENTA_IA.test(t.name) || nomes.has(t.name)) throw ruim();
+    if (typeof t.description !== "string" || t.description.length > 2000 || !ehObjeto(t.input_schema)) throw ruim();
+    nomes.add(t.name);
+    return { name: t.name, description: t.description, input_schema: t.input_schema, strict: true, eager_input_streaming: true };   // qualquer outra chave fica de fora
+  });
+  if (!Array.isArray(c.messages) || c.messages.length < 1 || c.messages.length > 300) throw ruim();
+  const arquivos = new Set(); let imagens = 0;
+  const texto = b => { if (!soChaves(b, ["type", "text"]) || typeof b.text !== "string") throw ruim(); };
+  const imagem = b => {                              // só foto que subiu por /api/ia/fotos: { type: "image", source: { type: "file", file_id } }
+    const s = b.source;
+    if (!soChaves(b, ["type", "source"]) || !ehObjeto(s) || !soChaves(s, ["type", "file_id"]) || s.type !== "file" || typeof s.file_id !== "string" || !s.file_id || s.file_id.length > 200) throw ruim();
+    arquivos.add(s.file_id); imagens++;
+  };
+  for (const msg of c.messages) {
+    if (!ehObjeto(msg) || !soChaves(msg, ["role", "content"])) throw ruim();
+    const ct = msg.content;
+    if (msg.role === "assistant") {
+      if ((typeof ct !== "string" && !Array.isArray(ct)) || temChaveDeArquivo(ct)) throw ruim();
+      continue;
+    }
+    if (msg.role !== "user") throw ruim();             // nunca "system": as instruções são só as do campo system
+    if (typeof ct === "string") { if (!ct) throw ruim(); continue; }
+    if (!Array.isArray(ct) || !ct.length) throw ruim();
+    for (const b of ct) {
+      if (!ehObjeto(b)) throw ruim();
+      if (b.type === "text") texto(b);
+      else if (b.type === "image") imagem(b);
+      else if (b.type === "tool_result") {
+        if (!soChaves(b, ["type", "tool_use_id", "content", "is_error"]) || typeof b.tool_use_id !== "string" || !b.tool_use_id || b.tool_use_id.length > 200) throw ruim();
+        if (b.is_error !== undefined && typeof b.is_error !== "boolean") throw ruim();
+        if (Array.isArray(b.content)) for (const x of b.content) { if (!ehObjeto(x)) throw ruim(); if (x.type === "text") texto(x); else if (x.type === "image") imagem(x); else throw ruim(); }
+        else if (b.content !== undefined && typeof b.content !== "string") throw ruim();
+      } else throw ruim();
+    }
+  }
+  if (c.messages[c.messages.length - 1].role !== "user") throw ruim();
+  return { conv: c.conv, system: c.system, tools, messages: c.messages, arquivos, imagens };
+}
+
+/* rotas do app (com login) */
+async function rotaIa(env, req, url, quem, ctx) {
+  const m = req.method, p = url.pathname;
+  const so = metodo => { if (m !== metodo) throw falha(405, "Método não permitido."); };
+  if (p === "/api/ia/pessoas") return rotaPessoasIa(env, req, quem);
+  if (p === "/api/ia/estado") { so("GET"); return estadoIa(env, url, quem); }
+  if (p === "/api/ia/fotos") { so("POST"); return enviarFotoIa(env, req, url, quem); }
+  if (p === "/api/ia/mensagens") { so("POST"); return conversarIa(env, req, url, quem, ctx); }
+  if (p === "/api/ia/uso") { so("GET"); if (!quem.admin) throw falha(403, "Só o administrador vê o uso do assistente."); return usoIa(env, url); }
+  const mm = p.match(/^\/api\/ia\/conversas\/([a-z2-7]{16})\/fim$/);
+  if (mm) { so("POST"); return encerrarConversaIa(env, mm[1], quem); }
+  throw falha(404, "Rota desconhecida.");
+}
+// quem usa o assistente: o administrador fixo manda a lista inteira pelo app (quem tem a função marcada); os ADMINS valem sempre
+async function rotaPessoasIa(env, req, quem) {
+  if (!quem.admin) throw falha(403, "Só o administrador muda quem usa o assistente.");
+  if (req.method === "GET") return json({ usar: ((await env.DB.prepare("SELECT email FROM ia_pessoas ORDER BY email").all()).results || []).map(r => r.email) });
+  if (req.method !== "PUT") throw falha(405, "Método não permitido.");
+  const c = await lerJson(req);
+  if (!ehObjeto(c) || !Array.isArray(c.usar)) throw falha(400, "Lista inválida.");   // sem a lista não troca nada (uma lista vazia tira todo mundo)
+  const usar = [...new Set(c.usar.map(x => String(x ?? "").trim().toLowerCase()).filter(Boolean))];
+  if (usar.length > 500) throw falha(400, "Lista grande demais (até 500 e-mails).");
+  for (const x of usar) if (!emailValido(x) || x.length > 200) throw falha(400, `E-mail inválido: ${limitar(x, 80)}.`);
+  const h = agora(), cmds = [env.DB.prepare("DELETE FROM ia_pessoas")];
+  for (let i = 0; i < usar.length; i += 25) {         // 25 linhas por comando (o D1 aceita até 100 valores)
+    const lote = usar.slice(i, i + 25);
+    cmds.push(env.DB.prepare(`INSERT INTO ia_pessoas (email, desde) VALUES ${lote.map(() => "(?, ?)").join(", ")}`).bind(...lote.flatMap(e => [e, h])));
+  }
+  await env.DB.batch(cmds);
+  return json({ ok: true });
+}
+async function estadoIa(env, url, quem) {
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM ia_uso WHERE email = ? AND em > ?").bind(quem.email, somaDias(agora(), -1)).first();
+  return json({ configurado: !!chaveIa(env, url), modelo: env.IA_MODELO || MODELO_IA, pedidosHoje: n?.n || 0, limiteDia: MAX_IA_PEDIDOS_DIA, admin: quem.admin });
+}
+// Foto da conversa: o corpo é o JPEG (a cópia de 1400 px que o app já faz), uma foto por pedido. Sobe para a Anthropic (Files API) e
+// o app passa a citar a foto pelo file_id (o histórico vai inteiro a cada pedido: em base64 cada foto iria de novo toda vez).
+async function enviarFotoIa(env, req, url, quem) {
+  const conv = url.searchParams.get("conv") || "";
+  if (!RE_CONV_IA.test(conv)) throw falha(400, MSG_IA_INVALIDO);
+  if (!/^image\/jpeg\s*(;|$)/i.test(req.headers.get("Content-Type") || "")) throw falha(415, "A foto precisa estar em JPEG.");
+  const informado = req.headers.get("Content-Length"), tam = Number(informado);
+  if (!informado || !Number.isInteger(tam) || tam < 1 || !req.body) throw falha(400, "A foto chegou vazia ou sem o tamanho.");
+  if (tam > MAX_IA_FOTO) throw falha(413, "A foto passa de 1,5 MB. Mande a cópia reduzida.");
+  if (!chaveIa(env, url)) throw falha(503, MSG_IA_CONFIG, "config");
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  if (bytes.byteLength < 3 || bytes.byteLength > MAX_IA_FOTO || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw falha(400, "O arquivo não é uma foto JPEG válida.");
+  // a vaga do dia é reservada num comando só, ANTES de subir (pedidos ao mesmo tempo não passam juntos do limite)
+  const id = novoId(), h = agora();
+  const vaga = await env.DB.prepare("INSERT INTO ia_fotos (id, email, conv, em, bytes) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM ia_fotos WHERE email = ? AND em > ?) < ?")
+    .bind(id, quem.email, conv, h, bytes.byteLength, quem.email, somaDias(h, -1), limitesIa(env, url).fotos).run();
+  if (!vaga.meta?.changes) throw falha(429, `Limite de ${MAX_IA_FOTOS_DIA} fotos por dia no assistente atingido. Tente de novo amanhã.`, "limite");
+  const soltar = async () => { try { await env.DB.prepare("DELETE FROM ia_fotos WHERE id = ?").bind(id).run(); } catch {} };
+  const cliente = clienteIa(env);
+  // o relógio corta o envio inteiro (as tentativas da biblioteca e a espera do "retry-after" entre elas); o corte vira 503 "ocupado"
+  const corte = new AbortController(), relogio = setTimeout(() => corte.abort(), ESPERA_IA_FOTO);
+  let arq;
+  try {
+    arq = await cliente.files.upload({ file: new File([bytes], "foto.jpg", { type: "image/jpeg" }), expires_in_seconds: DIAS_IA_FOTO * 86400 }, { signal: corte.signal });
+    if (typeof arq?.id !== "string" || !arq.id) throw new Error("envio sem o id do arquivo");
+  } catch (x) { await soltar(); throw erroDaAnthropic(x, "foto"); }   // não subiu: a vaga volta
+  finally { clearTimeout(relogio); }
+  const t = Date.parse(arq.expires_at || ""), expira = Number.isFinite(t) ? new Date(t).toISOString() : somaDias(h, DIAS_IA_FOTO);
+  let gravou = false;
+  // "AND conv = ?": o /fim tira a conversa da linha, então a foto que termina de subir depois dele não é gravada
+  try { gravou = !!(await env.DB.prepare("UPDATE ia_fotos SET file_id = ?, expira = ? WHERE id = ? AND conv = ?").bind(arq.id, expira, id, conv).run()).meta?.changes; }
+  catch (x) { await soltar(); try { await cliente.files.delete(arq.id); } catch {} throw x; }
+  if (!gravou) {                                       // a conversa foi encerrada (/fim) enquanto a foto subia: o arquivo não fica solto
+    try { await cliente.files.delete(arq.id); } catch {}
+    throw falha(409, "Esta conversa já foi encerrada.");
+  }
+  return json({ file_id: arq.id, expira });
+}
+// A conversa: o app manda tudo ({ conv, v, system, tools, messages }) e recebe o SSE da Anthropic como veio.
+async function conversarIa(env, req, url, quem, ctx) {
+  // 1. tamanho, em caracteres (um caractere ocupa até 3 bytes: acima disso nem lê o corpo)
+  if (Number(req.headers.get("Content-Length")) > 3 * MAX_IA_CORPO) throw falha(413, MSG_IA_GRANDE, "grande");
+  const txt = await req.text();
+  if (txt.length > MAX_IA_CORPO) throw falha(413, MSG_IA_GRANDE, "grande");
+  let c; try { c = JSON.parse(txt); } catch { throw falha(400, MSG_IA_INVALIDO); }
+  // 2. formato
+  const { conv, system, tools, messages, arquivos, imagens } = conferirPedidoIa(c);
+  // 3. toda foto citada tem de ser desta conversa e desta pessoa, e valer por mais 10 min. Uma consulta só, comparada aqui
+  // (nunca IN (...): o D1 aceita 100 valores por comando e uma conversa pode ter mais fotos que isso)
+  if (arquivos.size) {
+    const linhas = (await env.DB.prepare("SELECT file_id, expira FROM ia_fotos WHERE conv = ? AND email = ?").bind(conv, quem.email).all()).results || [];
+    const validade = new Map(linhas.filter(l => l.file_id).map(l => [l.file_id, l.expira || ""])), minimo = somaDias(agora(), 10 / 1440);
+    for (const f of arquivos) {
+      if (!validade.has(f)) throw falha(409, "Uma foto desta conversa não está mais disponível.", "foto");
+      if (!(validade.get(f) > minimo)) throw falha(409, "Uma foto desta conversa expirou.", "foto");
+    }
+  }
+  // 4. a chave
+  if (!chaveIa(env, url)) throw falha(503, MSG_IA_CONFIG, "config");
+  // 5. limites do dia (24 h corridas), antes de gastar: a conta e a reserva da linha num comando só (pedidos ao mesmo tempo não passam
+  // juntos). Pedidos por pessoa e de todos, e o orçamento em tokens (o que já foi gasto, pelos pesos de PESO_TOKENS_IA).
+  // A linha já nasce com uma estimativa da entrada (letras do corpo / 3, mais 2.000 por bloco de imagem): sem ela o pedido em andamento
+  // valeria 0 e pedidos ao mesmo tempo passariam todos pelo orçamento. O uso real troca a estimativa quando a resposta acaba.
+  const lim = limitesIa(env, url), id = novoId(), h = agora(), estimativa = Math.ceil(txt.length / 3) + 2000 * imagens;
+  const vaga = await env.DB.prepare(`INSERT INTO ia_uso (id, email, conv, em, entrada)
+    SELECT ?1, ?2, ?3, ?4, ?10 FROM (SELECT COUNT(*) AS n, COALESCE(SUM(email = ?2), 0) AS meus, COALESCE(SUM(${PESO_TOKENS_IA}), 0) AS tok,
+        COALESCE(SUM(CASE WHEN email = ?2 THEN ${PESO_TOKENS_IA} ELSE 0 END), 0) AS meus_tok FROM ia_uso WHERE em > ?5) AS dia
+    WHERE dia.meus < ?6 AND dia.n < ?7 AND dia.meus_tok < ?8 AND dia.tok < ?9`)
+    .bind(id, quem.email, conv, h, somaDias(h, -1), lim.ped, lim.pedTodos, lim.tok, lim.tokTodos, estimativa).run();
+  if (!vaga.meta?.changes) throw falha(429, MSG_IA_LIMITE, "limite");
+  // 6. a chamada. Sem thinking (o adaptativo é o padrão), sem temperature e sem tool_choice forçado: os três dão 400 no Opus 5.6.
+  // O relógio só vale até a resposta começar (os cabeçalhos): depois disso não corta mais nada.
+  const corte = new AbortController(), relogio = setTimeout(() => corte.abort(), lim.espera);
+  let resp;
+  try {
+    resp = await clienteIa(env).beta.messages.create({
+      model: env.IA_MODELO || MODELO_IA,
+      max_tokens: 16000,
+      stream: true,
+      system: [{ type: "text", text: system, cache_control: { type: "ephemeral", ttl: "1h" } }],
+      tools, messages,
+      cache_control: { type: "ephemeral", ttl: "1h" },                                   // cache automático do histórico (sem ele cada pedido paga a conversa inteira)
+      output_config: { effort: ESFORCOS_IA.includes(env.IA_ESFORCO) ? env.IA_ESFORCO : "low" },   // pensa pouco: resposta rápida em campo
+      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default"                   // se o modelo recusar, outro responde
+    }, { signal: corte.signal }).asResponse();                                           // a resposta crua: o SSE não é interpretado aqui
+    if (!resp?.body) throw new Error("resposta sem corpo");
+  } catch (x) {
+    const e = erroDaAnthropic(x);
+    // a resposta nem começou: a estimativa da entrada sai da linha (o pedido não conta no orçamento de tokens)
+    try { await env.DB.prepare("UPDATE ia_uso SET parada = ?, entrada = 0 WHERE id = ?").bind("erro:" + e.codigo, id).run(); } catch {}
+    throw e;
+  } finally { clearTimeout(relogio); }
+  // 7. o fluxo passa sem ser interpretado; ficam só o começo (4 KB) e o fim (6 KB), de onde o uso é lido quando ele acaba ou é cortado
+  // (o cliente fechou o app, parou a resposta ou perdeu o sinal: a Anthropic cobra do mesmo jeito)
+  const ini = [], cauda = []; let nIni = 0, nCauda = 0, acabou;
+  const fim = new Promise(r => { acabou = r; });
+  const filtro = new TransformStream({
+    transform(parte, saida) {
+      if (parte instanceof Uint8Array) {
+        if (nIni < 4096) { const a = parte.slice(0, 4096 - nIni); ini.push(a); nIni += a.byteLength; }
+        const z = parte.byteLength > 6144 ? parte.slice(-6144) : parte.slice(); cauda.push(z); nCauda += z.byteLength;
+        while (cauda.length > 1 && nCauda - cauda[0].byteLength >= 6144) nCauda -= cauda.shift().byteLength;
+      }
+      saida.enqueue(parte);
+    },
+    flush() { acabou("completo"); },
+    cancel() { acabou("cortado"); }
+  });
+  resp.body.pipeTo(filtro.writable).then(() => acabou("completo"), () => acabou("cortado"));
+  const registro = fim.then(como => registrarUsoIa(env, id, como, textoDasPartes(ini), textoDasPartes(cauda))).catch(() => {});
+  if (ctx?.waitUntil) ctx.waitUntil(registro);        // segura o Worker até o registro, mesmo com o cliente já desligado
+  // só estes cabeçalhos: nenhum outro da Anthropic é copiado (o despacho ainda põe os do CORS)
+  const pedido = resp.headers.get("request-id");
+  return new Response(filtro.readable, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", ...(pedido ? { "X-Request-Id": pedido } : {}) } });
+}
+function textoDasPartes(partes) {
+  const b = new Uint8Array(partes.reduce((s, p) => s + p.byteLength, 0)); let i = 0;
+  for (const p of partes) { b.set(p, i); i += p.byteLength; }
+  return new TextDecoder().decode(b);
+}
+// O uso de uma resposta, lido do começo e do fim do SSE (nunca o texto da conversa): o message_start traz o modelo e os tokens de
+// entrada; o último message_delta traz os totais (cumulativos: valem no lugar dos do começo, não se somam) e o motivo da parada.
+// Se houve troca de modelo (o modelo recusou e outro respondeu), usage.iterations traz cada tentativa: todas são cobradas, cada uma
+// pelo preço do seu modelo. como = "completo" (o fluxo foi até o fim) ou "cortado".
+function usoDoFluxo(ini, cauda, como) {
+  const eventos = (txt, tipo) => {                    // os "data:" que são um JSON inteiro daquele tipo, na ordem
+    const l = [];
+    for (const linha of txt.split("\n")) {
+      if (!linha.startsWith("data:") || !linha.includes(tipo)) continue;
+      try { const o = JSON.parse(linha.slice(5)); if (o?.type === tipo) l.push(o); } catch {}
+    }
+    return l;
+  };
+  const n = v => Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0;
+  let inicio = eventos(ini, "message_start")[0]?.message;
+  if (!ehObjeto(inicio) && ini.includes("message_start")) {   // um message_start maior que o pedaço guardado: os números saem por busca
+    const achar = re => (ini.match(re) || [])[1];
+    inicio = { model: achar(/"model"\s*:\s*"([^"]+)"/), usage: { input_tokens: achar(/"input_tokens"\s*:\s*(\d+)/),
+      cache_creation_input_tokens: achar(/"cache_creation_input_tokens"\s*:\s*(\d+)/), cache_read_input_tokens: achar(/"cache_read_input_tokens"\s*:\s*(\d+)/) } };
+  }
+  const delta = eventos(cauda, "message_delta").pop(), erro = eventos(cauda, "error").pop();
+  const u0 = ehObjeto(inicio?.usage) ? inicio.usage : {}, u1 = ehObjeto(delta?.usage) ? delta.usage : {}, de = k => n(u1[k] ?? u0[k]);
+  let modelo = typeof inicio?.model === "string" && inicio.model ? limitar(inicio.model, 80) : null;
+  let partes = [{ modelo, entrada: de("input_tokens"), grav: de("cache_creation_input_tokens"), lido: de("cache_read_input_tokens"), saida: de("output_tokens") }];
+  const tentativas = Array.isArray(u1.iterations) ? u1.iterations.filter(ehObjeto) : [];
+  if (tentativas.length) {
+    partes = tentativas.map(t => ({ modelo: typeof t.model === "string" && t.model ? t.model : modelo, entrada: n(t.input_tokens), grav: n(t.cache_creation_input_tokens), lido: n(t.cache_read_input_tokens), saida: n(t.output_tokens) }));
+    const serviu = tentativas.findLast(t => t.type === "fallback_message" && typeof t.model === "string" && t.model);
+    if (serviu) modelo = limitar(serviu.model, 80);   // o modelo que respondeu
+  }
+  const u = { modelo, entrada: 0, cache_grav: 0, cache_lido: 0, saida: 0, custo: 0, parada: "cortado" };
+  for (const p of partes) {
+    u.entrada += p.entrada; u.cache_grav += p.grav; u.cache_lido += p.lido; u.saida += p.saida;
+    const pr = precoIa(p.modelo);
+    if (!pr) u.custo = null;                           // modelo sem preço na tabela: o custo fica vazio (aparece como "sem preço", não como zero)
+    else if (u.custo !== null) u.custo += p.entrada * pr[0] + p.grav * pr[1] + p.lido * pr[2] + p.saida * pr[3];
+  }
+  if (u.custo !== null) u.custo = Math.round(u.custo);
+  if (como === "completo") u.parada = typeof delta?.delta?.stop_reason === "string" && delta.delta.stop_reason ? limitar(delta.delta.stop_reason, 60) : erro ? "erro:stream" : "cortado";
+  return u;
+}
+// grava o uso na linha reservada, no lugar da estimativa da entrada. Nunca lança (roda depois da resposta, dentro do waitUntil).
+// Cortado antes de o message_start chegar (nada lido): a Anthropic pode ter cobrado e não há número, então a estimativa fica e só a parada muda.
+async function registrarUsoIa(env, id, como, ini, cauda) {
+  try {
+    const u = usoDoFluxo(ini, cauda, como);
+    if (u.parada === "cortado" && !u.modelo && !(u.entrada + u.cache_grav + u.cache_lido + u.saida)) {
+      await env.DB.prepare("UPDATE ia_uso SET parada = ? WHERE id = ?").bind(u.parada, id).run();
+      return;
+    }
+    await env.DB.prepare("UPDATE ia_uso SET modelo = ?, entrada = ?, cache_grav = ?, cache_lido = ?, saida = ?, custo_micro = ?, parada = ? WHERE id = ?")
+      .bind(u.modelo, u.entrada, u.cache_grav, u.cache_lido, u.saida, u.custo, u.parada, id).run();
+  } catch (x) { console.error("ia: o uso não foi registrado", x?.name || ""); }
+}
+// O laudo foi salvo, pausado ou descartado: apaga na Anthropic até 40 fotos da conversa (só as da própria pessoa), de 5 em 5, sem
+// insistir (os erros são ignorados), e tira das linhas o file_id e a conversa (conv vazio não é de conversa nenhuma). As linhas ficam:
+// são elas que contam as fotos no limite do dia e no uso (a tarefa diária as apaga). O que sobrar na Anthropic expira sozinho em 30 dias.
+async function encerrarConversaIa(env, conv, quem) {
+  const linhas = (await env.DB.prepare("SELECT file_id FROM ia_fotos WHERE conv = ? AND email = ? AND file_id IS NOT NULL ORDER BY em DESC LIMIT 40").bind(conv, quem.email).all()).results || [];
+  let arquivos = 0;
+  if (linhas.length && env.ANTHROPIC_API_KEY) {
+    const cliente = clienteIa(env, { maxRetries: 0, timeout: 10000 });
+    for (let i = 0; i < linhas.length; i += 5) {
+      const rs = await Promise.allSettled(linhas.slice(i, i + 5).map(l => cliente.files.delete(l.file_id)));
+      arquivos += rs.filter(r => r.status === "fulfilled").length;
+    }
+  }
+  const r = await env.DB.prepare("UPDATE ia_fotos SET file_id = NULL, conv = '' WHERE conv = ? AND email = ?").bind(conv, quem.email).run();
+  return json({ ok: true, arquivos, fotos: r.meta?.changes || 0 });
+}
+// Uso e custo (só o administrador): por pessoa e no total, nos últimos "dias". custo_usd = soma do custo calculado na hora de cada
+// resposta (o valor certo está na fatura da Claude Platform); sem_preco = respostas de um modelo fora da tabela PRECOS_IA;
+// cache = parte da entrada que veio do cache (perto de 1 = o cache está funcionando; perto de 0 = cada pedido paga a conversa inteira).
+async function usoIa(env, url) {
+  const dias = Number(url.searchParams.get("dias") ?? 30);
+  if (!Number.isInteger(dias) || dias < 1 || dias > 400) throw falha(400, "Período inválido: de 1 a 400 dias.");
+  const h = agora(), desde = somaDias(h, -dias);
+  const us = (await env.DB.prepare(`SELECT email, COUNT(*) AS pedidos, COALESCE(SUM(parada LIKE 'erro:%'), 0) AS erros, COALESCE(SUM(parada = 'cortado'), 0) AS cortados,
+      COALESCE(SUM(entrada), 0) AS entrada, COALESCE(SUM(cache_grav), 0) AS cache_grav, COALESCE(SUM(cache_lido), 0) AS cache_lido, COALESCE(SUM(saida), 0) AS saida,
+      COALESCE(SUM(custo_micro), 0) AS custo_micro, COALESCE(SUM(custo_micro IS NULL AND modelo IS NOT NULL), 0) AS sem_preco
+    FROM ia_uso WHERE em > ? GROUP BY email`).bind(desde).all()).results || [];
+  const fs = (await env.DB.prepare("SELECT email, COUNT(*) AS fotos FROM ia_fotos WHERE em > ? GROUP BY email").bind(desde).all()).results || [];
+  const CAMPOS = ["pedidos", "erros", "cortados", "fotos", "entrada", "cache_grav", "cache_lido", "saida", "custo_micro", "sem_preco"];
+  const por = {}, linha = email => por[email] ||= { email, ...Object.fromEntries(CAMPOS.map(k => [k, 0])) };
+  for (const u of us) for (const k of CAMPOS) if (k !== "fotos") linha(u.email)[k] = Number(u[k]) || 0;
+  for (const f of fs) linha(f.email).fotos = Number(f.fotos) || 0;
+  const fechar = o => {
+    const entrou = o.entrada + o.cache_grav + o.cache_lido;
+    o.custo_usd = o.custo_micro / 1e6; o.cache = entrou ? Math.round(o.cache_lido / entrou * 10000) / 10000 : null;
+    return o;
+  };
+  const pessoas = Object.values(por).sort((a, b) => b.custo_micro - a.custo_micro || (a.email < b.email ? -1 : 1));
+  const total = Object.fromEntries(CAMPOS.map(k => [k, 0]));
+  for (const o of pessoas) { for (const k of CAMPOS) total[k] += o[k]; fechar(o); }
+  return json({ dias, desde, agora: h, configurado: !!chaveIa(env, url), modelo: env.IA_MODELO || MODELO_IA, total: fechar(total), pessoas });
+}
+// só no modo de teste (GET /api/teste/ia): as linhas das tabelas do assistente, para o teste conferir o uso registrado e as vagas das fotos
+async function linhasTesteIa(env, url) {
+  const email = (url.searchParams.get("email") || "").toLowerCase();
+  const de = async (tabela, ordem) => (await env.DB.prepare(`SELECT * FROM ${tabela}${email ? " WHERE email = ?" : ""} ORDER BY ${ordem}`).bind(...(email ? [email] : [])).all()).results || [];
+  return { uso: await de("ia_uso", "em, rowid"), fotos: await de("ia_fotos", "em, rowid"), pessoas: (await de("ia_pessoas", "email")).map(r => r.email) };
+}
+
 /* ---------- tarefa diária ---------- */
 async function tarefaDiaria(env) {
   await prepararBanco(env);
@@ -1399,12 +1824,17 @@ async function tarefaDiaria(env) {
       AND envelope_id IN (SELECT id FROM envelopes WHERE status IN ('cancelado', 'recusado', 'expirado') AND atualizado_em < ?)`).bind(somaDias(h, -90)).run();
   // avaliações dos treinamentos: o ip_hash só serve para os limites da última hora; depois de 7 dias, sai
   const ipsPesq = await env.DB.prepare("UPDATE pesq_respostas SET ip_hash = NULL WHERE ip_hash IS NOT NULL AND criado_em < ?").bind(somaDias(h, -7)).run();
-  return { expirados: "ok", lembretes, rascunhosApagados: rasc.length, pdfsApagados: velhos.length, dadosApagados: limpos.meta?.changes || 0, ipsPesquisas: ipsPesq.meta?.changes || 0 };
+  // assistente: as fotos que já expiraram na Anthropic (ou, sem a data, com mais de 35 dias) saem da lista, as das conversas encerradas
+  // também (a linha guarda a validade); os contadores de uso ficam 400 dias
+  const fotosIa = await env.DB.prepare("DELETE FROM ia_fotos WHERE expira < ? OR em < ?").bind(h, somaDias(h, -35)).run();
+  const usoIa = await env.DB.prepare("DELETE FROM ia_uso WHERE em < ?").bind(somaDias(h, -400)).run();
+  return { expirados: "ok", lembretes, rascunhosApagados: rasc.length, pdfsApagados: velhos.length, dadosApagados: limpos.meta?.changes || 0, ipsPesquisas: ipsPesq.meta?.changes || 0,
+    fotosIa: fotosIa.meta?.changes || 0, usoIa: usoIa.meta?.changes || 0 };
 }
 
 /* ---------- entrada ---------- */
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     if (!env.URL_PUBLICA) env = { ...env, URL_PUBLICA: new URL(req.url).origin };   // endereço do QR e dos e-mails: sempre o URL_PUBLICA
     const url = new URL(req.url), p = url.pathname, cors = cabecalhosCors(env, req);
     const origem = req.headers.get("Origin");
@@ -1431,19 +1861,21 @@ export default {
         return json((await env.PDFS.get("teste:emails", "json")) || [], 200, cors);
       }
       if (p === "/api/teste/cron" && env.MODO_TESTE === "1" && req.method === "POST") return json(await tarefaDiaria(env), 200, cors);
+      if (p === "/api/teste/ia" && env.MODO_TESTE === "1" && req.method === "GET") return json(await linhasTesteIa(env, url), 200, cors);
       // rotas do app: CORS só para as origens do app
       if (origem && !origemPermitida(env, origem)) throw falha(403, "Origem não permitida.");
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
       let r;
       if (p === "/api/pesquisas" || p.startsWith("/api/pesquisas/")) r = await rotaPesquisas(env, req, url, await autenticarPesq(env, req));   // aceita convidados
+      else if (p === "/api/ia" || p.startsWith("/api/ia/")) r = await rotaIa(env, req, url, await autenticarIa(env, req), ctx);   // assistente dos laudos
       else r = await rotaApp(env, req, url, await autenticar(env, req));
       for (const [k, v] of Object.entries(cors)) r.headers.set(k, v);
       return r;
     } catch (x) {
-      if (x instanceof ErroHttp) return json({ erro: x.message }, x.status, x.status === 403 && /Origem/.test(x.message) ? {} : cors);
+      if (x instanceof ErroHttp) return json(x.codigo ? { erro: x.message, codigo: x.codigo } : { erro: x.message }, x.status, x.status === 403 && /Origem/.test(x.message) ? {} : cors);
       console.error(x?.stack || x);
-      const pesq = /^\/(a\/|a$|api\/p\/|api\/pesquisas)/.test(p);
-      return json({ erro: pesq ? "Erro no serviço de avaliações. Tente de novo daqui a pouco." : "Erro no serviço de assinatura. Tente de novo daqui a pouco." }, 500, cors);
+      const pesq = /^\/(a\/|a$|api\/p\/|api\/pesquisas)/.test(p), ia = /^\/api\/ia(\/|$)/.test(p);
+      return json({ erro: ia ? "Erro no serviço do assistente. Tente de novo daqui a pouco." : pesq ? "Erro no serviço de avaliações. Tente de novo daqui a pouco." : "Erro no serviço de assinatura. Tente de novo daqui a pouco." }, 500, cors);
     }
   },
   async scheduled(evento, env, ctx) { ctx.waitUntil(tarefaDiaria(env)); }

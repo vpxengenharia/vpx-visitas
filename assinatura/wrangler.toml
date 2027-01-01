@@ -37,6 +37,12 @@ ADMINS = "gustavoponchio@vpxengenharia.com.br"
 REMETENTE = "VPX Engenharia <assinaturas@vpxengenharia.com.br>"
 # Endereço publicado (25/11/2026)
 URL_PUBLICA = "https://vpx-assinatura.vpx-assinatura.workers.dev"
+# Assistente (Claude) nos laudos e inspeções (docs/assistente-laudos.md). O modelo e o quanto ele pensa antes de responder
+# (low, medium, high, xhigh ou max) trocam aqui, sem publicar o app. A chave da Anthropic NÃO fica aqui: é o segredo
+# ANTHROPIC_API_KEY (painel da Cloudflare, ou "npx wrangler secret put ANTHROPIC_API_KEY"). Sem ela, as rotas /api/ia
+# respondem "O assistente não está configurado." e o resto do serviço funciona igual.
+IA_MODELO = "claude-opus-5-6"
+IA_ESFORCO = "low"
 
 # Tarefa diária: 12:00 UTC = 9h de Brasília (prazos, lembretes e limpeza).
 [triggers]

@@ -117,3 +117,36 @@ CREATE TABLE IF NOT EXISTS pesq_envios (id INTEGER PRIMARY KEY AUTOINCREMENT, pe
 CREATE INDEX IF NOT EXISTS idx_penv_pesq ON pesq_envios (pesquisa_id);
 CREATE INDEX IF NOT EXISTS idx_penv_por ON pesq_envios (por, quando);
 CREATE TABLE IF NOT EXISTS pesq_excluidas (id TEXT PRIMARY KEY, excluida_em TEXT NOT NULL, por TEXT NOT NULL);
+
+-- Assistente (Claude) nos laudos e inspeções (docs/assistente-laudos.md, 01/01/2027). O servidor não guarda conversa nem foto:
+-- só quem pode usar, os contadores de uso e os file_id das fotos que cada conversa mandou para a Anthropic.
+-- Em um banco que já existe, o servidor cria estas tabelas sozinho (prepararBanco, CREATE TABLE IF NOT EXISTS).
+-- quem pode usar: o administrador manda a lista pelo app (PUT /api/ia/pessoas) e os ADMINS do wrangler.toml valem sempre
+CREATE TABLE IF NOT EXISTS ia_pessoas (email TEXT PRIMARY KEY, desde TEXT NOT NULL);
+-- um pedido ao Claude por linha: reservada antes de gastar (os limites do dia contam estas linhas) e completada quando a resposta acaba.
+-- A linha nasce com uma estimativa em "entrada" (letras do pedido / 3, mais 2.000 por foto citada), que o uso real troca no fim
+-- (erro antes de a resposta começar: volta a 0. Cortado antes do começo da resposta: fica a estimativa)
+CREATE TABLE IF NOT EXISTS ia_uso (
+  id TEXT PRIMARY KEY, email TEXT NOT NULL,
+  conv TEXT NOT NULL,                -- a conversa: 16 letras base32 minúsculas (gerada pelo app)
+  em TEXT NOT NULL,                  -- ISO 8601 UTC (hora do servidor)
+  modelo TEXT,                       -- o modelo que respondeu
+  entrada INTEGER NOT NULL DEFAULT 0, cache_grav INTEGER NOT NULL DEFAULT 0,   -- tokens: entrada sem cache e cache gravado
+  cache_lido INTEGER NOT NULL DEFAULT 0, saida INTEGER NOT NULL DEFAULT 0,     -- tokens: cache lido e saída
+  custo_micro INTEGER,               -- milionésimos de US$, calculado na hora (vazio = modelo fora da tabela de preços do servidor)
+  parada TEXT                        -- stop_reason da resposta, "cortado" ou "erro:<codigo>" (vazio = resposta em andamento)
+);
+CREATE INDEX IF NOT EXISTS idx_iau_email ON ia_uso (email, em);
+CREATE INDEX IF NOT EXISTS idx_iau_em ON ia_uso (em);
+-- as fotos de cada conversa que estão na Anthropic (Files API): só a própria pessoa, na própria conversa, pode citar o file_id.
+-- Conversa encerrada (/fim): a linha fica, sem o file_id e sem a conversa, para a foto continuar contando no limite do dia e no uso
+CREATE TABLE IF NOT EXISTS ia_fotos (
+  id TEXT PRIMARY KEY,
+  file_id TEXT,                      -- vazio enquanto a foto sobe e depois que a conversa é encerrada (a linha é a vaga do limite do dia)
+  email TEXT NOT NULL, conv TEXT NOT NULL,   -- conv vazio ('') = conversa encerrada
+  em TEXT NOT NULL,
+  expira TEXT,                       -- quando o arquivo expira na Anthropic (30 dias depois do envio)
+  bytes INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_iaf_conv ON ia_fotos (conv);
+CREATE INDEX IF NOT EXISTS idx_iaf_email ON ia_fotos (email, em);

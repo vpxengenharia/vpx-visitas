@@ -4,5 +4,10 @@ MODO_TESTE="1"
 URL_PUBLICA="http://localhost:8787"
 # Chave de TESTE para cifrar os links (a de produção é outra, gerada pelo configurar.mjs).
 CHAVE_LINKS="37XNDQyzS9OcAr+h4Yets40Xqob3lIMCy8mdo+yiX5o="
+# Assistente (Claude) nos laudos: no "npm test" a chave e o endereço vêm do próprio teste (um servidor de mentira da Anthropic,
+# test/anthropic-falso.mjs). Para experimentar o app no computador sem gastar, rode "node test/anthropic-falso.mjs 8790" em outra
+# janela e tire o "#" das duas linhas abaixo (o ANTHROPIC_URL só vale com MODO_TESTE="1"). Nunca ponha aqui a chave de verdade.
+#ANTHROPIC_API_KEY="teste"
+#ANTHROPIC_URL="http://127.0.0.1:8790"
 # Chave pública de teste: o par está em test/chave-teste.json.
 JWKS_TESTE='{"keys":[{"kty":"RSA","n":"0ztfPMGODz6e6K2xgofMx04vH1NhQ6Pbk0xNCRI7DIsdVT-Dim9Fe6QtggfUULISDybAXZ58XsepDYOA0Cwd8aCaUnhELOjQw2BOEHnBhfzqOhe_TtVfP-tO0bzxHbHfajwfD8XkUFLw4vjlBjtfSPDLgLdSREupIq_D5AbGyS-qg-MtgOHX_5VfB2FPUzQrsFBA-kw9Ifk6pxk_LFEqU-9nGiTi9jBC64uvqe5DGs0dsoAxzfowp97ETC_x-o6AS_MZzIkIG7xyPP5F6lhUtEpatnYzoh2ZOLk7qyeZ88ny8rpeGzaJ6Xv2JeFPdsWRN8yvsfnPg5Oe_kd2Yhq5WQ","e":"AQAB","kid":"vpx-teste-1","alg":"RS256","use":"sig"}]}'
