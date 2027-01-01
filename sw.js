@@ -7,6 +7,7 @@ const ESCOPO = self.registration.scope;               // ex.: https://vpxengenha
 const PRE = [
   ESCOPO, "manifest.webmanifest", "logo.png", "logo-branco.png",
   "icone-180.png?v=3", "icone-192.png?v=3", "icone-512.png?v=3",
+  "capa-1.jpg", "capa-2.jpg", "capa-3.jpg", "capa-4.jpg",   // fotos do fundo do Início do celular (uma por dia; FOTOS_CAPA no index.html)
   "https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js",
   "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
   "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
