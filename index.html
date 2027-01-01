@@ -2757,6 +2757,39 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{pad
    Não pôr <b>/<strong> dentro de um elemento com --pt8 (ficaria mais fino que o pai). */
 #btn-seq,.perg-acoes .perigo,.captura .btn,.btn.cp-efetivar,.fx-nav .btn,.pc-lote-ac .btn,.eq-aviso .btn,.ini-res .quando,.fx-tab .fx-c-mes{font-weight:var(--p7)}
 .trein-assinar,.avcb-acoes .btn.prim,.ld-prog-txt b,.visor-topo strong,.ag-dia-ir.hoje span::after,.ag-dia.hoje::after{font-weight:var(--pt8)}
+/* ===== Barra de abas: quatro ideias do vídeo "10 barras de menu de app" (pedido do Gustavo em 01/01/2027; ele escolheu 1, 5, 8 e 10) =====
+   Só fora do computador. (1) Encolhe ao rolar: body.nav-mini (posta pelo script ao rolar para baixo; sai ao rolar para cima, perto do topo,
+   ao trocar de aba ou de tela) deixa a cápsula mais baixa e estreita, só com os ícones (o nome continua lá para o leitor de tela).
+   (5) O ícone dá um pulo ao tocar (.pulo, posta no toque). (8) Segurar a aba abre atalhos: o #menu-op com a classe menu-aba.
+   (10) Deslizar o dedo para a direita volta: #gesto-voltar é a bolinha com a seta que acompanha o dedo (laranja = soltar volta). */
+@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
+  .nav,.nav button{-webkit-touch-callout:none}
+  body.nav-mini .nav{height:48px;left:calc(50% - 146px);right:calc(50% - 146px)}
+  body.nav-mini .nav button{gap:0}
+  body.nav-mini .nav .nav-rot{max-height:0;opacity:0}
+  body.nav-mini .nav .avcb-qtd{top:0;right:calc(50% - 24px)}
+  .nav .nav-rot{max-height:16px}
+  @media (prefers-reduced-motion:no-preference){
+    .nav{transition:left .26s cubic-bezier(.3,.8,.3,1),right .26s cubic-bezier(.3,.8,.3,1),height .26s cubic-bezier(.3,.8,.3,1)}
+    .nav button{transition:gap .22s}
+    .nav .nav-rot{transition:max-height .22s,opacity .16s}
+  }
+}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes nav-pulo{0%{transform:scale(.78)}45%{transform:scale(1.2) translateY(-2px)}72%{transform:scale(.95)}100%{transform:scale(1)}}
+  .nav button.pulo > svg,.df-aba.pulo > svg{animation:nav-pulo .42s cubic-bezier(.3,.7,.4,1)}
+  @keyframes menu-aba-entra{from{opacity:0;transform:translateY(8px) scale(.94)}}
+  .menu-op.menu-aba{animation:menu-aba-entra .16s ease-out;transform-origin:50% 100%}
+}
+.menu-op.menu-aba{min-width:216px;padding:7px;border-width:1px;border-color:var(--linha-cartao);border-radius:18px;box-shadow:0 14px 38px rgba(19,37,59,.28)}
+.menu-op.menu-aba button{max-width:min(300px,calc(100vw - 40px));border-radius:12px;font-weight:var(--p6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-op.menu-aba button .ic.in{width:21px;height:21px;margin:-3px 11px 0 0}
+#gesto-voltar{position:fixed;left:0;top:0;z-index:90;width:46px;height:46px;margin:-23px 0 0 -52px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:var(--nv-fundo);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:1px solid var(--nv-borda);box-shadow:var(--nv-sombra);color:var(--tinta);will-change:transform}
+#gesto-voltar[hidden]{display:none}
+#gesto-voltar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#gesto-voltar.pronto{background:var(--laranja);border-color:transparent;color:#13253B}
+#gesto-voltar.solta{opacity:0;transition:transform .18s ease-in,opacity .18s}
+@media (prefers-reduced-transparency:reduce){#gesto-voltar{background:var(--papel);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -3949,6 +3982,7 @@ function mostrar(tela) {
   if (tela !== "tela-app") $("ld-prog").hidden = true;   // barra do laudo só no formulário
   const hub = hubs.includes(tela);
   $("nav").hidden = !hub;                          // barra de baixo só nas telas de navegação
+  navInteira();                                    // a barra encolhida pela rolagem volta ao tamanho normal
   document.body.classList.toggle("hub-on", hub);
   document.body.classList.toggle("form-on", tela === "tela-app");
   if (tela === "tela-app" || tela === "tela-ok") secao = "trabalho";
@@ -16276,7 +16310,7 @@ function menuOpcoes(alvo, opcoes, atual, aoEscolher) {
     document.addEventListener("scroll", e => { if (!m.hidden && !m.contains(e.target)) m.hidden = true; }, true);
     window.addEventListener("resize", () => { m.hidden = true; });
   }
-  m.innerHTML = ""; m.classList.remove("multi");
+  m.innerHTML = ""; m.classList.remove("multi", "menu-aba");
   const eAtual = v => Array.isArray(atual) ? atual.includes(v) : v === atual;   // atual pode ser uma lista (ordem + filtros)
   for (const [v, rot, cls] of opcoes) {
     if (v === null) { m.appendChild(el("div", cls || "menu-tit", rot)); continue; }   // título de um grupo de opções
@@ -24166,6 +24200,7 @@ $("espera-sair").onclick = sairConta;
 $("btn-conta").onclick = () => irPara("mais");     // iniciais no topo: conta e mais opções
 // menu (barra de baixo / menu lateral): seções; no computador também ITs, Administração e Sair (que abrem por cima)
 $("nav").querySelectorAll("button").forEach(b => b.onclick = () => {
+  const depois = depoisDaAba; depoisDaAba = null;   // atalho escolhido ao segurar a aba (celular): roda depois que a aba abriu
   if (b.dataset.acao === "sair") { sairConta(); return; }
   if (b.dataset.acao === "tema") { alternarTema(); return; }
   if (b.dataset.acao === "teclas") { abrirTeclas(); return; }
@@ -24190,6 +24225,7 @@ $("nav").querySelectorAll("button").forEach(b => b.onclick = () => {
     // computador: tela aberta pelo menu lateral é uma seção como as outras — sem o "‹ Voltar" (pedido do Gustavo em 13/11/2026); sai ao fechar
     const tela = { its: "tela-its", admin: "tela-admin", tar: "tela-tar", op: "tela-tar", funil: "tela-funil", sol: "tela-pc" }[b.dataset.acao];
     if (tela && computador.matches && !$(tela).hidden) $(tela).classList.add("pela-lateral");
+    if (depois) depois();
   };
   // computador: a Agenda (aberta como seção) fica por cima das telas que abrem por cima — Tarefas, Comercial, Solicitações,
   // ITs e Administração abririam escondidas embaixo dela; fecha antes (as seções o irPara já fecha)
@@ -24458,7 +24494,9 @@ function pintarFaixaDuo() {
       if (o.getAttribute("aria-current")) { b.setAttribute("aria-current", o.getAttribute("aria-current")); b.setAttribute("aria-selected", "true"); }
       for (const s of o.querySelectorAll("svg")) b.appendChild(s.cloneNode(true));   // o de traço e o preenchido (aba atual)
       if (q) b.appendChild(el("span", "df-qtd", q));
-      b.onclick = () => o.click();
+      if (o.getAttribute("aria-current") && Date.now() - (pintarFaixaDuo.pulo || 0) < 700) b.classList.add("pulo");   // a aba que acabou de ser tocada: o ícone dá o pulo
+      b.onclick = () => { pintarFaixaDuo.pulo = Date.now(); o.click(); };
+      ligarSegurarAba(b, o);                       // segurar a aba abre os atalhos dela
       cx.appendChild(b);
     }
     baixo.appendChild(cx);
@@ -24568,6 +24606,183 @@ document.addEventListener("keydown", e => {
   const voltar = [...document.querySelectorAll(".tela-avcb")].filter(t => !t.hidden).reduce((a, t) => !a || zi(t) >= zi(a) ? t : a, null)?.querySelector(".avcb-voltar");
   if (voltar && voltar.offsetParent) voltar.click();
 });
+/* ===== Barra de abas do celular: quatro ideias do vídeo "10 barras de menu de app" (pedido do Gustavo em 01/01/2027; das 10 ele
+   escolheu estas; CSS no bloco "Barra de abas: quatro ideias do vídeo" no fim do <style>). Só fora do computador.
+   (1) A barra encolhe ao rolar para baixo e volta ao rolar para cima. (5) O ícone da aba dá um pulo ao tocar.
+   (8) Segurar a aba abre os atalhos dela (atalhosDaAba). (10) Deslizar o dedo para a direita volta para a tela anterior. ===== */
+// (1) encolhe ao rolar: olha a rolagem da página e das listas que ficam com a barra à vista (com-nav e a Agenda como seção)
+function navInteira() { document.body.classList.remove("nav-mini"); }
+{
+  const onde = new WeakMap();                      // última posição de cada coisa que rola (nunca vista = começo)
+  let alvo = null, acum = 0;
+  document.addEventListener("scroll", e => {
+    if (computador.matches || $("nav").hidden) return;
+    const t = e.target === document ? document.scrollingElement : e.target;
+    if (!t || (t !== document.scrollingElement && t.tagName !== "MAIN" && !t.matches?.(".tela-avcb.com-nav .avcb-corpo, #tela-agenda.como-secao .avcb-corpo"))) return;
+    const p = Math.max(0, Math.min(t.scrollHeight - t.clientHeight, t.scrollTop));   // sem o "elástico" do iPhone no fim e no começo da página
+    const d = p - (onde.get(t) || 0); onde.set(t, p);
+    if (t !== alvo) { alvo = t; acum = 0; }
+    if (!d) return;
+    if (p < 24) { acum = 0; navInteira(); return; }   // perto do topo: sempre inteira
+    acum = (d > 0) === (acum > 0) ? acum + d : d;       // soma enquanto o dedo vai para o mesmo lado
+    if (acum > 28) document.body.classList.add("nav-mini"); else if (acum < -18) navInteira();
+  }, { capture: true, passive: true });
+  // outra tela abriu ou fechou por cima: a barra volta inteira (a rolagem de antes não vale para a tela nova)
+  const obs = new MutationObserver(navInteira);
+  for (const t of document.querySelectorAll(".tela-avcb")) obs.observe(t, { attributes: true, attributeFilter: ["hidden"] });
+}
+// (5) o ícone da aba dá um pulo ao tocar (a classe sai sozinha; o CSS só anima sem "reduzir movimento")
+function pularAba(b) {
+  b.classList.remove("pulo"); void b.offsetWidth; b.classList.add("pulo");
+  clearTimeout(b._pulo); b._pulo = setTimeout(() => b.classList.remove("pulo"), 520);
+}
+// (8) segurar a aba abre atalhos. Cada atalho: [ícone, nome, o que faz]; [null, título] separa um grupo. Só o que a pessoa pode.
+// O atalho roda depois que a aba abriu pelo caminho de sempre (depoisDaAba, lido no clique da aba): o "voltar" cai na aba dele.
+let depoisDaAba = null, segurouAba = false;
+function atalhosDaAba(s) {
+  const a = [];
+  if (s === "inicio") {
+    if (pode("visita")) a.push(["camera", "Fotografar visita", () => abrirTrabalho("visita")]);
+    a.push(["pessoa", "Meu perfil", () => abrirPerfil()]);
+    const esc = temaEscuroAgora();
+    a.push([esc ? "sol" : "lua", esc ? "Modo dia" : "Modo noturno", () => alternarTema()]);
+  } else if (s === "clientes") {
+    a.push(["lupa", "Buscar cliente", () => abrirDialogo(c => { if (!todosClientes().includes(c)) { aviso("Escolha um cliente da lista.", true); return; } abrirCliente(c); }, true)]);
+    const rec = lerLS("vpx_recentes", []).filter(c => todosClientes().includes(c)).slice(0, 3);
+    if (rec.length) { a.push([null, "Recentes"]); for (const c of rec) a.push(["predio", c, () => abrirCliente(c)]); }
+  } else if (s === "reg") {
+    if (podeVerOp()) a.push(["operacional", "Andamento dos clientes", () => abrirOp()]);
+    if (pode("os")) a.push(["os", "Ordens de serviço", () => abrirOS()]);
+    if (pode("osCriar")) a.push(["mais", "Nova OS", () => abrirOS({ nova: {} })]);
+    if (pode("avcb") || pode("equip")) a.push(["escudo", "Validades", () => abrirAvcb()]);
+  } else if (s === "agenda") {
+    if (agForm) return [];                          // compromisso sendo preenchido: nada por cima dele
+    if (pode("agenda") && !ehConvidado()) a.push(["mais", "Novo compromisso", () => abrirFormAgenda(null)]);
+    a.push(["calendario", "Ir para hoje", () => { if (!$("agenda-hoje").hidden) $("agenda-hoje").click(); }]);   // aberta agora, a Agenda já está em hoje
+    a.push(["lupa", "Buscar na agenda", () => { const i = $("agenda-busca"); if (!i.hidden) i.focus(); }]);
+  } else if (s === "mais") {
+    if (podeSol()) a.push(["solicitacao", "Solicitações", () => abrirSolicitacoes()]);
+    if (podeVerTarefas()) a.push(["tarefas", "Tarefas", () => abrirTar()]);
+    if (pode("funil")) a.push(["funil", "Comercial", () => abrirFunil()]);
+    if (podeFin()) a.push(["dinheiro", "Financeiro", () => irPara("fin")]);
+    a.push(["pessoa", "Meu perfil", () => abrirPerfil()]);
+  }
+  return a;
+}
+// b = o botão apertado (a aba, ou a cópia dela na coluna do Duo); orig = a aba de verdade
+function abrirAtalhosAba(b, orig) {
+  if (computador.matches || enviando || cam || document.querySelector("dialog[open]")) return;
+  const ops = atalhosDaAba(orig.dataset.s).filter(o => o[0] === null || document.getElementById("i-" + o[0]));
+  if (!ops.some(o => o[0] !== null)) return;
+  segurouAba = true; vibrar(12);
+  const fns = [], itens = ops.filter(o => o[0] !== null);
+  menuOpcoes(b, ops.map(o => o[0] === null ? [null, o[1], "menu-tit"] : [String(fns.push(o[2]) - 1), o[1]]), null,
+    v => { segurouAba = false; depoisDaAba = fns[+v]; orig.click(); });
+  const m = $("menu-op"); m.classList.add("menu-aba");
+  m.querySelectorAll("button").forEach((bt, i) => { comIc(bt, itens[i][0], itens[i][1]); bt.title = itens[i][1]; });
+  // acima da aba, no meio dela; na coluna do Duo, ao lado
+  const r = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, duo = !!b.closest("#duo-faixa");
+  m.style.left = Math.max(8, Math.min(duo ? r.left - w - 10 : r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + "px";
+  m.style.top = Math.max(8, duo ? Math.min(r.top + r.height / 2 - h / 2, innerHeight - h - 8) : r.top - h - 14) + "px";
+  if (m.contains(document.activeElement)) document.activeElement.blur();   // aberto com o dedo: sem o contorno de foco na 1ª opção
+}
+function ligarSegurarAba(b, orig = b) {
+  let t = 0, x = 0, y = 0;
+  const parar = () => { clearTimeout(t); t = 0; };
+  b.addEventListener("pointerdown", e => {
+    if (computador.matches || e.button || e.isPrimary === false) return;
+    x = e.clientX; y = e.clientY; parar();
+    t = setTimeout(() => { t = 0; abrirAtalhosAba(b, orig); }, 480);
+  });
+  b.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) parar(); });
+  // soltou: o clique que vem junto não troca de aba (ver o ouvinte de clique abaixo); meio segundo depois, o toque volta a valer
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, () => { parar(); if (segurouAba) setTimeout(() => { segurouAba = false; }, 500); });
+  b.addEventListener("contextmenu", e => { if (!computador.matches) e.preventDefault(); });   // Android: sem o menu do navegador ao segurar
+}
+for (const b of $("nav").querySelectorAll("button[data-s]:not(.so-pc)")) ligarSegurarAba(b);
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("#nav button[data-s], #duo-faixa .df-aba");
+  if (!b || computador.matches) return;
+  if (segurouAba) { segurouAba = false; e.stopPropagation(); e.preventDefault(); return; }   // o dedo estava segurando: o menu de atalhos já abriu
+  if (b.closest("#nav")) pularAba(b);
+}, true);
+/* (10) deslizar para a direita = voltar. Vale de qualquer parte da tela, menos: a borda esquerda (ali o próprio iPhone/Android já volta —
+   os dois juntos voltariam duas vezes), campos de digitação, assinatura e desenhos (canvas), o calendário da Agenda (ali o dedo troca o mês),
+   a barra de abas, e tudo o que rola de lado (tabelas largas, filtros numa linha). Não age com janela, câmera, visualizador ou tela de assinar
+   abertos. O que faz: o mesmo clique do "‹ Voltar" que está à vista (botaoVoltarAVista); numa aba, onde não há para onde voltar, nada acontece.
+   Com um registro novo ou uma edição só na memória (rascunhoAberto), não sai: avisa para usar o "‹ Voltar" (como o Backspace no computador). */
+function botaoVoltarAVista() {
+  const vis = e => {                               // na coluna do Duo o botão original fica escondido (na-faixa) e continua valendo
+    if (!e || !e.isConnected) return false;
+    const tinha = e.classList.contains("na-faixa"); if (tinha) e.classList.remove("na-faixa");
+    const ok = e.getClientRects().length > 0; if (tinha) e.classList.add("na-faixa");
+    return ok;
+  };
+  const zi = t => +getComputedStyle(t).zIndex || 0;
+  const cima = [...document.querySelectorAll(".tela-avcb")].filter(t => !t.hidden).reduce((a, t) => !a || zi(t) >= zi(a) ? t : a, null);
+  if (cima) return [...cima.querySelectorAll(":scope > .avcb-topo .avcb-voltar:not(.agenda-hoje)")].find(vis) || null;
+  if (document.body.classList.contains("form-on")) return vis($("trab-voltar")) ? $("trab-voltar") : null;
+  return [...document.querySelectorAll("main .hub-voltar")].find(vis) || null;
+}
+function acaoDoGestoVoltar() {
+  if ($("menu-op") && !$("menu-op").hidden) return () => { $("menu-op").hidden = true; };
+  const b = botaoVoltarAVista();
+  if (!b) return null;
+  if (rascunhoAberto()) return () => aviso("Para sair sem salvar, toque em ‹ Voltar.", "espera");
+  if (!$("tela-pc").hidden && pcAberto && b.id === "pc-voltar") return () => { pcAberto = null; desenharPedidos(); reporRol("tela-pc"); };   // solicitação aberta: volta para a lista
+  return () => b.click();
+}
+{
+  const BORDA = 26, ARMA = 84;                      // px: faixa da borda esquerda que fica com o aparelho; quanto arrastar para valer
+  let g = null, chip = null;                        // g = { x, y, cy, ok (já é um gesto de lado), pronto }
+  const sumir = solta => {
+    if (!chip || chip.hidden) return;
+    if (!solta) { chip.hidden = true; return; }
+    chip.classList.add("solta"); chip.style.transform = `translate3d(${solta}px, ${g ? g.cy : 0}px, 0)`;
+    const c = chip; setTimeout(() => { c.hidden = true; c.classList.remove("solta", "pronto"); }, 200);
+  };
+  const rolaDeLado = e => {                        // o dedo está em algo que rola de lado (tabela larga, filtros numa linha)?
+    for (let a = e; a && a !== document.body; a = a.parentElement) {
+      if (a.scrollWidth > a.clientWidth + 4) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll") return true; }
+    }
+    return false;
+  };
+  document.addEventListener("touchstart", e => {
+    g = null;
+    if (computador.matches || e.touches.length !== 1 || !document.body.classList.contains("logado")) return;
+    if (enviando || cam || !$("visor-pdf").hidden || !$("tela-assinar").hidden || document.querySelector("dialog[open]")) return;
+    const t = e.touches[0], alvo = e.target;
+    if (t.clientX < BORDA || !alvo.closest) return;
+    if (alvo.closest("input, textarea, select, [contenteditable], canvas, video, .ag-cal, #nav, #duo-faixa, #menu-op, .aviso, .barra, [draggable=true]")) return;
+    if (rolaDeLado(alvo)) return;
+    if (acaoDoGestoVoltar()) g = { x: t.clientX, y: t.clientY, cy: Math.max(60, Math.min(innerHeight - 90, t.clientY)), ok: false, pronto: false };   // há para onde voltar
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (!g) return;
+    if (e.touches.length !== 1) { g = null; sumir(); return; }
+    const dx = e.touches[0].clientX - g.x, dy = Math.abs(e.touches[0].clientY - g.y);
+    if (!g.ok) {                                    // os primeiros 12 px dizem se o dedo foi de lado (para a direita) ou rolou a página
+      if (Math.hypot(dx, dy) < 12) return;
+      if (dx <= 0 || dy > dx * .5) { g = null; return; }
+      g.ok = true;
+      if (!chip) { chip = el("div", ""); chip.id = "gesto-voltar"; chip.setAttribute("aria-hidden", "true"); chip.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'; document.body.appendChild(chip); }
+      chip.classList.remove("solta", "pronto"); chip.hidden = false;
+    }
+    if (dy > 70 || dx < -8) { g = null; sumir(); return; }   // virou rolagem ou voltou para a esquerda: desiste
+    const pronto = dx >= ARMA && dy < dx * .7;
+    if (pronto !== g.pronto) { g.pronto = pronto; chip.classList.toggle("pronto", pronto); if (pronto) vibrar(8); }
+    chip.style.transform = `translate3d(${Math.round(Math.min(dx, 150) * .72)}px, ${g.cy}px, 0)`;
+  }, { passive: true });
+  const fim = e => {
+    if (!g) return;
+    const { ok, pronto } = g, vale = e.type === "touchend" && ok && pronto;
+    if (ok) sumir(vale ? 150 : 0);
+    g = null;
+    if (vale && !enviando && !document.querySelector("dialog[open]")) acaoDoGestoVoltar()?.();   // visto de novo na hora de soltar
+  };
+  document.addEventListener("touchend", fim, { passive: true });
+  document.addEventListener("touchcancel", fim, { passive: true });
+}
 /* atalhos de teclado para as abas (pedido do Gustavo em 14/11/2026: "atalhos no teclado para todas as abas"), só no computador:
    Alt+1 … Alt+9 e Alt+0 abrem os itens do menu lateral na ordem em que aparecem para a pessoa (quem não vê um item não perde um
    número). Item com submenu (Comercial, Operacional, Financeiro) abre a 1ª opção dele (Vendas, Andamento dos clientes, Visão geral),
