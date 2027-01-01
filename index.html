@@ -2790,6 +2790,16 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{pad
 #gesto-voltar.pronto{background:var(--laranja);border-color:transparent;color:#13253B}
 #gesto-voltar.solta{opacity:0;transition:transform .18s ease-in,opacity .18s}
 @media (prefers-reduced-transparency:reduce){#gesto-voltar{background:var(--papel);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* ===== Coluna do Duo no tamanho dos outros apps (pedido do Gustavo em 01/01/2027, a partir de uma foto do app Claude no Duo fechado).
+   Medidas da foto, em px de CSS: botão redondo de 48, cápsula de 48 de largura com uma aba a cada 52, destaque da aba atual de 40 e
+   desenho do ícone com 18 a 20. Antes: botão de 58, cápsula de 64 e abas de 52. A área de toque de cada aba continua com 48 x 52 (::after). ===== */
+.df-btn{width:48px;height:48px}
+.df-btn svg{width:23px;height:23px}
+.df-abas{padding:6px 3px;gap:12px;border-radius:24px}
+.df-aba{width:40px;height:40px}
+.df-aba::after{content:"";position:absolute;inset:-6px -4px}
+.df-aba svg{width:24px;height:24px}
+.df-aba .df-qtd{top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10.5px;line-height:16px}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
