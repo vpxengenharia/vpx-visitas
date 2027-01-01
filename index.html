@@ -2800,6 +2800,39 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{pad
 .df-aba::after{content:"";position:absolute;inset:-6px -4px}
 .df-aba svg{width:24px;height:24px}
 .df-aba .df-qtd{top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10.5px;line-height:16px}
+
+/* Vidro em tudo (pedido do Gustavo em 01/01/2027: "efeitos tipo liquid glass, transparência, vidro, na navegabilidade, no menu, nos ícones";
+   ele viu a prévia e escolheu "em tudo"). Como funciona: a página ganha um fundo fixo com um toque de azul e laranja da marca
+   (body::before; sem ele o vidro pareceria um cartão branco); cartões, listas, tabelas e botões brancos ficam levemente transparentes
+   (--vt, sem desfoque: atrás deles só há o fundo, e desfocar áreas grandes pesa ao rolar); o que FLUTUA sobre o conteúdo — faixa do topo,
+   barra dos formulários, barra de progresso do laudo, menus, cabeçalho fixo das tabelas, busca de Clientes, barras de várias linhas —
+   usa vidro com desfoque (--vt-forte + --vt-f). Os ícones das listas do Operacional, do Mais e da página do cliente ficam numa bolha de
+   vidro. Campos de digitar, janelas, conversa e os avisos coloridos (vermelho, âmbar, verde) continuam opacos, para ler bem no sol.
+   Quem pede menos transparência no aparelho (prefers-reduced-transparency) fica com tudo opaco. Cartão novo: acrescentar na lista abaixo.
+   Não é o "liquid glass" da Apple (que distorce o fundo como lente): no navegador dá transparência, desfoque e brilho na borda. */
+:root{--vt:rgba(255,255,255,.62);--vt-forte:rgba(255,255,255,.76);--vt-borda:rgba(255,255,255,.88);--vt-fio:rgba(19,37,59,.10);--vt-sombra:0 6px 22px rgba(19,37,59,.10);--vt-f:blur(22px) saturate(1.8);--orc-zebra:rgba(28,60,97,.04);
+  --fundo-vidro:radial-gradient(70% 38% at 0% 0%,rgba(28,60,97,.20),transparent 72%),radial-gradient(60% 34% at 100% 22%,rgba(235,157,43,.20),transparent 70%),radial-gradient(80% 40% at 40% 100%,rgba(28,60,97,.14),transparent 70%)}
+@media (prefers-color-scheme:dark){:root{--vt:rgba(30,48,70,.55);--vt-forte:rgba(22,38,58,.74);--vt-borda:rgba(255,255,255,.14);--vt-fio:rgba(255,255,255,.10);--vt-sombra:0 6px 22px rgba(0,0,0,.32);--orc-zebra:rgba(255,255,255,.03);
+  --fundo-vidro:radial-gradient(70% 38% at 0% 0%,rgba(70,120,180,.28),transparent 72%),radial-gradient(60% 34% at 100% 22%,rgba(235,157,43,.16),transparent 70%),radial-gradient(80% 40% at 40% 100%,rgba(70,120,180,.18),transparent 70%)}}
+@media (prefers-reduced-transparency:reduce){:root{--vt:var(--papel);--vt-forte:var(--papel);--vt-f:none}}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--fundo-vidro),var(--fundo)}
+body.entrada-on::before{display:none}
+.tela-avcb{background:var(--fundo-vidro),var(--fundo)}
+.cli-ac,.os-card,.nf-card,.tr-card,.fx-graf-box,.fx-dia,.ficha-contato,.ch-resumo,.hub-tile,.hub-card,.hub-card.alerta.crit,.hub-card.alerta.warn,.hub-card.alerta.okv,.hub-card.kpi,.hub-card.kpi.crit,.hub-card.kpi.warn,.hub-lista,.hub .hub-lista .hub-linha,.pp-fav,.pc-card,.pc-item,.its-res,.pt-item,.adm-user,.arq-item,.an-status,.tar-card,.fu-card,.tar-subs,.ag-ev,.ag-px,.cliente,.laudo-item,.sv-mat,.trein-lista li,.orc-ult-b,.pf-prev,.ct-sig-l,.ct-eventos,.ct-opcao,.ct-arq,.ct-clau,.ct-fu-l,.av-card,.av-barras,.av-carga,.av-mel,.av-grupo,.av-com,.av-link,.av-envios li,.av-resp,.com-capa .hub .hub-lista,.com-capa .ini-res,.orc-tab,.avcb-qt{background-color:var(--vt);border-color:var(--vt-borda);box-shadow:var(--vt-sombra),inset 0 1px 0 var(--vt-borda)}
+.sec,.chips button,.tipos button,.laudo-tipos button,.abas,.recentes button,.tar-fil-chip,.ag-mes-cab button,.ag-acoes button,.fu-ligacao button,.ch-arqs button,.assin-caixa,.prim.falta,.eqv-avisar,.btn-arq{background-color:var(--vt)}
+.hub .hub-lista .hub-linha{box-shadow:none}
+.orc-tab{box-shadow:var(--vt-sombra)}
+.topo,.avcb-topo,.barra,.ld-prog,.cl-cab,.menu-op,#pc-lote,#cp-lote,.orc-tab thead th{background:var(--vt-forte);-webkit-backdrop-filter:var(--vt-f);backdrop-filter:var(--vt-f)}
+.topo,.avcb-topo{border-bottom:0;box-shadow:inset 0 -2px 0 var(--laranja),0 1px 0 var(--vt-fio)}
+body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.barra{border-top:1px solid var(--vt-borda);box-shadow:0 -6px 24px rgba(19,37,59,.08)}
+.menu-op{border:1px solid var(--vt-borda);border-radius:18px;box-shadow:0 16px 40px rgba(19,37,59,.26),inset 0 1px 0 var(--vt-borda)}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){body.logado .nav{background:var(--vt-forte);-webkit-backdrop-filter:var(--vt-f);backdrop-filter:var(--vt-f)}}
+/* ícones numa bolha de vidro (listas do Operacional, do Mais e da página do cliente) */
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.28));border:1px solid var(--vt-borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(19,37,59,.12)}
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:22px;height:22px}
+:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{left:66px}
+@media (prefers-color-scheme:dark){:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ico{background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.3)}}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
