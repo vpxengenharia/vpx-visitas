@@ -26235,12 +26235,11 @@ document.addEventListener("visibilitychange", () => {
    "function" e só usam const deste bloco e do motor, todos declarados antes do montarLaudo() do nível de cima do script. */
 const AST_CHAVE = "assist";
 // aviso de dados (seção 7 do plano): aparece na primeira vez, em "Sobre o assistente" e no cartão da Administração. Não mudar sem o Gustavo
-const AVISO_DADOS_IA = "O que você escreve, fala e fotografa aqui vai, junto com os dados deste laudo (cliente, endereço e respostas), para o Claude, da Anthropic, fora do Brasil, e fica guardado lá por até 30 dias. Não fotografe pessoas nem documentos pessoais. Confira o que o assistente preencher: quem assina o laudo é você.";
-const RecVozIa = window.SpeechRecognition || window.webkitSpeechRecognition || null;   // microfone do app: só onde o navegador tem o reconhecimento de voz
+const AVISO_DADOS_IA = "O que você escreve, fala e fotografa aqui vai, junto com os dados deste laudo (cliente, endereço e respostas), para o Claude, da Anthropic, fora do Brasil, e fica guardado lá por até 30 dias. A voz vira texto na Cloudflare, que não guarda o áudio. Não fotografe pessoas nem documentos pessoais. Confira o que o assistente preencher: quem assina o laudo é você.";
 // nos: id da mensagem → balão na tela; vivo: balão da resposta que está chegando; ctl: linha do "Continuar"; dia: último separador de dia;
-// mic: reconhecimento ligado (micFim: parando, ainda pode entregar a frase); semMic: sem suporte ou sem permissão; preparando: fotos sendo
+// mic: gravação em andamento (micFim: a fala está virando texto); semMic: sem suporte ou sem permissão; preparando: fotos sendo
 // reduzidas; semConv: texto digitado antes da 1ª mensagem (a conversa ainda não existe no celular: só vale enquanto o app está aberto)
-const astTela = { nos: new Map(), vivo: null, ctl: null, dia: "", rascT: 0, relogio: 0, mic: null, micFim: null, semMic: !RecVozIa, preparando: 0, abrindo: false, semConv: null };
+const astTela = { nos: new Map(), vivo: null, ctl: null, dia: "", rascT: 0, relogio: 0, mic: null, micFim: null, semMic: !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder), preparando: 0, abrindo: false, semConv: null };
 const astCorpo = () => $("assist-corpo"), astCampo = () => $("assist-texto");
 // quem está no fim da conversa continua vendo as mais novas (forcar: acabou de abrir ou de mandar)
 function fimAssist(forcar) {
@@ -26476,7 +26475,7 @@ function pintarOffAssist() { $("assist-off").hidden = navigator.onLine; }
 // o que o assistente está fazendo agora (acima do campo)
 function pintarEstadoAssist() {
   const e = $("assist-estado");
-  const t = astTela.mic ? "Ouvindo… pode falar." : astTela.micFim ? "Escrevendo o que você falou…" : astTela.preparando ? "Preparando as fotos…"
+  const t = astTela.mic ? (astTela.mic.ini ? `Gravando ${astTela.mic.seg} s… toque no microfone para terminar.` : "Ligando o microfone…") : astTela.micFim ? "Escrevendo o que você falou…" : astTela.preparando ? "Preparando as fotos…"
     : assist.estado === "fotos" ? "Enviando as fotos…" : assist.estado === "preenchendo" ? (ehInsp() ? "Preenchendo a inspeção…" : "Preenchendo o laudo…")
     : assist.estado === "pensando" || assist.rodando ? "Pensando…" : "";
   e.hidden = !t;
@@ -26485,12 +26484,12 @@ function pintarEstadoAssist() {
 // o botão da direita é um só: Enviar quando há texto ou foto; senão Parar durante a resposta; senão o microfone (se o navegador tiver)
 function pintarAcaoAssist() {
   const b = $("assist-acao"), tem = !!astCampo().value.trim() || !!assist.chat?.rasc?.fotos?.length;
-  const o = tem ? "enviar" : astTela.mic ? "mic" : assist.rodando ? "parar" : astTela.semMic ? "enviar" : "mic";
-  const rot = o === "parar" ? "Parar a resposta" : o === "mic" ? (astTela.mic ? "Parar de ouvir" : "Falar") : "Enviar";
+  const o = astTela.mic || astTela.micFim ? "mic" : tem ? "enviar" : assist.rodando ? "parar" : astTela.semMic ? "enviar" : "mic";
+  const rot = o === "parar" ? "Parar a resposta" : o === "mic" ? (astTela.mic ? "Terminar de falar" : astTela.micFim ? "Escrevendo o que você falou" : "Falar") : "Enviar";
   if (b.dataset.o !== o) { b.dataset.o = o; $("assist-acao-ic").setAttribute("href", "#i-" + (o === "parar" ? "parar" : o === "mic" ? "microfone" : "enviar")); }
   b.classList.toggle("ouvindo", o === "mic" && !!astTela.mic);
   b.title = rot; b.setAttribute("aria-label", rot);
-  b.setAttribute("aria-disabled", String(o === "enviar" && !tem));
+  b.setAttribute("aria-disabled", String((o === "enviar" && !tem) || (!!astTela.micFim && !astTela.mic)));
 }
 // texto de exemplo do campo: no celular o campo é estreito e leva a versão curta
 function pintarDicaAssist() {
@@ -26566,7 +26565,7 @@ function enviarAssist() {
   if (!chat) return;
   if (!v && !chat.rasc.fotos.length) { ta.focus(); return; }
   if (astTela.preparando) { aviso("Espere as fotos terminarem de entrar."); return; }
-  pararMicAssist(true);
+  if (astTela.mic || astTela.micFim) { aviso("Termine de falar e espere o texto aparecer."); return; }
   clearTimeout(astTela.rascT);
   ta.blur();                                       // antes de limpar: o ditado do teclado do iPhone pode repor o texto num campo com foco
   if (!enfileirarIa(v)) { aviso("Não foi possível enviar agora. Tente de novo.", true); return; }
@@ -26575,59 +26574,92 @@ function enviarAssist() {
   fimAssist(true);                                 // sem internet, o balão e a faixa do topo já dizem que ficou guardada
   if (computador.matches) ta.focus({ preventScroll: true });   // no computador continua escrevendo
 }
-// microfone do app (Web Speech): uma frase por toque. O texto aparece no campo ENQUANTO a pessoa fala (interimResults): alguns navegadores
-// (iPhone) encerram sem nunca mandar o resultado "final", e esperar por ele deixava o campo vazio sem dizer nada (relatado pelo Gustavo
-// em 01/01/2027). Encerrou sem ouvir nada = aviso; na 2ª vez seguida, manda usar o microfone do teclado.
-function ligarMicAssist() {
-  if (astTela.semMic || astTela.mic || !iaTelaAberta()) return;
-  let r, base = astCampo().value.replace(/\s+$/, ""), posto = astCampo().value, ouviu = false, avisou = false;
-  try { r = new RecVozIa(); r.lang = "pt-BR"; r.continuous = false; r.interimResults = true; }
-  catch (e) { console.error("assistente: microfone", e); semMicAssist(); return; }
-  const fim = () => {
-    if (r.acabou) return;
-    r.acabou = true; clearTimeout(r.relogio);
-    if (astTela.mic === r) astTela.mic = null;
-    if (astTela.micFim === r) astTela.micFim = null;
-    if (ouviu) astTela.micVazio = 0;
-    else if (!r.descartado && !avisou && !astTela.semMic && iaTelaAberta()) {
-      astTela.micVazio = (astTela.micVazio || 0) + 1;
-      aviso(astTela.micVazio > 1 ? "O microfone do app não está ouvindo neste aparelho. Toque no campo e use o microfone do teclado." : "Não ouvi nada. Fale perto do aparelho logo depois de tocar no microfone.", true);
-    }
-    pintarEstadoAssist(); pintarAcaoAssist();
-  };
-  r.onresult = ev => {
-    if (r.acabou || r.descartado || !iaTelaAberta()) return;
-    let t = "";                                    // sempre a frase inteira (os pedaços se corrigem enquanto a pessoa fala), no lugar da versão anterior
-    for (let i = 0; i < ev.results.length; i++) t += " " + ev.results[i][0].transcript;
-    t = t.replace(/\s+/g, " ").trim();
-    if (!t) return;
-    ouviu = true;
-    const ta = astCampo();
-    if (ta.value !== posto) base = ta.value.replace(/\s+$/, "");   // a pessoa mexeu no texto enquanto falava: o que ela deixou fica
-    posto = ((base ? base + " " : "") + t).slice(0, IA_TEXTO_MAX);
-    ta.value = posto;
-    aoDigitarAssist();
-  };
-  r.onerror = ev => {
-    if (r.descartado) return;
-    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { avisou = true; semMicAssist(); }
-    else if (ev.error !== "no-speech" && ev.error !== "aborted") { avisou = true; aviso("Não deu para ouvir agora. Tente de novo ou use o microfone do teclado.", true); }
-  };
-  r.onend = fim;
-  r.fim = fim;
-  try { r.start(); } catch (e) { console.error("assistente: microfone", e); semMicAssist(); return; }
-  astTela.mic = r;
+// microfone do app: GRAVA a fala (MediaRecorder) e o servidor a transforma em texto (/api/ia/voz, Whisper na Cloudflare). Antes usava o
+// reconhecimento de voz do navegador, que no iOS 27 só funciona uma vez cada vez que o app é aberto (bug 326069 do WebKit; relatado pelo
+// Gustavo no iPhone Duo em 01/01/2027). Um toque começa, outro termina (ou sozinho aos VOZ_MAX segundos); o texto entra no fim do que já
+// está no campo, para a pessoa conferir e enviar. O áudio não fica guardado: só na memória, até virar texto.
+const VOZ_MAX = 60;
+const vozEmBase64 = b => new Promise((ok, ruim) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = () => ruim(f.error); f.readAsDataURL(b); });
+// WAV de 16 kHz, um canal: para quando o servidor não consegue ler o formato em que o aparelho gravou
+async function vozEmWav(blob) {
+  const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+  let a; try { a = await ctx.decodeAudioData(await blob.arrayBuffer()); } finally { try { ctx.close(); } catch {} }
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(Math.min(a.duration, VOZ_MAX + 1) * 16000)), 16000), s = off.createBufferSource();
+  s.buffer = a; s.connect(off.destination); s.start();
+  const d = (await off.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const txt = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+  txt(0, "RIFF"); v.setUint32(4, 36 + d.length * 2, true); txt(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, "data"); v.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+  return new Blob([v], { type: "audio/wav" });
+}
+async function ligarMicAssist() {
+  if (astTela.semMic || astTela.mic || astTela.micFim || !iaTelaAberta()) return;
+  if (!navigator.onLine) { aviso("Sem internet, a voz não vira texto. Use o microfone do teclado.", true); return; }
+  const r = { ld: assist.ld, pedacos: [], ini: 0, seg: 0, descartado: false };
+  astTela.mic = r;                                 // já: um 2º toque enquanto o aparelho pede a permissão não abre outra gravação
+  pintarEstadoAssist(); pintarAcaoAssist();
+  const soltar = () => { clearInterval(r.relogio); try { r.som?.getTracks().forEach(t => t.stop()); } catch {} if (astTela.mic === r) astTela.mic = null; };
+  try {
+    r.som = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (r.descartado || astTela.mic !== r || !iaTelaAberta()) { soltar(); pintarEstadoAssist(); pintarAcaoAssist(); return; }
+    const tipo = ["audio/webm;codecs=opus", "audio/mp4"].find(t => MediaRecorder.isTypeSupported(t));
+    r.rec = new MediaRecorder(r.som, { ...(tipo ? { mimeType: tipo } : {}), audioBitsPerSecond: 32000 });
+    r.rec.ondataavailable = e => { if (e.data?.size) r.pedacos.push(e.data); };
+    r.rec.onerror = () => { r.falhou = true; pararMicAssist(false); };
+    r.rec.onstop = () => { soltar(); if (r.descartado) return; escreverVozAssist(r, new Blob(r.pedacos, { type: r.rec.mimeType || tipo || "audio/mp4" })); };
+    r.som.getTracks()[0].onended = () => pararMicAssist(false);   // ligação, outro app pegou o microfone
+    r.rec.start(1000);                             // um pedaço por segundo: se a gravação for interrompida, o que já foi falado fica
+    r.ini = Date.now();
+    r.relogio = setInterval(() => { r.seg = Math.floor((Date.now() - r.ini) / 1000); pintarEstadoAssist(); if (r.seg >= VOZ_MAX) pararMicAssist(false); }, 500);
+  } catch (e) {
+    soltar();
+    console.error("assistente: microfone", e);
+    if (e?.name === "NotAllowedError" || e?.name === "SecurityError") { aviso("O microfone está bloqueado para o app. Libere nos ajustes do aparelho ou use o microfone do teclado.", true); pintarEstadoAssist(); pintarAcaoAssist(); }
+    else semMicAssist();
+    return;
+  }
   pintarEstadoAssist(); pintarAcaoAssist();
 }
-// descartar: para de ouvir e joga fora o que estava chegando (Enviar, fechar a tela, app escondido); senão deixa a frase terminar
-// (saiu do campo, tocou de novo no botão). Há navegador que não avisa que acabou: 4 s depois, o app encerra por conta própria.
+// descartar: joga fora a gravação (fechar a tela); senão para de gravar e manda transformar em texto
 function pararMicAssist(descartar) {
   const r = astTela.mic || (descartar ? astTela.micFim : null);
   if (!r) return;
-  astTela.mic = null;
-  if (descartar) { r.descartado = true; astTela.micFim = null; try { r.abort(); } catch {} }
-  else { astTela.micFim = r; r.relogio = setTimeout(r.fim, 4000); try { r.stop(); } catch {} }
+  if (descartar) { r.descartado = true; r.corte?.abort(); if (astTela.micFim === r) astTela.micFim = null; }
+  else if (r.rec) astTela.micFim = r;              // (ainda pedindo a permissão: só desiste)
+  else r.descartado = true;
+  if (astTela.mic === r) astTela.mic = null;
+  try { if (r.rec && r.rec.state !== "inactive") r.rec.stop(); } catch {}
   pintarEstadoAssist(); pintarAcaoAssist();
+}
+async function escreverVozAssist(r, blob) {
+  astTela.micFim = r; pintarEstadoAssist(); pintarAcaoAssist();
+  const vale = () => !r.descartado && iaTelaAberta() && assist.ld === r.ld;
+  try {
+    if (r.falhou || blob.size < 300) throw erroIa("Não deu para gravar. Tente de novo.");
+    const pedir = async b => {
+      const corte = r.corte = new AbortController(), relogio = setTimeout(() => corte.abort(), 60000);
+      try { return await iaApi("/api/ia/voz", { method: "POST", headers: { "Content-Type": "text/plain" }, body: await vozEmBase64(b), sinal: corte.signal }); }
+      catch (e) { throw ehParadaIa(e) && !r.descartado ? erroIa("A transcrição demorou demais.", 0, "rede") : e; }
+      finally { clearTimeout(relogio); }
+    };
+    let d;
+    try { d = await pedir(blob); }
+    catch (e) { if (e?.codigo !== "audio" || !vale()) throw e; d = await pedir(await vozEmWav(blob)); }
+    if (!vale()) return;
+    const t = String(d?.texto || "").trim();
+    if (!t) aviso("Não entendi o que foi falado. Fale mais perto do aparelho.", true);
+    else {
+      const ta = astCampo(), antes = ta.value.replace(/\s+$/, "");
+      ta.value = ((antes ? antes + " " : "") + t).slice(0, IA_TEXTO_MAX);
+      aoDigitarAssist();
+    }
+  } catch (e) {
+    if (!vale()) return;
+    console.error("assistente: voz", e);
+    // o áudio continua na memória: dá para tentar de novo sem falar outra vez
+    aviso(textoErroIa(e), true, blob.size >= 300 && !r.falhou && e?.codigo !== "limite" ? { rotulo: "Tentar de novo", fn: () => { if (!astTela.mic && !astTela.micFim && vale()) escreverVozAssist(r, blob); } } : undefined);
+  } finally { if (astTela.micFim === r) astTela.micFim = null; pintarEstadoAssist(); pintarAcaoAssist(); }
 }
 function semMicAssist() {                           // sem permissão ou sem o serviço: o botão some e o texto de exemplo manda usar o do teclado
   astTela.mic = astTela.micFim = null; astTela.semMic = true;
@@ -26708,7 +26740,7 @@ function sobreAssist() {
     `Ele não escolhe ${ehInsp() ? "" : "a conclusão nem "}o responsável técnico, não assina e não gera o PDF: isso continua com você, no formulário.`,
     "As fotos mandadas aqui que não forem ligadas a um item não saem no PDF. A conversa fica só neste aparelho e acaba, com essas fotos, quando o documento é salvo ou pausado.",
     AVISO_DADOS_IA,
-    astTela.semMic ? "Para falar em vez de escrever, use o microfone do teclado." : "O microfone do app usa o reconhecimento de voz do navegador."
+    astTela.semMic ? "Para falar em vez de escrever, use o microfone do teclado." : "O que você fala no microfone do app é gravado, passa pela Cloudflare só para virar texto e não fica guardado."
   ].join("\n\n");
   perguntar({ titulo: "Sobre o assistente", texto, sim: "Entendi", nao: "Fechar" });
 }
@@ -26806,7 +26838,6 @@ astCampo().addEventListener("paste", e => {          // colar uma imagem: entra 
   const fs = [...(e.clipboardData?.files || [])].filter(f => /^image\//.test(f.type));
   if (fs.length) { e.preventDefault(); fotosAssist(fs); }
 });
-astCampo().addEventListener("blur", () => pararMicAssist(false));   // saiu do campo: o microfone do app para
 astCorpo().addEventListener("scroll", () => { const c = astCorpo(); chatRol.set(AST_CHAVE, { top: c.scrollTop, perto: c.scrollHeight - c.scrollTop - c.clientHeight < 60 }); }, { passive: true });
 if (window.ResizeObserver) new ResizeObserver(() => { if (iaTelaAberta()) manterFimChat(astCorpo(), AST_CHAVE); }).observe(astCorpo());   // a lista ficou mais baixa (teclado, campo crescendo)
 if (window.visualViewport) { visualViewport.addEventListener("resize", ajustarAssist); visualViewport.addEventListener("scroll", ajustarAssist); }
@@ -26815,7 +26846,7 @@ window.addEventListener("resize", () => { if (iaTelaAberta()) { pintarDicaAssist
 window.addEventListener("online", () => { if (iaTelaAberta()) { pintarOffAssist(); pintarPendAssist(); } });
 window.addEventListener("offline", () => { if (iaTelaAberta()) { pintarOffAssist(); pintarPendAssist(); } });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { pararMicAssist(true); return; }
+  if (document.hidden) { pararMicAssist(false); return; }   // app escondido: para de gravar, e o que já foi falado vira texto
   if (!iaTelaAberta()) return;
   pintarOffAssist(); pintarPendAssist();
   setTimeout(filaParadaAssist, 1500);              // depois do motor (que refaz sozinho, em 0,6 s, a resposta cortada com o app escondido)

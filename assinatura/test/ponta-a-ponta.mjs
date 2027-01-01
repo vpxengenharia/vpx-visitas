@@ -852,6 +852,15 @@ else {
   const fotosJuntas = await Promise.all(Array.from({ length: 5 }, () => foto(b32(16), jpeg(300), { tok: tokP1, q: "&_fotos=2" })));
   ok(fotosJuntas.filter(r => r.st === 200).length === 2 && fotosJuntas.filter(r => r.st === 429 && r.d?.codigo === "limite").length === 3 && (await linhas(muitos[1])).fotos.length === 2,
     "5 fotos ao mesmo tempo com limite de 2: só 2 sobem", fotosJuntas.map(r => r.st).join(","));
+  // voz: áudio em base64 → texto (o modelo é de mentira: VOZ_FALSA)
+  const voz = async (bytes, { tok = tokGus, q = "" } = {}) => { const r = await fetch(BASE + "/api/ia/voz" + q, { method: "POST", headers: { ...(tok ? { Authorization: "Bearer " + tok } : {}), "Content-Type": "text/plain" }, body: typeof bytes === "string" ? bytes : Buffer.from(bytes).toString("base64") }); return { st: r.status, d: await r.json().catch(() => null) }; };
+  const som = (ini, n = 600) => [...ini, ...Array(n).fill(7)], WEBM = som([0x1a, 0x45, 0xdf, 0xa3]), MP4 = som([0, 0, 0, 24, 102, 116, 121, 112]), WAV = som([82, 73, 70, 70]), OGG = som([79, 103, 103, 83]);
+  const vz = [await voz(WEBM), await voz(MP4), await voz(WAV, { tok: tokCampo })];
+  ok(vz.every(r => r.st === 200 && r.d.texto === "hidrante_um_conforme"), "voz: webm, mp4 e wav viram texto (também para o convidado da lista)", JSON.stringify(vz));
+  const vr = [await voz(WEBM, { tok: "" }), await voz("isto não é base64 de áudio ".repeat(40)), await voz([0x1a, 0x45, 0xdf, 0xa3]), await voz("A".repeat(2_700_001)), await voz(OGG)];
+  ok(vr.map(r => r.st).join() === "401,400,400,413,422" && vr[4].d.codigo === "audio", "voz: sem login, que não é áudio, vazia, grande demais e formato que o modelo não lê (422 'audio': o app manda em WAV)", JSON.stringify(vr));
+  const vl = await Promise.all(Array.from({ length: 5 }, () => voz(WEBM, { tok: tokP1, q: "?_voz=2" })));
+  ok(vl.filter(r => r.st === 200).length === 2 && vl.filter(r => r.st === 429 && r.d?.codigo === "limite").length === 3, "voz: limite do dia por pessoa, também com pedidos ao mesmo tempo", vl.map(r => r.st).join());
   // o orçamento de tokens também segura pedidos ao mesmo tempo: a vaga já nasce com uma estimativa da entrada, que o uso real troca no fim
   const tokP2 = "teste:" + muitos[2] + "|Pessoa Dois", tokP3 = "teste:" + muitos[3] + "|Pessoa Tres";
   const convS = b32(16), fS = (await foto(convS, jpeg(300), { tok: tokP2 })).d.file_id, corpoS = pedido(convS, [fala("[[lento:2000]]", [img(fS), img(fS)])]);

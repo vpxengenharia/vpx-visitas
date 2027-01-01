@@ -353,3 +353,7 @@ Câmera do app dentro da conversa (várias fotos seguidas); resposta em voz alta
 
 - Por 0,7 s depois do Enviar o botão ignora Parar e microfone. Com a tela aberta não aparece o aviso "Guardada no celular" (o balão já diz).
 - Passos do histórico: `{ trab: true, dup: true }` ao fechar por outra tela; `voltarInicio` usa `history.go(-2)` nesse caso.
+
+### Voz (01/01/2027)
+
+O microfone do app grava a fala (`MediaRecorder`, até 60 s, webm ou mp4) e `POST /api/ia/voz` (corpo = áudio em base64, texto puro) devolve `{ texto }`, pelo Workers AI (`[ai] binding = "AI"`, `@cf/openai/whisper-large-v3-turbo`). Não usa o reconhecimento de voz do navegador porque no iOS 27 ele só funciona uma vez a cada abertura do app (bug 326069 do WebKit). 422 `audio` = o modelo não leu o formato: o app converte para WAV de 16 kHz e tenta uma vez. Limites em 24 h: 200 gravações por pessoa e 800 no total (`ia_voz`, só e-mail e hora); a cota grátis da Cloudflare dá uns 214 minutos por dia e, no plano grátis, acabar só dá erro. Nem o áudio nem o texto são guardados ou vão para os logs. Falhou: o áudio fica na memória e o aviso tem "Tentar de novo". Para testar com o modelo de verdade, `wrangler dev` sem `--local`; nos testes, `VOZ_FALSA`.

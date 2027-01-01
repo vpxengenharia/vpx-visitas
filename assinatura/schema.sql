@@ -150,3 +150,6 @@ CREATE TABLE IF NOT EXISTS ia_fotos (
 );
 CREATE INDEX IF NOT EXISTS idx_iaf_conv ON ia_fotos (conv);
 CREATE INDEX IF NOT EXISTS idx_iaf_email ON ia_fotos (email, em);
+-- uma linha por gravação de voz transcrita: só para o limite do dia (nem o áudio nem o texto ficam guardados)
+CREATE TABLE IF NOT EXISTS ia_voz (id TEXT PRIMARY KEY, email TEXT NOT NULL, em TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_iav_em ON ia_voz (em);

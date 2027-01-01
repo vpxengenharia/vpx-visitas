@@ -26,6 +26,10 @@ database_id = "583ea373-7b12-472e-95d5-fbe3c3ef3fca"
 binding = "PDFS"
 id = "f694112779984bb0b1d4ed03c6e3974c"
 
+# Workers AI: transforma em texto a voz gravada no assistente (Whisper). Cota grátis por dia; quando acaba, só dá erro (sem cobrança no plano grátis).
+[ai]
+binding = "AI"
+
 [vars]
 TENANT_ID = "923857d2-a4ca-4360-a259-69078844e9d2"
 CLIENT_ID = "76fc51aa-584c-443a-9170-bf123e698cfe"

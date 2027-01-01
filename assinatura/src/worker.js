@@ -1370,6 +1370,10 @@ const MAX_IA_PEDIDOS_DIA = 400, MAX_IA_PEDIDOS_DIA_TODOS = 1500;
 const MAX_IA_TOKENS_DIA = 6_000_000, MAX_IA_TOKENS_DIA_TODOS = 40_000_000;   // orçamento em 24 h, em "tokens de entrada": cerca de US$ 24 por pessoa e US$ 160 no total
 const MAX_IA_FOTOS_DIA = 300, MAX_IA_FOTO = 1_500_000;                       // fotos por pessoa em 24 h; bytes de uma foto (a cópia de 1400 px do app tem uns 300 KB)
 const MAX_IA_CORPO = 700_000;                                                // caracteres do pedido (o app recomeça a conversa num segmento novo aos 350 mil)
+// voz: gravações de até 60 s por pessoa e de todos em 24 h; letras do áudio em base64 (60 s em WAV de 16 kHz, o maior formato, dão 2,56 milhões);
+// a cota grátis do Workers AI dá uns 214 minutos por dia (10.000 neurons, 46,63 por minuto) e, quando acaba, só dá erro: no plano grátis não há cobrança
+const MAX_IA_VOZ_DIA = 200, MAX_IA_VOZ_DIA_TODOS = 800, MAX_IA_VOZ = 2_700_000, ESPERA_IA_VOZ = 45000;
+const MODELO_VOZ = "@cf/openai/whisper-large-v3-turbo";
 const DIAS_IA_FOTO = 30;                                                     // a foto expira sozinha na Anthropic
 const MODELO_IA = "claude-opus-5-6", ESFORCOS_IA = ["low", "medium", "high", "xhigh", "max"];
 // espera total até a Anthropic começar a responder (com a nova tentativa da biblioteca e o "retry-after" que ela obedece): o app espera 100 s pelo 1º byte
@@ -1395,7 +1399,9 @@ const SQL_IA = [
   `CREATE TABLE IF NOT EXISTS ia_fotos (id TEXT PRIMARY KEY, file_id TEXT, email TEXT NOT NULL, conv TEXT NOT NULL,
     em TEXT NOT NULL, expira TEXT, bytes INTEGER NOT NULL DEFAULT 0)`,
   "CREATE INDEX IF NOT EXISTS idx_iaf_conv ON ia_fotos (conv)",
-  "CREATE INDEX IF NOT EXISTS idx_iaf_email ON ia_fotos (email, em)"
+  "CREATE INDEX IF NOT EXISTS idx_iaf_email ON ia_fotos (email, em)",
+  "CREATE TABLE IF NOT EXISTS ia_voz (id TEXT PRIMARY KEY, email TEXT NOT NULL, em TEXT NOT NULL)",
+  "CREATE INDEX IF NOT EXISTS idx_iav_em ON ia_voz (em)"
 ];
 const RE_CONV_IA = /^[a-z2-7]{16}$/, RE_FERRAMENTA_IA = /^[a-z_]{3,40}$/;
 // os textos são mostrados pelo app como vêm (sem "erro 4xx/5xx": o app trocaria por "a Microsoft está lenta"); o app decide o que fazer pelo codigo
@@ -1419,8 +1425,8 @@ async function autenticarIa(env, req) {
 const chaveIa = (env, url) => env.MODO_TESTE === "1" && url.searchParams.has("_sem_chave") ? "" : String(env.ANTHROPIC_API_KEY || "");
 // só no modo de teste: limites menores pela consulta (_ped, _ped_todos, _tok, _tok_todos, _fotos, _espera), para o teste não precisar de 400 pedidos nem de 95 s
 function limitesIa(env, url) {
-  const l = { ped: MAX_IA_PEDIDOS_DIA, pedTodos: MAX_IA_PEDIDOS_DIA_TODOS, tok: MAX_IA_TOKENS_DIA, tokTodos: MAX_IA_TOKENS_DIA_TODOS, fotos: MAX_IA_FOTOS_DIA, espera: ESPERA_IA };
-  if (env.MODO_TESTE === "1") for (const [k, q] of [["ped", "_ped"], ["pedTodos", "_ped_todos"], ["tok", "_tok"], ["tokTodos", "_tok_todos"], ["fotos", "_fotos"], ["espera", "_espera"]]) {
+  const l = { ped: MAX_IA_PEDIDOS_DIA, pedTodos: MAX_IA_PEDIDOS_DIA_TODOS, tok: MAX_IA_TOKENS_DIA, tokTodos: MAX_IA_TOKENS_DIA_TODOS, fotos: MAX_IA_FOTOS_DIA, voz: MAX_IA_VOZ_DIA, vozTodos: MAX_IA_VOZ_DIA_TODOS, espera: ESPERA_IA };
+  if (env.MODO_TESTE === "1") for (const [k, q] of [["ped", "_ped"], ["pedTodos", "_ped_todos"], ["tok", "_tok"], ["tokTodos", "_tok_todos"], ["fotos", "_fotos"], ["voz", "_voz"], ["vozTodos", "_voz_todos"], ["espera", "_espera"]]) {
     const v = url.searchParams.get(q);
     if (v !== null && v !== "" && Number.isFinite(+v)) l[k] = +v;
   }
@@ -1522,6 +1528,7 @@ async function rotaIa(env, req, url, quem, ctx) {
   if (p === "/api/ia/pessoas") return rotaPessoasIa(env, req, quem);
   if (p === "/api/ia/estado") { so("GET"); return estadoIa(env, url, quem); }
   if (p === "/api/ia/fotos") { so("POST"); return enviarFotoIa(env, req, url, quem); }
+  if (p === "/api/ia/voz") { so("POST"); return transcreverIa(env, req, url, quem); }
   if (p === "/api/ia/mensagens") { so("POST"); return conversarIa(env, req, url, quem, ctx); }
   if (p === "/api/ia/uso") { so("GET"); if (!quem.admin) throw falha(403, "Só o administrador vê o uso do assistente."); return usoIa(env, url); }
   const mm = p.match(/^\/api\/ia\/conversas\/([a-z2-7]{16})\/fim$/);
@@ -1552,6 +1559,47 @@ async function estadoIa(env, url, quem) {
 }
 // Foto da conversa: o corpo é o JPEG (a cópia de 1400 px que o app já faz), uma foto por pedido. Sobe para a Anthropic (Files API) e
 // o app passa a citar a foto pelo file_id (o histórico vai inteiro a cada pedido: em base64 cada foto iria de novo toda vez).
+// VOZ: o app grava a fala e manda o áudio em base64 (texto puro: aqui ele só passa adiante, sem gastar os 10 ms de CPU) e recebe o texto.
+// Por que não o reconhecimento de voz do navegador: no iOS 27 ele só funciona uma vez cada vez que o app é aberto (bug 326069 do WebKit).
+// O áudio não é guardado em lugar nenhum (nem no Workers AI) e nem ele nem o texto entram nos logs.
+const PISTA_VOZ = "Vistoria de segurança contra incêndio: hidrante, abrigo, esguicho, mangueira, válvula angular, engate storz, bomba jockey, pressostato, manômetro, kgf/cm², extintor, central de alarme, acionador, detector, porta corta-fogo, GLP, SPDA, conforme, não conforme, não se aplica.";
+// o que o modelo inventa quando só há silêncio ou ruído (legendas de vídeo do treino dele)
+const VOZ_INVENTADA = /^(e ?a[ií]|obrigad[oa]s?|tchau|am[eé]m|legendas? (pela|por|da) .*|legendas? .*amara.*|transcri[cç][aã]o .*|inscreva-se.*|at[eé] a pr[oó]xima|\.*)[.!? ]*$/i;
+function tipoAudio(b64) {
+  let c; try { c = atob(b64.slice(0, 24)); } catch { return ""; }
+  return c.startsWith("\x1a\x45\xdf\xa3") ? "webm" : c.slice(4, 8) === "ftyp" ? "mp4" : c.startsWith("RIFF") ? "wav" : c.startsWith("OggS") ? "ogg" : "";
+}
+async function transcreverIa(env, req, url, quem) {
+  if (Number(req.headers.get("Content-Length")) > MAX_IA_VOZ) throw falha(413, "A gravação ficou grande demais. Fale em partes menores.");
+  const audio = (await req.text()).trim(), tipo = tipoAudio(audio);
+  if (audio.length > MAX_IA_VOZ) throw falha(413, "A gravação ficou grande demais. Fale em partes menores.");
+  if (!tipo || audio.length < 400) throw falha(400, "A gravação chegou vazia. Tente de novo.");
+  const falsa = env.MODO_TESTE === "1" && env.VOZ_FALSA;
+  if (!env.AI && !falsa) throw falha(503, "A transcrição de voz não está configurada. Use o microfone do teclado.", "config");
+  const lim = limitesIa(env, url), h = agora(), ontem = somaDias(h, -1);
+  const vaga = await env.DB.prepare("INSERT INTO ia_voz (id, email, em) SELECT ?1, ?2, ?3 FROM (SELECT COUNT(*) AS n, COALESCE(SUM(email = ?2), 0) AS meus FROM ia_voz WHERE em > ?4) AS dia WHERE dia.meus < ?5 AND dia.n < ?6")
+    .bind(novoId(), quem.email, h, ontem, lim.voz, lim.vozTodos).run();
+  if (!vaga.meta?.changes) throw falha(429, "O limite de gravações de voz de hoje acabou. Use o microfone do teclado.", "limite");
+  let r, relogio;
+  try {
+    const pedido = { audio, language: "pt", task: "transcribe", vad_filter: true, initial_prompt: PISTA_VOZ, condition_on_previous_text: false };
+    r = await Promise.race([falsa ? vozFalsa(falsa, tipo) : env.AI.run(MODELO_VOZ, pedido), new Promise((_, ruim) => { relogio = setTimeout(() => ruim(new Error("demorou")), ESPERA_IA_VOZ); })]);
+  } catch (x) {
+    const msg = String(x?.message || "");
+    console.error("ia: voz", tipo, x?.name || "", msg.slice(0, 120));
+    if (/neuron|daily|allocation|quota/i.test(msg)) throw falha(429, "A cota de transcrição de hoje acabou. Use o microfone do teclado.", "limite");
+    if (tipo !== "wav" && msg !== "demorou") throw falha(422, "Não deu para ler esta gravação.", "audio");   // o app converte para WAV e tenta uma vez
+    throw falha(503, "A transcrição está ocupada agora. Tente de novo.", "ocupado");
+  } finally { clearTimeout(relogio); }
+  const texto = String(r?.text || "").replace(/\s+/g, " ").trim();
+  return json({ texto: VOZ_INVENTADA.test(texto) ? "" : texto.slice(0, 4000) });
+}
+// só nos testes (VOZ_FALSA): "cota" = acabou a cota do dia; áudio OGG = formato que o modelo não lê; outro valor é o texto devolvido
+async function vozFalsa(v, tipo) {
+  if (v === "cota") throw new Error("4006: you have used up your daily free allocation of 10,000 neurons");
+  if (tipo === "ogg") throw new Error("5004: audio decode");
+  return { text: v };
+}
 async function enviarFotoIa(env, req, url, quem) {
   const conv = url.searchParams.get("conv") || "";
   if (!RE_CONV_IA.test(conv)) throw falha(400, MSG_IA_INVALIDO);
@@ -1828,6 +1876,7 @@ async function tarefaDiaria(env) {
   // também (a linha guarda a validade); os contadores de uso ficam 400 dias
   const fotosIa = await env.DB.prepare("DELETE FROM ia_fotos WHERE expira < ? OR em < ?").bind(h, somaDias(h, -35)).run();
   const usoIa = await env.DB.prepare("DELETE FROM ia_uso WHERE em < ?").bind(somaDias(h, -400)).run();
+  await env.DB.prepare("DELETE FROM ia_voz WHERE em < ?").bind(somaDias(h, -7)).run();   // só servem para o limite das últimas 24 h
   return { expirados: "ok", lembretes, rascunhosApagados: rasc.length, pdfsApagados: velhos.length, dadosApagados: limpos.meta?.changes || 0, ipsPesquisas: ipsPesq.meta?.changes || 0,
     fotosIa: fotosIa.meta?.changes || 0, usoIa: usoIa.meta?.changes || 0 };
 }

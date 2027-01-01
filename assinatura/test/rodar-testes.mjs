@@ -24,7 +24,7 @@ try {
 // a Anthropic de mentira: o Worker fala com ela pela biblioteca oficial (ANTHROPIC_URL só vale no modo de teste)
 const falso = await iniciarFalso();
 const estado = mkdtempSync(join(tmpdir(), "vpx-assinatura-teste-"));
-const wr = spawn(`npx wrangler dev --port ${PORTA} --local --persist-to "${estado}" --var URL_PUBLICA:${BASE} --var ANTHROPIC_URL:${falso.url} --var ANTHROPIC_API_KEY:${CHAVE_FALSA} --show-interactive-dev-session=false`,
+const wr = spawn(`npx wrangler dev --port ${PORTA} --local --persist-to "${estado}" --var URL_PUBLICA:${BASE} --var ANTHROPIC_URL:${falso.url} --var ANTHROPIC_API_KEY:${CHAVE_FALSA} --var VOZ_FALSA:hidrante_um_conforme --show-interactive-dev-session=false`,
   { cwd: raiz, shell: true, stdio: ["ignore", "pipe", "pipe"], env: ambiente });
 let log = "";
 wr.stdout.on("data", d => log += d); wr.stderr.on("data", d => log += d);
