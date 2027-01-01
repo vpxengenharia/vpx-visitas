@@ -21111,7 +21111,7 @@ const iniciaisDe = n => String(n || "").split(/[\s@._-]+/).filter(Boolean).map(p
 const telaInicialPerfil = () => { const t = meuPerfil().telaInicial; return TELAS_INICIAIS.some(x => x[0] === t) && (t !== "clientes" || pode("clientes")) ? t : "inicio"; };
 const minhaAssinatura = () => { const a = lerLS("vpx_minha_assin", null); return a?.email === emailDe() ? a.url || "" : ""; };
 // só os campos conhecidos (o arquivo do OneDrive pode ter sido mexido à mão)
-function limparPerfil(d) {
+function limparMeuPerfil(d) {
   const s = v => typeof v === "string" ? v.trim().slice(0, 120) : "";
   const foto = typeof d?.foto === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d.foto) && d.foto.length < 300000 ? d.foto : "";
   return { chamar: s(d?.chamar).slice(0, 40), tel: s(d?.tel), cargo: s(d?.cargo), assinarMsg: !!d?.assinarMsg, telaInicial: s(d?.telaInicial), foto };
@@ -21127,7 +21127,7 @@ function avatar(tam, cls = "") {
 function pintarAvatarNav() { const a = $("nav-av"); if (a) { const n = avatar(38); n.id = "nav-av"; a.replaceWith(n); } }
 // mudança feita aqui: grava no aparelho na hora e manda para o OneDrive pouco depois (várias mudanças seguidas vão juntas)
 function mudarPerfil(mud) {
-  const dados = limparPerfil({ ...meuPerfil(), ...mud });
+  const dados = limparMeuPerfil({ ...meuPerfil(), ...mud });
   perfilLocal = { email: emailDe(), dados, etag: perfilLocal?.email === emailDe() ? perfilLocal.etag || "" : "", pend: true, v: (perfilLocal?.v || 0) + 1 };
   gravarLS("vpx_perfil", perfilLocal);
   clearTimeout(mudarPerfil.t); mudarPerfil.t = setTimeout(enviarMeuPerfil, 1200);
@@ -21167,7 +21167,7 @@ async function sincronizarMeuPerfil() {
     if (perfilLocal?.email === emailDe() && item.eTag === perfilLocal.etag) return;
     const dados = await (await fetch(item["@microsoft.graph.downloadUrl"])).json();
     if (perfilLocal?.email === emailDe() && perfilLocal.pend) return;   // mudou neste aparelho enquanto baixava: vale a deste
-    perfilLocal = { email: emailDe(), dados: limparPerfil(dados), etag: item.eTag, pend: false, v: perfilLocal?.v || 0 };
+    perfilLocal = { email: emailDe(), dados: limparMeuPerfil(dados), etag: item.eTag, pend: false, v: perfilLocal?.v || 0 };
     gravarLS("vpx_perfil", perfilLocal);
     aoMudarPerfil(true);
   } catch (e) { console.error("perfil:", e); }
