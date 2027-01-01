@@ -7,7 +7,8 @@ const ESCOPO = self.registration.scope;               // ex.: https://vpxengenha
 const PRE = [
   ESCOPO, "manifest.webmanifest", "logo.png", "logo-branco.png",
   "icone-180.png?v=3", "icone-192.png?v=3", "icone-512.png?v=3",
-  "cidade-1.jpg", "cidade-2.jpg", "cidade-3.jpg", "cidade-4.jpg",   // fotos aéreas de Salvador do fundo do Início do celular (FOTOS_CAPA no index.html)
+  "cidade-1.jpg", "cidade-2.jpg", "cidade-3.jpg", "cidade-4.jpg", "cidade-5.jpg", "cidade-6.jpg",
+  "cidade-7.jpg", "cidade-8.jpg", "cidade-9.jpg", "cidade-10.jpg", "cidade-11.jpg", "cidade-12.jpg",   // fotos aéreas de Salvador do fundo do Início do celular (FOTOS_CAPA no index.html)
   "https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js",
   "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
   "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
