@@ -7,7 +7,7 @@ const ESCOPO = self.registration.scope;               // ex.: https://vpxengenha
 const PRE = [
   ESCOPO, "manifest.webmanifest", "logo.png", "logo-branco.png",
   "icone-180.png?v=3", "icone-192.png?v=3", "icone-512.png?v=3",
-  "capa-1.jpg", "capa-2.jpg", "capa-3.jpg", "capa-4.jpg",   // fotos do fundo do Início do celular (uma por dia; FOTOS_CAPA no index.html)
+  "cidade-1.jpg", "cidade-2.jpg", "cidade-3.jpg", "cidade-4.jpg",   // fotos aéreas de Salvador do fundo do Início do celular (FOTOS_CAPA no index.html)
   "https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js",
   "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
   "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
@@ -27,7 +27,7 @@ self.addEventListener("activate", e => {
   // apaga só as cópias antigas do app; "vpx-arquivos" (arquivos de clientes baixados para usar sem internet) fica
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "vpx-arquivos" && k !== "vpx-normas").map(k => caches.delete(k))))
     // cópias da conferência de versão guardadas pelo sw.js anterior (ele guardava todo GET do site)
-    .then(() => caches.open(CACHE)).then(c => c.keys().then(rs => Promise.all(rs.filter(r => new URL(r.url).searchParams.has("versao")).map(r => c.delete(r)))))
+    .then(() => caches.open(CACHE)).then(c => c.keys().then(rs => Promise.all(rs.filter(r => new URL(r.url).searchParams.has("versao") || /\/capa-\d\.jpg$/.test(new URL(r.url).pathname)).map(r => c.delete(r)))))
     .then(() => self.clients.claim()));
 });
 

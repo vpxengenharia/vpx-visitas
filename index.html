@@ -2677,14 +2677,16 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
 /* Início do celular com a paisagem de Salvador (pedido do Gustavo em 01/01/2027, a partir de um vídeo do Instagram sobre design):
    a informação principal primeiro e grande (o próximo compromisso), desenho de ponta a ponta em cima, vidro no cartão do cliente e nos
    três números, poucos tamanhos de letra (14, 16, 20, 24, 32, 80) e espaços em múltiplos de 8. Só no Início e fora do computador
-   (#tela-inicio.com-capa, posta em desenharInicio). O fundo (#ini-cena) rola com a página, atrás do conteúdo: desde 01/01/2027 é uma foto real de serviço da VPX, uma por dia
-   (FOTOS_CAPA, fotoCapa; antes era um desenho de Salvador). */
+   (#tela-inicio.com-capa, posta em desenharInicio). O fundo (#ini-cena) rola com a página, atrás do conteúdo: desde 01/01/2027 é uma foto aérea de Salvador, que muda
+   a cada abertura do app e a cada dia (FOTOS_CAPA, fotoCapa; antes foi um desenho da cidade e, por umas horas, fotos de serviço). */
 :root{--vd-fundo:rgba(255,255,255,.82);--vd-borda:rgba(255,255,255,.8);--vd-sombra:0 8px 24px rgba(11,28,49,.16)}
 @media (prefers-color-scheme:dark){:root{--vd-fundo:rgba(18,34,54,.72);--vd-borda:rgba(255,255,255,.18);--vd-sombra:0 8px 24px rgba(0,0,0,.3)}}
 #ini-cena{display:none}
 body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) #ini-cena{display:block;position:absolute;z-index:-1;top:0;left:0;right:0;height:calc(var(--sat) + 432px);overflow:hidden;pointer-events:none;background:#14304F}
 #ini-cena img{width:100%;height:100%;display:block;object-fit:cover;object-position:var(--foto-pos,50% 30%)}
 #ini-cena img:not([src]){visibility:hidden}   /* sem internet e sem cópia da foto: fica o fundo azul */
+.capa-credito{margin:24px 8px 0;max-width:none;font-size:14px;line-height:16px;color:var(--suave)}   /* autor e licença da foto do fundo, no fim do Início */
+.capa-credito a{color:inherit;text-decoration:none}
 #ini-cena::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,28,49,.5),rgba(11,28,49,0) 85%),linear-gradient(rgba(11,28,49,.72),rgba(11,28,49,.36) 50%,rgba(11,28,49,.1) 70%,var(--fundo) 99%)}
 /* a faixa branca do topo some só nesta tela (a logo vai para dentro da paisagem); o aviso da fila continua no canto */
 body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo{position:absolute;height:calc(var(--sat) + 64px);background:none;border:0;pointer-events:none}
@@ -2857,7 +2859,7 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{pad
   <symbol id="i-avaliacao" viewBox="0 0 24 24"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="3" width="6" height="3" rx="1"/><path style="stroke:var(--ic-ac)" d="m12 9.4 1.25 2.55 2.8.4-2.03 1.98.48 2.8L12 15.8l-2.5 1.33.48-2.8-2.03-1.98 2.8-.4z"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path style="stroke:var(--ic-ac)" d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.01M14 20v.01"/></symbol>
 </svg>
-<!-- foto real de serviço da VPX atrás do alto do Início no celular (uma por dia: FOTOS_CAPA; o endereço é posto pelo script, só fora do computador) -->
+<!-- foto aérea de Salvador atrás do alto do Início no celular (FOTOS_CAPA; o endereço é posto pelo script, só fora do computador) -->
 <div id="ini-cena" aria-hidden="true"><img id="ini-foto" alt="" decoding="async"></div>
 <header class="topo">
   <p class="marca"><picture><source srcset="logo-branco.png" media="(prefers-color-scheme: dark)"><img src="logo.png" alt="VPX Engenharia" width="100" height="56"></picture></p>
@@ -19982,21 +19984,36 @@ function itensContinuar() {
 }
 const guardadoDe = m => m === modo ? { fotos, cliente } : guardado[m];
 
-/* Fundo do Início do celular: fotos reais de serviços da VPX, uma por dia (pedido do Gustavo em 01/01/2027: "ao invés de um desenho, uma
-   foto real, de serviços que a gente faz no dia a dia"; ele escolheu revezar as 4). [arquivo, posição no celular, posição na tela larga].
-   As fotos são recortes de 1200 px das fotos do celular dele. Foto nova: pôr o arquivo na pasta do site, acrescentar aqui e no PRE do sw.js. */
+/* Fundo do Início do celular: fotos aéreas de Salvador (pedido do Gustavo em 01/01/2027: "uma foto aérea, que pegasse a cidade de Salvador
+   toda"; ele viu 4 na prévia, gostou de todas e pediu para revezar "cada vez que a pessoa abrir o aplicativo, ou cada dia uma foto").
+   [arquivo, posição no celular, posição na tela larga, o que mostra, autor, licença, página da foto]. São fotos de licença livre; as
+   CC BY / CC BY-SA exigem o crédito (autor, licença e endereço): ele aparece no fim do Início (creditoCapa). Foto nova: só de licença livre
+   conferida na página dela, recortada com a cidade na metade de cima, sem EXIF; pôr o arquivo na pasta do site, aqui e no PRE do sw.js. */
 const FOTOS_CAPA = [
-  ["capa-1.jpg", "50% 70%", "50% 62%"],   // casa de bombas de incêndio
-  ["capa-2.jpg", "70% 30%", "50% 38%"],   // teste de hidrante
-  ["capa-3.jpg", "50% 20%", "50% 30%"],   // extintor sobre rodas
-  ["capa-4.jpg", "50% 20%", "50% 22%"]    // abrigo de mangueiras
+  ["cidade-1.jpg", "26% 50%", "50% 34%", "Porto, Comércio e Cidade Alta", "Marinha do Brasil", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:-i---i-_(53344064767).jpg"],
+  ["cidade-2.jpg", "42% 50%", "50% 36%", "Farol da Barra e a cidade", "Fotos GOVBA", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Extremo_sul_de_Salvador.jpg"],
+  ["cidade-3.jpg", "52% 50%", "50% 50%", "Panorama com o Farol da Barra", "Marinha do Brasil", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Panorama_Salvador_com_Farol_da_Barra_(52620265937).jpg"],
+  ["cidade-4.jpg", "46% 50%", "50% 45%", "Salvador vista da ponta da Barra", "Manu Dias/AGECOM - Fotos GOVBA", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Vista_de_Salvador_da_ponta_da_Barra.jpg"]
 ];
+let capaAtual = null;   // { i, dia }: a foto desta abertura do app
 function fotoCapa() {
-  const im = $("ini-foto"), d = new Date(), dia = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5), f = FOTOS_CAPA[dia % FOTOS_CAPA.length];
-  if (!im || im.dataset.arq === f[0]) return;
+  const im = $("ini-foto"), hoje = dataISO(); if (!im) return;
+  if (!capaAtual || capaAtual.dia !== hoje) {        // app acabou de abrir, ou virou o dia com ele aberto: a foto seguinte (a última fica guardada no aparelho)
+    const ant = lerLS("vpx_capa", null), i = ((Number.isInteger(ant?.i) ? ant.i : -1) + 1) % FOTOS_CAPA.length;
+    capaAtual = { i, dia: hoje }; gravarLS("vpx_capa", { i });
+  }
+  const f = FOTOS_CAPA[capaAtual.i];
+  if (im.dataset.arq === f[0]) return;
   im.dataset.arq = f[0]; im.style.setProperty("--foto-pos", f[1]); im.style.setProperty("--foto-pos-l", f[2]);
   im.onerror = () => { im.removeAttribute("src"); delete im.dataset.arq; };   // sem internet e sem cópia: fundo azul; tenta de novo no próximo desenho do Início
   im.src = f[0];
+}
+// crédito da foto que está no fundo (autor, licença e o endereço dela; "recortada" = o que foi mudado, como a licença pede)
+function creditoCapa() {
+  const f = capaAtual && FOTOS_CAPA[capaAtual.i]; if (!f) return null;
+  const p = el("p", "capa-credito"), a = el("a", "", `Foto do fundo: ${f[3]} · ${f[4]} · ${f[5]} (recortada)`);
+  a.href = f[6]; a.target = "_blank"; a.rel = "noopener"; p.appendChild(a);
+  return p;
 }
 /* Início do celular: a foto (#ini-cena) e, por cima, o próximo compromisso em destaque e três números (pedido do Gustavo em 01/01/2027).
    Qual compromisso: o próximo de hoje (o que começou há até 30 min ainda conta); senão o que está acontecendo; senão o primeiro dos
@@ -20258,6 +20275,7 @@ function desenharInicio() {
     b.onclick = () => abrirAvcb({ sit: venc ? "crit" : logo ? "warn" : "", eq: true });
     if (!pc) esq.appendChild(b);
   }
+  if (!pc) { const c = creditoCapa(); if (c) t.appendChild(c); }
 }
 
 /* Clientes: tabela como planilha (pedido do Gustavo em 07/11/2026, igual às de notas fiscais e validade AVCB).
