@@ -2300,13 +2300,10 @@ html.duo.duo-sis{--faixa:72px}
 html.duo-sis #duo-faixa .df-cima{top:16px}
 /* Faixa do relógio EM CIMA, fora do app (html.duo-alto; medido no aparelho do Gustavo em 31/12/2026): aberto em pé — e às vezes deitado ou
    fechado, depois de girar ou dobrar — o iOS reserva 82 px acima da página e nada pode ser desenhado ali. Com a faixa da logo embaixo dela
-   o topo passava de 140 px: nas telas da barra de abas a nossa faixa vira só um fio (branco + laranja) e a logo vai para a linha da saudação
+   o topo passava de 140 px: nas telas da barra de abas a nossa faixa vira só um fio (branco + laranja); a logo fica dentro da paisagem
    do Início. Com o aviso da fila à vista ou num formulário (título no topo), a faixa volta ao normal. */
-.ini-logo{display:none}
 html.duo-alto:has(body.hub-on):not(:has(#topo-fila:not([hidden]))){--topo-h:10px}
 html.duo-alto:has(body.hub-on):not(:has(#topo-fila:not([hidden]))) .topo .marca{display:none}
-html.duo-alto:has(body.hub-on):not(:has(#topo-fila:not([hidden]))) .ini-logo{display:block;flex:none;line-height:0}
-.ini-logo img{height:44px;width:auto;display:block}
 .hub-saud.com-av > span:first-child{min-width:0}
 /* o relógio já ficou acima da página: os botões da coluna sobem (deitado ele ainda desce até uns 25 px dentro dela; com a seta de localização, uns 55) */
 html.duo-alto #duo-faixa .df-cima{top:60px}
@@ -2669,6 +2666,72 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
   :is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha{border-bottom:1px solid var(--linha-cartao)}
   :is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:none}
 }
+/* Início do celular com a paisagem de Salvador (pedido do Gustavo em 01/01/2027, a partir de um vídeo do Instagram sobre design):
+   a informação principal primeiro e grande (o próximo compromisso), desenho de ponta a ponta em cima, vidro no cartão do cliente e nos
+   três números, poucos tamanhos de letra (14, 16, 20, 24, 32, 80) e espaços em múltiplos de 8. Só no Início e fora do computador
+   (#tela-inicio.com-capa, posta em desenharInicio). O desenho (#ini-cena) rola com a página, atrás do conteúdo. */
+:root{--ce-a:#3E7FB8;--ce-b:#A3C9E4;--ce-c:#FBE3BE;--ce-sol:#FFF6DF;--ce-p0:#9DBBD3;--ce-p1:#8FB0CB;--ce-p2:#F4F1EA;--ce-j1:#E4EEF6;--ce-j2:#8FB2CC;--ce-pedra:#7E8F78;--ce-f1:#FFFFFF;--ce-f2:#1C3C61;--ce-f3:#F6C879;--ce-m1:#3F86AD;--ce-m2:#2A6A92;--ce-brilho:#FFFFFF;
+  --vd-fundo:rgba(255,255,255,.82);--vd-borda:rgba(255,255,255,.8);--vd-sombra:0 8px 24px rgba(11,28,49,.16)}
+@media (prefers-color-scheme:dark){:root{--ce-a:#0A1626;--ce-b:#1B3355;--ce-c:#C9743A;--ce-sol:#F6E3C0;--ce-p0:#1C3553;--ce-p1:#1E3A5C;--ce-p2:#142943;--ce-j1:#FFD08A;--ce-j2:#FFC876;--ce-pedra:#0B1929;--ce-f1:#26405F;--ce-f2:#0D1D31;--ce-f3:#FFD58C;--ce-m1:#12263D;--ce-m2:#0B1828;--ce-brilho:#F0A95A;
+  --vd-fundo:rgba(18,34,54,.72);--vd-borda:rgba(255,255,255,.18);--vd-sombra:0 8px 24px rgba(0,0,0,.3)}}
+#ini-cena{display:none}
+body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) #ini-cena{display:block;position:absolute;z-index:-1;top:0;left:0;right:0;height:calc(var(--sat) + 432px);overflow:hidden;pointer-events:none}
+#ini-cena svg{width:100%;height:100%;display:block}
+#ini-cena::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,28,49,.66),rgba(11,28,49,.3) 52%,transparent 70%,var(--fundo) 99%)}
+/* a faixa branca do topo some só nesta tela (a logo vai para dentro da paisagem); o aviso da fila continua no canto */
+body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo{position:absolute;height:calc(var(--sat) + 64px);background:none;border:0;pointer-events:none}
+body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo .marca{visibility:hidden}
+body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo-fila{pointer-events:auto}
+body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{padding-top:calc(var(--sat) + 16px)}
+.capa-logo{display:block;height:40px;width:auto}
+.com-capa .hub-saud{color:#fff;font-family:var(--texto-fonte);font-size:20px;font-weight:600;margin:16px 0 0;max-width:none;text-shadow:0 1px 8px rgba(11,28,49,.6)}
+.com-capa .saud-av{box-shadow:0 0 0 2px #fff}
+.capa-ev{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.capa-quando{display:block;color:#fff;font-size:16px;font-weight:600;line-height:24px;text-shadow:0 1px 8px rgba(11,28,49,.6)}
+.capa-num{display:block;color:#fff;font-family:var(--titulo-fonte);font-weight:700;font-size:80px;line-height:80px;letter-spacing:-1px;font-variant-numeric:lining-nums;text-shadow:0 2px 12px rgba(11,28,49,.5)}
+.vidro{border:1px solid var(--vd-borda);border-radius:16px;background:var(--vd-fundo);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--vd-sombra);color:var(--tinta)}
+@media (prefers-reduced-transparency:reduce){.vidro{background:var(--papel)}}
+.capa-cli{display:flex;align-items:center;gap:16px;min-height:72px;margin-top:32px;padding:8px 16px}
+.capa-cli .ic{width:24px;height:24px;flex:none}
+.capa-cli .tx{flex:1;min-width:0}
+.capa-cli b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:20px;font-weight:600;line-height:24px}
+.capa-cli small{display:block;font-size:16px;line-height:24px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-color-scheme:light){.vidro small{color:#45566C!important}}
+.capa-cli::after{content:"›";font-size:24px;color:var(--suave)}
+.capa-nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+.capa-nums button{display:flex;flex-direction:column;justify-content:flex-start;min-height:88px;padding:8px 8px 8px 16px;text-align:left;cursor:pointer;font-family:inherit}
+.capa-nums b{display:block;font-family:var(--titulo-fonte);font-size:32px;line-height:40px;font-weight:700}
+.capa-nums small{display:block;font-size:14px;line-height:16px;font-weight:600;color:var(--suave)}
+.capa-so .capa-nums{margin-top:48px}
+.capa-nums .crit b{color:var(--crit-tx)}.capa-nums .warn b{color:var(--warn-tx)}
+.capa-ev:active .vidro,.capa-nums button:active{filter:brightness(.94)}
+.capa-ev:focus-visible,.capa-nums button:focus-visible{outline:3px solid var(--laranja);outline-offset:2px;border-radius:16px}
+.com-capa .hub-rot{font-family:var(--texto-fonte);font-size:20px;font-weight:600;line-height:24px;margin:24px 8px 8px}
+.com-capa .hub-card{padding:16px;margin-bottom:8px;border-radius:16px;font-size:16px}
+.com-capa .hub-card small,.com-capa .hub-card .ag-vazio-ini{font-size:14px}
+.com-capa .hub .hub-lista,.com-capa .ini-res{display:block;border:1px solid var(--linha-cartao);border-radius:16px;background:var(--papel);box-shadow:var(--sombra-1);overflow:hidden}
+.com-capa .ini-res{margin-bottom:8px}
+.ini-res .hub-linha{position:relative;min-height:64px;padding:8px 16px;gap:16px;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:600}
+.ini-res .hub-linha .ico{width:24px;display:grid;place-items:center}
+.ini-res .hub-linha .ic-caixa{width:auto;height:auto;background:none}
+.ini-res .hub-linha .ic-caixa .ic{width:24px;height:24px}
+.ini-res .hub-linha .tx{overflow-wrap:anywhere;line-height:20px}
+.ini-res .hub-linha .tx small{font-size:14px;font-weight:400}
+.ini-res .hub-linha::after{content:none}
+.ini-res .hub-linha + .hub-linha::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--linha)}
+.ini-res .quando{flex:none;font-size:14px;color:var(--suave)}
+.ini-res .quando.crit{color:var(--crit-tx)}.ini-res .quando.warn{color:var(--warn-tx)}
+/* Duo aberto, iPad: o compromisso à esquerda, o cliente e os números à direita; paisagem mais baixa */
+@media (min-width:560px){
+  .capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:24px;align-items:start}
+  .capa-ev{display:contents}
+  .capa-txt{grid-column:1;grid-row:1 / span 2}
+  .capa-cli{grid-column:2;grid-row:1;margin-top:8px}
+  .capa-nums{grid-column:2;grid-row:2}
+  .capa-so .capa-txt{grid-row:1}.capa-so .capa-nums{grid-row:1}
+  body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) #ini-cena{height:calc(var(--sat) + 320px)}
+  .com-capa .ini-grade{margin-top:16px}
+}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -2771,6 +2834,8 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
   <symbol id="i-avaliacao" viewBox="0 0 24 24"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="3" width="6" height="3" rx="1"/><path style="stroke:var(--ic-ac)" d="m12 9.4 1.25 2.55 2.8.4-2.03 1.98.48 2.8L12 15.8l-2.5 1.33.48-2.8-2.03-1.98 2.8-.4z"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path style="stroke:var(--ic-ac)" d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.01M14 20v.01"/></symbol>
 </svg>
+<!-- paisagem de Salvador atrás do alto do Início no celular (desenho próprio; cores em --ce-*, dia e noite) -->
+<div id="ini-cena" aria-hidden="true"><svg viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="ce-ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ce-a)"/><stop offset=".5" style="stop-color:var(--ce-b)"/><stop offset=".74" style="stop-color:var(--ce-c)"/></linearGradient><radialGradient id="ce-luz"><stop offset="0" style="stop-color:var(--ce-sol)" stop-opacity=".9"/><stop offset="1" style="stop-color:var(--ce-sol)" stop-opacity="0"/></radialGradient><linearGradient id="ce-agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ce-m1)"/><stop offset="1" style="stop-color:var(--ce-m2)"/></linearGradient></defs><path fill="url(#ce-ceu)" d="M0 0h1200v430H0z"/><circle class="ce-sol" cx="703" cy="218" r="120" fill="url(#ce-luz)"/><circle class="ce-sol" cx="703" cy="218" r="19" style="fill:var(--ce-sol)"/><path style="fill:var(--ce-p0)" d="M0 262Q90 236 190 250T405 260T535 250T675 244T795 252T980 238T1200 256V300H0z"/><path style="fill:var(--ce-p1)" d="M-10 198.6h18v119.4h-18zM8 204.6h28.2v113.4h-28.2zM36.2 230.4h32.5v87.6h-32.5zM68.7 240.8h24.7v77.2h-24.7zM93.5 228.5h20.6v89.5h-20.6zM114.1 199.4h21.7v118.6h-21.7zM135.8 229h33v89h-33zM168.9 215.3h21.5v102.7h-21.5zM190.4 207.9h32.5v110.1h-32.5zM222.9 236.6h28.9v81.4h-28.9zM256.8 198.7h19.8v119.3h-19.8zM276.5 237.6h24.7v80.4h-24.7zM301.3 209.4h27.9v108.6h-27.9zM329.2 197.1h30.3v120.9h-30.3zM359.5 247.6h24.9v70.4h-24.9zM384.4 250.5h33.3v67.5h-33.3zM417.8 244.1h18.6v73.9h-18.6zM436.3 240.9h33.1v77.1h-33.1zM469.5 227.8h24.4v90.2h-24.4zM498.8 219.7h28.3v98.3h-28.3zM527.2 202.4h25v115.6h-25zM552.2 194.7h31.5v123.3h-31.5zM588.7 226.8h29v91.2h-29zM622.7 229h20.1v89h-20.1zM642.8 241.8h29.2v76.2h-29.2zM677 210.5h23.3v107.5h-23.3zM705.3 216h21.6v102h-21.6zM726.8 205.3h28.6v112.7h-28.6zM755.4 247.5h18.9v70.5h-18.9zM774.3 240.5h22.4v77.5h-22.4zM801.7 249.4h18.9v68.6h-18.9zM820.6 222.4h29.6v95.6h-29.6zM850.3 248.2h20.7v69.8h-20.7zM871 229.6h26.7v88.4h-26.7zM902.7 201.6h31.4v116.4h-31.4zM934.1 204.8h31.1v113.2h-31.1zM965.2 219.4h21.3v98.6h-21.3zM986.5 223h24.1v95h-24.1zM1010.7 218.9h28.2v99.1h-28.2zM1043.8 230.2h25.6v87.8h-25.6zM1069.5 216.8h21.2v101.2h-21.2zM1090.7 215.8h19.9v102.2h-19.9zM1115.6 234.2h19.7v83.8h-19.7zM1135.2 221h21.8v97h-21.8zM1157.1 250.4h22.9v67.6h-22.9zM1180 212.5h29.1v105.5h-29.1zM1209 208.8h22.9v109.2h-22.9z"/><path style="fill:var(--ce-j1)" opacity=".55" d="M-4 207.6h4v5.5h-4zM14 213.6h4v5.5h-4zM51.2 239.4h4v5.5h-4zM60.2 239.4h4v5.5h-4zM51.2 261.4h4v5.5h-4zM83.7 249.8h4v5.5h-4zM99.5 237.5h4v5.5h-4zM159.8 238h4v5.5h-4zM150.8 260h4v5.5h-4zM159.8 260h4v5.5h-4zM174.9 224.3h4v5.5h-4zM196.4 216.9h4v5.5h-4zM205.4 216.9h4v5.5h-4zM205.4 238.9h4v5.5h-4zM196.4 249.9h4v5.5h-4zM228.9 245.6h4v5.5h-4zM291.5 257.6h4v5.5h-4zM307.3 229.4h4v5.5h-4zM316.3 262.4h4v5.5h-4zM344.2 206.1h4v5.5h-4zM335.2 250.1h4v5.5h-4zM344.2 261.1h4v5.5h-4zM423.8 253.1h4v5.5h-4zM423.8 264.1h4v5.5h-4zM442.3 249.9h4v5.5h-4zM460.3 249.9h4v5.5h-4zM475.5 236.8h4v5.5h-4zM484.5 258.8h4v5.5h-4zM484.5 269.8h4v5.5h-4zM504.8 239.7h4v5.5h-4zM513.8 239.7h4v5.5h-4zM504.8 250.7h4v5.5h-4zM513.8 250.7h4v5.5h-4zM533.2 233.4h4v5.5h-4zM567.2 214.7h4v5.5h-4zM567.2 236.7h4v5.5h-4zM594.7 268.8h4v5.5h-4zM628.7 260h4v5.5h-4zM692 252.5h4v5.5h-4zM732.8 269.3h4v5.5h-4zM780.3 249.5h4v5.5h-4zM780.3 260.5h4v5.5h-4zM886 238.6h4v5.5h-4zM877 249.6h4v5.5h-4zM886 249.6h4v5.5h-4zM886 260.6h4v5.5h-4zM917.7 210.6h4v5.5h-4zM917.7 232.6h4v5.5h-4zM908.7 254.6h4v5.5h-4zM917.7 254.6h4v5.5h-4zM958.1 246.8h4v5.5h-4zM940.1 257.8h4v5.5h-4zM992.5 243h4v5.5h-4zM1016.7 227.9h4v5.5h-4zM1025.7 227.9h4v5.5h-4zM1016.7 260.9h4v5.5h-4zM1025.7 260.9h4v5.5h-4zM1049.8 261.2h4v5.5h-4zM1058.8 261.2h4v5.5h-4zM1224 228.8h4v5.5h-4zM1224 261.8h4v5.5h-4z"/><path style="fill:var(--ce-j1)" opacity=".85" d="M-4 240.6h4v5.5h-4zM23 224.6h4v5.5h-4zM23 246.6h4v5.5h-4zM42.2 239.4h4v5.5h-4zM42.2 250.4h4v5.5h-4zM74.7 260.8h4v5.5h-4zM99.5 259.5h4v5.5h-4zM150.8 238h4v5.5h-4zM141.8 260h4v5.5h-4zM174.9 246.3h4v5.5h-4zM214.4 216.9h4v5.5h-4zM196.4 227.9h4v5.5h-4zM196.4 238.9h4v5.5h-4zM205.4 249.9h4v5.5h-4zM205.4 260.9h4v5.5h-4zM214.4 260.9h4v5.5h-4zM228.9 256.6h4v5.5h-4zM262.8 207.7h4v5.5h-4zM262.8 229.7h4v5.5h-4zM307.3 218.4h4v5.5h-4zM307.3 262.4h4v5.5h-4zM335.2 217.1h4v5.5h-4zM344.2 239.1h4v5.5h-4zM335.2 261.1h4v5.5h-4zM484.5 247.8h4v5.5h-4zM576.2 214.7h4v5.5h-4zM558.2 247.7h4v5.5h-4zM603.7 235.8h4v5.5h-4zM594.7 246.8h4v5.5h-4zM594.7 257.8h4v5.5h-4zM628.7 238h4v5.5h-4zM648.8 250.8h4v5.5h-4zM657.8 250.8h4v5.5h-4zM692 263.5h4v5.5h-4zM711.3 247h4v5.5h-4zM711.3 258h4v5.5h-4zM732.8 214.3h4v5.5h-4zM741.8 258.3h4v5.5h-4zM761.4 256.5h4v5.5h-4zM807.7 258.4h4v5.5h-4zM908.7 210.6h4v5.5h-4zM917.7 221.6h4v5.5h-4zM926.7 221.6h4v5.5h-4zM917.7 243.6h4v5.5h-4zM940.1 224.8h4v5.5h-4zM949.1 224.8h4v5.5h-4zM958.1 224.8h4v5.5h-4zM992.5 232h4v5.5h-4zM1001.5 265h4v5.5h-4zM1049.8 239.2h4v5.5h-4zM1058.8 250.2h4v5.5h-4zM1096.7 268.8h4v5.5h-4zM1141.2 241h4v5.5h-4zM1186 221.5h4v5.5h-4zM1195 243.5h4v5.5h-4zM1186 265.5h4v5.5h-4zM1215 250.8h4v5.5h-4z"/><path style="fill:var(--ce-p2)" d="M-10 234h33.6v96h-33.6zM28.6 250.8h41.1v79.2h-41.1zM69.7 202h41v128h-41zM110.8 191.7h28.3v138.3h-28.3zM139.1 237.2h29.2v92.8h-29.2zM168.4 181.2h30.3v148.8h-30.3zM198.7 255.5h42.5v74.5h-42.5zM241.2 223.7h26.9v106.3h-26.9zM273.1 234.7h33.9v95.3h-33.9zM312 233.2h32.6v96.8h-32.6zM349.6 195.1h33.3v134.9h-33.3zM382.9 229.3h42.3v100.7h-42.3zM425.2 200.4h35.1v129.6h-35.1zM465.2 231.3h37v98.7h-37zM507.3 256h30.3v74h-30.3zM542.6 188.3h37v141.7h-37zM579.5 187.7h29.2v142.3h-29.2zM912 256h35.4v74h-35.4zM947.4 216.1h36.6v113.9h-36.6zM984 243.1h41v86.9h-41zM1025 189.2h39.4v140.8h-39.4zM1064.4 219.1h39v110.9h-39zM1103.4 195.4h32.9v134.6h-32.9zM1136.3 247.1h35.6v82.9h-35.6zM1171.8 248.2h41.2v81.8h-41.2z"/><path style="fill:var(--ce-j2)" opacity=".55" d="M-4 243h4v5.5h-4zM5 243h4v5.5h-4zM14 276h4v5.5h-4zM43.6 259.8h4v5.5h-4zM43.6 281.8h4v5.5h-4zM61.6 281.8h4v5.5h-4zM84.7 211h4v5.5h-4zM75.7 222h4v5.5h-4zM84.7 244h4v5.5h-4zM102.7 244h4v5.5h-4zM102.7 255h4v5.5h-4zM93.7 266h4v5.5h-4zM93.7 277h4v5.5h-4zM125.8 233.7h4v5.5h-4zM116.8 244.7h4v5.5h-4zM116.8 255.7h4v5.5h-4zM116.8 266.7h4v5.5h-4zM145.1 246.2h4v5.5h-4zM154.1 268.2h4v5.5h-4zM183.4 212.2h4v5.5h-4zM174.4 245.2h4v5.5h-4zM222.7 264.5h4v5.5h-4zM231.7 264.5h4v5.5h-4zM204.7 275.5h4v5.5h-4zM213.7 275.5h4v5.5h-4zM222.7 275.5h4v5.5h-4zM247.2 243.7h4v5.5h-4zM256.2 243.7h4v5.5h-4zM247.2 276.7h4v5.5h-4zM279.1 243.7h4v5.5h-4zM288.1 243.7h4v5.5h-4zM297.1 254.7h4v5.5h-4zM297.1 276.7h4v5.5h-4zM318 242.2h4v5.5h-4zM327 275.2h4v5.5h-4zM336 275.2h4v5.5h-4zM364.6 215.1h4v5.5h-4zM364.6 248.1h4v5.5h-4zM373.6 248.1h4v5.5h-4zM364.6 259.1h4v5.5h-4zM388.9 238.3h4v5.5h-4zM397.9 238.3h4v5.5h-4zM388.9 249.3h4v5.5h-4zM397.9 271.3h4v5.5h-4zM440.2 209.4h4v5.5h-4zM440.2 220.4h4v5.5h-4zM449.2 220.4h4v5.5h-4zM449.2 242.4h4v5.5h-4zM440.2 253.4h4v5.5h-4zM471.2 240.3h4v5.5h-4zM489.2 251.3h4v5.5h-4zM489.2 262.3h4v5.5h-4zM489.2 273.3h4v5.5h-4zM548.6 197.3h4v5.5h-4zM557.6 208.3h4v5.5h-4zM566.6 230.3h4v5.5h-4zM548.6 241.3h4v5.5h-4zM594.5 196.7h4v5.5h-4zM594.5 207.7h4v5.5h-4zM585.5 251.7h4v5.5h-4zM594.5 251.7h4v5.5h-4zM594.5 273.7h4v5.5h-4zM918 265h4v5.5h-4zM936 265h4v5.5h-4zM962.4 269.1h4v5.5h-4zM953.4 280.1h4v5.5h-4zM962.4 280.1h4v5.5h-4zM990 252.1h4v5.5h-4zM1008 274.1h4v5.5h-4zM1017 274.1h4v5.5h-4zM1040 209.2h4v5.5h-4zM1049 209.2h4v5.5h-4zM1031 220.2h4v5.5h-4zM1040 220.2h4v5.5h-4zM1040 231.2h4v5.5h-4zM1049 242.2h4v5.5h-4zM1031 253.2h4v5.5h-4zM1049 264.2h4v5.5h-4zM1040 275.2h4v5.5h-4zM1070.4 228.1h4v5.5h-4zM1088.4 228.1h4v5.5h-4zM1070.4 239.1h4v5.5h-4zM1070.4 250.1h4v5.5h-4zM1070.4 272.1h4v5.5h-4zM1079.4 272.1h4v5.5h-4zM1127.4 215.4h4v5.5h-4zM1127.4 270.4h4v5.5h-4zM1127.4 281.4h4v5.5h-4zM1142.3 267.1h4v5.5h-4zM1151.3 278.1h4v5.5h-4zM1195.8 257.2h4v5.5h-4zM1204.8 279.2h4v5.5h-4z"/><path style="fill:var(--ce-j2)" opacity=".9" d="M-4 254h4v5.5h-4zM5 254h4v5.5h-4zM5 265h4v5.5h-4zM5 276h4v5.5h-4zM34.6 259.8h4v5.5h-4zM52.6 259.8h4v5.5h-4zM61.6 259.8h4v5.5h-4zM43.6 270.8h4v5.5h-4zM52.6 281.8h4v5.5h-4zM84.7 222h4v5.5h-4zM75.7 233h4v5.5h-4zM75.7 244h4v5.5h-4zM84.7 255h4v5.5h-4zM75.7 266h4v5.5h-4zM84.7 266h4v5.5h-4zM102.7 266h4v5.5h-4zM75.7 277h4v5.5h-4zM102.7 277h4v5.5h-4zM116.8 200.7h4v5.5h-4zM116.8 233.7h4v5.5h-4zM125.8 244.7h4v5.5h-4zM125.8 255.7h4v5.5h-4zM145.1 257.2h4v5.5h-4zM174.4 223.2h4v5.5h-4zM183.4 256.2h4v5.5h-4zM183.4 267.2h4v5.5h-4zM183.4 278.2h4v5.5h-4zM213.7 264.5h4v5.5h-4zM247.2 254.7h4v5.5h-4zM256.2 254.7h4v5.5h-4zM288.1 254.7h4v5.5h-4zM327 242.2h4v5.5h-4zM318 253.2h4v5.5h-4zM336 253.2h4v5.5h-4zM373.6 215.1h4v5.5h-4zM355.6 237.1h4v5.5h-4zM364.6 237.1h4v5.5h-4zM373.6 237.1h4v5.5h-4zM355.6 248.1h4v5.5h-4zM355.6 259.1h4v5.5h-4zM406.9 238.3h4v5.5h-4zM397.9 249.3h4v5.5h-4zM406.9 271.3h4v5.5h-4zM415.9 271.3h4v5.5h-4zM431.2 209.4h4v5.5h-4zM431.2 231.4h4v5.5h-4zM449.2 231.4h4v5.5h-4zM431.2 242.4h4v5.5h-4zM431.2 253.4h4v5.5h-4zM431.2 264.4h4v5.5h-4zM449.2 264.4h4v5.5h-4zM431.2 275.4h4v5.5h-4zM440.2 275.4h4v5.5h-4zM471.2 262.3h4v5.5h-4zM480.2 262.3h4v5.5h-4zM557.6 197.3h4v5.5h-4zM566.6 219.3h4v5.5h-4zM548.6 230.3h4v5.5h-4zM557.6 263.3h4v5.5h-4zM557.6 274.3h4v5.5h-4zM585.5 207.7h4v5.5h-4zM594.5 229.7h4v5.5h-4zM594.5 240.7h4v5.5h-4zM585.5 262.7h4v5.5h-4zM971.4 225.1h4v5.5h-4zM953.4 258.1h4v5.5h-4zM962.4 258.1h4v5.5h-4zM971.4 258.1h4v5.5h-4zM953.4 269.1h4v5.5h-4zM971.4 280.1h4v5.5h-4zM999 252.1h4v5.5h-4zM1017 252.1h4v5.5h-4zM1008 263.1h4v5.5h-4zM1017 263.1h4v5.5h-4zM990 274.1h4v5.5h-4zM999 274.1h4v5.5h-4zM1031 198.2h4v5.5h-4zM1049 198.2h4v5.5h-4zM1031 231.2h4v5.5h-4zM1031 242.2h4v5.5h-4zM1040 242.2h4v5.5h-4zM1040 253.2h4v5.5h-4zM1049 253.2h4v5.5h-4zM1031 264.2h4v5.5h-4zM1040 264.2h4v5.5h-4zM1079.4 228.1h4v5.5h-4zM1079.4 239.1h4v5.5h-4zM1088.4 239.1h4v5.5h-4zM1127.4 204.4h4v5.5h-4zM1127.4 237.4h4v5.5h-4zM1109.4 248.4h4v5.5h-4zM1109.4 259.4h4v5.5h-4zM1127.4 259.4h4v5.5h-4zM1160.3 256.1h4v5.5h-4zM1151.3 267.1h4v5.5h-4zM1160.3 267.1h4v5.5h-4zM1142.3 278.1h4v5.5h-4zM1186.8 257.2h4v5.5h-4zM1177.8 268.2h4v5.5h-4zM1186.8 268.2h4v5.5h-4zM1195.8 268.2h4v5.5h-4z"/><path style="fill:var(--ce-pedra)" d="M677 296q32-14 120-8q60 2 100 10v6H661z"/><path style="fill:var(--ce-f1)" d="M735 292l4-84h16l4 84zM736 202h22v6h-22z"/><path style="fill:var(--ce-f2)" d="M737.9 232h18.200l.8 17h-19.800zM736.3 266h21.400l.8 17h-23z"/><path style="fill:var(--ce-f3)" d="M740 188h14v14h-14z"/><path fill="#EB9D2B" d="M738 188l9-10 9 10z"/><path fill="url(#ce-agua)" d="M0 294h1200v136H0z"/><path style="stroke:var(--ce-brilho)" stroke-width="1.4" stroke-linecap="round" opacity=".26" d="M845.3 327.7h20.1M965 351.5h17.2M772.4 362.3h28.2M350.9 390.1h40.6M249.1 382.4h40.4M1029.3 318h15.4M151.8 334.9h31.5M1099.7 302.4h37.3M589.7 305.6h9.3M512.4 359h8.1M469.5 342.5h18.3M530.1 370.7h15.8M6.5 396.6h35M843 392.5h21.4M235.8 335.9h9.6M872.8 400h41.8M227.7 344.8h27.6M467.7 320.5h35.2M906.6 341.1h9M709.6 323.4h16.7M1103.7 358.9h38M31.8 374.9h30.7M861.7 300.1h19.6M893.6 348.6h39M159.3 332.5h8.6M248.1 363.3h35.9M113.3 388.8h23.6M358.8 347.4h18.1M945.7 327.8h19.7M481.3 316.9h14.8M327.3 396.7h41.3M134 361.8h27M754.4 360.6h10.8M1103.3 377.6h17.4M947.4 394.8h11.5M860.4 382.2h22.3M389.6 377.1h40.1M1007.5 389.1h38.3M386.6 341.5h11.9M506.7 307.7h8.3M1166.5 384.5h37.6M1099.9 333.2h30.1M706.8 381.2h14.9M137.4 397.4h41.4M964.8 318.6h40.8M523.8 347.9h30M317.3 397.6h15.5M18.8 306.3h21.3M825.1 331.4h31.8M843.9 305.1h34.6M235.5 317.9h35.8M531.4 316h8.9M278.6 324.7h21.1M806.7 372.1h29.2M314 326.9h16.4M780.1 309.3h11.9M41 356.4h28.2M210 362.6h22.5M229 311.3h13.4M908.7 352.8h39.5M888.8 371.8h13.7M250.2 320.3h15M467.2 383.2h15.1M487.1 370.1h26.9M96.9 384.2h18.3M325.3 332.6h15M703 366.3h35.1M915.4 303.3h11.7M216.5 323.3h38.8M895.5 313.7h37.8M1143.3 395.9h36.6M814.1 367.9h29.8M982.7 347.5h37M184.5 329.5h18.1M410.2 351.7h17.9M94.8 329h14.3M871.4 313.7h24.3M1027.4 321.8h13.8M1137 389.8h41.4M398.6 316.4h24.3M166.7 325.5h30.3M582.7 321.6h17M411.4 354.7h35.5M521 301.5h34.1M89.5 361h17.5M13.9 380.9h32M272.1 368.9h23.1M187.8 389.8h35.7M348.9 372.7h24.9M645.9 371h34.6"/></svg></div>
 <header class="topo">
   <p class="marca"><picture><source srcset="logo-branco.png" media="(prefers-color-scheme: dark)"><img src="logo.png" alt="VPX Engenharia" width="100" height="56"></picture></p>
   <div class="topo-dir">
@@ -19894,11 +19959,90 @@ function itensContinuar() {
 }
 const guardadoDe = m => m === modo ? { fotos, cliente } : guardado[m];
 
+/* Início do celular: a paisagem (#ini-cena) e, por cima, o próximo compromisso em destaque e três números (pedido do Gustavo em 01/01/2027).
+   Qual compromisso: o próximo de hoje (o que começou há até 30 min ainda conta); senão o que está acontecendo; senão o primeiro dos
+   próximos dias (com horário antes de "dia todo" no mesmo dia). */
+function compromissoCapa() {
+  const ag = pode("agenda") ? lerLS(chaveAgenda(), null) : null, agora = Date.now(), hoje = chaveDia(agora), T = x => +new Date(x);
+  const evs = (ag?.eventos || []).filter(e => !e.cancelado && T(e.fim) > agora).sort((a, b) => T(a.ini) - T(b.ini));
+  const hora = evs.filter(e => !e.diaTodo), prox = hora.find(e => T(e.ini) > agora - 30 * 60000);
+  if (prox && chaveDia(prox.ini) === hoje) return prox;
+  const atual = hora.find(e => T(e.ini) <= agora) || evs.find(e => e.diaTodo && chaveDia(e.ini) <= hoje);
+  if (atual) return atual;
+  const dia = evs.find(e => e.diaTodo);
+  return prox && dia ? (chaveDia(dia.ini) < chaveDia(prox.ini) ? dia : prox) : prox || dia || null;
+}
+function quandoCapa(e) {
+  const agora = Date.now(), ini = +new Date(e.ini), k = chaveDia(ini), am = new Date(); am.setDate(am.getDate() + 1);
+  if (e.diaTodo && k <= chaveDia(agora)) return "Compromisso de hoje";
+  if (ini <= agora) return "Agora" + (chaveDia(e.fim) === chaveDia(agora) ? ", até " + horaMin(e.fim) : "");
+  if (k === chaveDia(agora)) { const m = Math.ceil((ini - agora) / 60000), h = Math.floor(m / 60); return "Próximo compromisso, em " + (h ? h + "h" + (m % 60 ? pad(m % 60) : "") : m + " min"); }
+  if (k === chaveDia(am)) return "Primeiro compromisso de amanhã";
+  return "Próximo compromisso, " + new Date(ini).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", "");
+}
+const idCapa = e => e ? (e.id || e.titulo) + "|" + e.ini : "";
+function capaInicio() {
+  const c = el("div", "capa"), e = compromissoCapa(), agora = new Date(), s = n => n > 1 ? "s" : "";
+  const txt = (quando, num) => { const x = el("span", "capa-txt"); x.append(el("span", "capa-quando", quando), el("span", "capa-num", num)); return x; };
+  c.dataset.ev = idCapa(e);
+  if (e) {
+    const b = el("button", "capa-ev"), cli = clienteDoEvento(e), v = el("span", "capa-cli vidro"), tx = el("span", "tx"); b.type = "button";
+    b.appendChild(txt(quandoCapa(e), !e.diaTodo ? horaMin(e.ini) : chaveDia(e.ini) <= chaveDia(Date.now()) ? "Hoje" : dataCurta(chaveDia(e.ini))));
+    tx.appendChild(el("b", "", cli || e.titulo || "Compromisso"));
+    const sub = [cli && tituloSemCli(e.titulo, cli), e.local].filter(Boolean).join(" · "); if (sub) tx.appendChild(el("small", "", sub));
+    v.append(ic(cli ? "predio" : "calendario"), tx); b.appendChild(v);
+    b.onclick = () => irPara("agenda");
+    c.appendChild(b);
+  } else {
+    c.classList.add("capa-so");
+    const d = agora.toLocaleDateString("pt-BR", { weekday: "long" });
+    c.appendChild(txt(d[0].toUpperCase() + d.slice(1) + (pode("agenda") && lerLS(chaveAgenda(), null) ? ", sem compromissos" : ""), pad(agora.getDate()) + "/" + pad(agora.getMonth() + 1)));
+  }
+  const k = el("div", "capa-nums"), num = (n, rot, cls, fn) => { const b = el("button", "vidro" + (n && cls ? " " + cls : "")); b.type = "button"; b.append(el("b", "", String(n)), el("small", "", rot)); b.onclick = fn; k.appendChild(b); };
+  if (pode("os")) {
+    const os = Object.values(osDados).filter(o => naFilaOS(o) || comigoOS(o)), u = os.filter(o => o.prioridade === "urgente"), a = os.filter(o => o.prioridade !== "urgente" && atrasadaOS(o)), n = u.length + a.length;
+    if (n) num(n, u.length && a.length ? "OS urgentes e atrasadas" : u.length ? "OS urgente" + s(n) : "OS atrasada" + s(n), "crit", () => abrirOS());
+    else num(os.length, "OS aberta" + (os.length === 1 ? "" : "s"), "", () => abrirOS());
+  }
+  if (podeVerTarefas()) {
+    const m = tarefas().filter(x => minhaTar(x) && abertaTar(x)), a = m.filter(atrasadaTar).length, h = m.filter(hojeTar).length, n = a || h || m.length, p = n === 1 ? "" : "s";
+    num(n, a ? `Tarefa${p} atrasada${p}` : h ? `Tarefa${p} para hoje` : `Tarefa${p} com você`, a ? "crit" : h ? "warn" : "", () => abrirTar({ filtro: "minhas" }));
+  }
+  if (pode("avcb")) {
+    const st = listaAvcb().filter(v => v.categoria === "cliente").map(situacaoAvcb), v = st.filter(x => x.cls === "crit").length, w = st.filter(x => x.cls === "warn").length;
+    num(v || w, v || !w ? `AVCB${v === 1 ? "" : "s"} vencido${v === 1 ? "" : "s"}` : "AVCB a vencer", v ? "crit" : "warn", () => abrirAvcb({ sit: v ? "crit" : w ? "warn" : "" }));
+  }
+  if (k.children.length) c.appendChild(k);
+  return c;
+}
+// o "em 1h50" anda sozinho; quando o compromisso em destaque muda, o Início é redesenhado
+setInterval(() => {
+  const c = document.querySelector("#tela-inicio:not([hidden]) .capa"); if (!c || document.hidden || secao !== "inicio") return;
+  const e = compromissoCapa();
+  if (idCapa(e) !== c.dataset.ev) redesenharInicio(); else if (e) c.querySelector(".capa-quando").textContent = quandoCapa(e);
+}, 30000);
+// "Para resolver" (celular): OS e tarefas numa lista só, as mais urgentes primeiro, até 5
+function listaResolver() {
+  const it = [], sit = (urg, atr, hj, d) => urg ? ["Urgente", "crit"] : atr ? ["Atrasada", "crit"] : hj ? ["Hoje", "warn"] : [d ? dataCurta(d) : "", ""];
+  if (pode("os")) Object.values(osDados).filter(o => naFilaOS(o) || comigoOS(o)).sort(ordemOS).forEach(o => {
+    const u = o.prioridade === "urgente", a = atrasadaOS(o), h = o.prevista === dataISO();
+    it.push({ r: u ? 0 : a ? 1 : h ? 3 : comigoOS(o) ? 4 : 6, ico: TIPOS_OS[o.tipo]?.ico || "os", t: descTipoOS(o), sub: o.numero + " · " + o.cliente, q: sit(u, a, h, o.prevista), fn: () => abrirOS({ aberta: o.numero }) });
+  });
+  if (podeVerTarefas()) tarefas().filter(x => minhaTar(x) && abertaTar(x)).sort(ordemTar).forEach(x => {
+    const a = atrasadaTar(x), h = hojeTar(x);
+    it.push({ r: a ? 2 : h ? 3 : 5, ico: "tarefas", t: x.titulo, sub: "Tarefa" + (x.cliente ? " · " + x.cliente : ""), q: sit(false, a, h, x.prazo), fn: () => abrirTar({ aberta: x.id }) });
+  });
+  if (!it.length) return null;
+  const l = el("div", "ini-res");
+  it.sort((a, b) => a.r - b.r).slice(0, 5).forEach(x => { const b = linha(x.ico, x.t, x.sub, x.fn); if (x.q[0]) b.appendChild(el("span", "quando " + x.q[1], x.q[0])); l.appendChild(b); });
+  return l;
+}
 function desenharInicio() {
   const t = $("tela-inicio"); t.innerHTML = "";
+  t.classList.toggle("com-capa", !computador.matches);
+  if (!computador.matches) { const g = el("img", "capa-logo"); g.src = "logo-branco.png"; g.alt = "VPX Engenharia"; t.appendChild(g); }
   const h = new Date().getHours(), nome = meuPerfil().chamar || (conta?.name || "").split(/\s+/)[0];   // "Como prefere ser chamado(a)" de Meu perfil
   { const s = el("p", "hub-saud com-av"); s.appendChild(el("span", "", `${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}${nome ? ", " + nome : ""}`));
-    const lg = el("span", "ini-logo"); lg.appendChild(document.querySelector(".topo .marca picture").cloneNode(true)); s.appendChild(lg);   // só aparece no iPhone Duo com a faixa do relógio em cima (html.duo-alto)
     const b = el("button", "saud-av"); b.type = "button"; b.setAttribute("aria-label", "Meu perfil"); b.appendChild(avatar(40)); b.onclick = abrirPerfil;   // celular: a foto abre Meu perfil (no computador fica no pé do menu)
     s.appendChild(b); t.appendChild(s); }
   // no computador, duas colunas: à esquerda o que fazer e os avisos, à direita a agenda (no celular, tudo numa coluna)
@@ -19931,6 +20075,7 @@ function desenharInicio() {
     }
     if (k.children.length) t.appendChild(k);
   }
+  if (!pc) t.appendChild(capaInicio());
   let esq = t, dir = t;
   if (computador.matches || toqueLargo.matches) {
     const g = el("div", "ini-grade" + (pode("agenda") ? "" : " so-uma"));
@@ -19992,8 +20137,12 @@ function desenharInicio() {
       esq.appendChild(b);
     }
   }
-  // ordens de serviço: fila e as que estão com a pessoa
-  if (pode("os")) {
+  if (!pc) {                                         // celular: OS e tarefas juntas (os totais estão nos números de cima)
+    const l = listaResolver();
+    if (l) esq.append(el("p", "hub-rot", "Para resolver"), l);
+  }
+  // computador — ordens de serviço: fila e as que estão com a pessoa
+  if (pc && pode("os")) {
     const os = Object.values(osDados), fila = os.filter(naFilaOS), minhas = os.filter(comigoOS);
     const urg = [...fila, ...minhas].some(o => o.prioridade === "urgente" || atrasadaOS(o));
     const b = el("button", "hub-card" + (urg ? " crit" : "")); b.type = "button";
@@ -20005,7 +20154,7 @@ function desenharInicio() {
     [...minhas.sort(ordemOS), ...fila.filter(o => !minhas.includes(o)).sort(ordemOS)].slice(0, 3).forEach(o => esq.appendChild(cartaoOS(o, () => abrirOS({ aberta: o.numero }))));   // quais são, sem abrir a lista
   }
   // tarefas com a pessoa: quantas, atrasadas e as próximas (pedido do Gustavo em 07/11/2026)
-  if (podeVerTarefas()) {
+  if (pc && podeVerTarefas()) {
     const minhas = tarefas().filter(t => minhaTar(t) && abertaTar(t)).sort(ordemTar);
     const atr = minhas.filter(atrasadaTar).length, hj = minhas.filter(hojeTar).length;
     const b = el("button", "hub-card" + (atr ? " crit" : hj ? " warn" : "")); b.type = "button";
