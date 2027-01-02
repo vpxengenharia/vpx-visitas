@@ -2212,9 +2212,7 @@ span.fu-orc-lin{cursor:default}
 .pf-quem b{font-family:var(--titulo-fonte);font-size:22px;color:var(--tinta);line-height:1.15;overflow-wrap:anywhere}
 .pf-quem small{font-size:14px;color:var(--suave);overflow-wrap:break-word}
 .pf-quem .pf-tipo{margin-top:4px;font-weight:var(--p7);color:var(--tinta)}
-.pf-foto-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
-.pf-foto-acoes .btn{width:auto;flex:1 1 140px;min-height:46px}
-.pf-foto-acoes .laudo-link{flex:none}
+.pf-foto:focus-visible{outline:3px solid var(--laranja);outline-offset:3px}   /* as opções da foto abrem ao tocar nela (menuFotoPerfil) */
 .pf-nota{display:block;margin-top:5px;font-size:13.5px;color:var(--suave)}
 .pf-chips{margin-bottom:6px}
 .pf-prev{margin:8px 0 4px;padding:12px 14px;border:1px dashed var(--borda-campo);border-radius:var(--r-m);background:var(--papel);color:var(--tinta);font-family:inherit;font-size:14.5px;line-height:1.45;white-space:pre-wrap}
@@ -2226,7 +2224,6 @@ span.fu-orc-lin{cursor:default}
 }
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
   #tela-perfil{--larg:760px}
-  .pf-foto-acoes .btn{flex:0 0 auto;padding:0 22px}
   .saud-av{display:none}                           /* no computador a foto fica no pé do menu lateral */
   .nav-conta .nc-quem{flex-direction:row;align-items:center;gap:10px;min-height:58px;padding:6px 10px;margin-bottom:2px;text-align:left;color:var(--tinta);font:inherit}
   .nav-conta .nc-quem .avatar{--av:38px}
@@ -21980,24 +21977,30 @@ function fecharPerfil(voltar = true) {
   document.body.style.overflow = "";
   if (voltar && history.state?.perfil) history.back();
 }
+// opções da foto: só ao tocar nela ou na câmera dela (pedido do Gustavo em 02/01/2027: os botões na página "ficam feios")
+function menuFotoPerfil(b) {
+  const foto = meuPerfil().foto, pc = computador.matches;
+  const ops = [!pc && ["camera", "Tirar foto", () => $("in-perfil-cam").click()], ["imagem", pc ? "Escolher foto" : "Galeria", () => $("in-perfil-foto").click()],
+    foto && ["girar", "Ajustar", ajustarFotoPerfil], foto && ["lixeira", "Remover a foto", removerFotoPerfil]].filter(Boolean);
+  if (ops.length === 1) { ops[0][2](); return; }   // computador, ainda sem foto: vai direto escolher
+  menuOpcoes(b, ops.map((o, i) => [String(i), o[1]]), null, v => ops[+v][2]());
+  const m = $("menu-op"), r = b.getBoundingClientRect(); m.classList.add("menu-aba");
+  m.querySelectorAll("button").forEach((bt, i) => comIc(bt, ops[i][0], ops[i][1]));
+  m.style.left = Math.max(8, r.left) + "px"; m.style.top = Math.max(8, Math.min(r.bottom + 10, innerHeight - m.offsetHeight - 8)) + "px";   // embaixo da foto
+  if (!pc && m.contains(document.activeElement)) document.activeElement.blur();   // aberto com o dedo: sem o contorno de foco
+}
 function desenharPerfil() {
   const c = $("perfil-corpo"), p = meuPerfil(); c.innerHTML = "";
   // cabeçalho: foto, nome e e-mail
   const cab = el("div", "pf-cab");
-  const bFoto = el("button", "pf-foto"); bFoto.type = "button"; bFoto.title = "Trocar a foto";
+  const bFoto = el("button", "pf-foto"); bFoto.type = "button"; bFoto.title = p.foto ? "Mudar a foto" : "Pôr uma foto"; bFoto.setAttribute("aria-label", bFoto.title);
   bFoto.append(avatar(104), el("span", "pf-foto-ic")); bFoto.lastChild.appendChild(ic("camera"));
-  bFoto.onclick = () => $("in-perfil-foto").click();
+  bFoto.onclick = () => menuFotoPerfil(bFoto);
   const quem = el("div", "pf-quem");
   const em = el("small", ""); (conta?.username || "").split("@").forEach((p, i) => { if (i) em.append("@", document.createElement("wbr")); em.append(p); });   // e-mail comprido quebra depois do @
   quem.append(el("b", "", conta?.name || "Sem nome"), em, el("small", "pf-tipo", ehConvidado() ? "Equipe de campo (e-mail pessoal)" : ehAdmin() ? "Conta da VPX · administrador" : "Conta da VPX"));
   cab.append(bFoto, quem);
   c.appendChild(cab);
-  const fa = el("div", "pf-foto-acoes");
-  if (!computador.matches) { const b = el("button", "btn sec"); b.type = "button"; comIc(b, "camera", "Tirar foto"); b.onclick = () => $("in-perfil-cam").click(); fa.appendChild(b); }
-  { const b = el("button", "btn sec"); b.type = "button"; comIc(b, "imagem", computador.matches ? "Escolher foto" : "Galeria"); b.onclick = () => $("in-perfil-foto").click(); fa.appendChild(b); }
-  if (p.foto) { const b = el("button", "btn sec"); b.type = "button"; comIc(b, "girar", "Ajustar"); b.onclick = ajustarFotoPerfil; fa.appendChild(b); }
-  if (p.foto) { const b = el("button", "laudo-link", "Remover a foto"); b.type = "button"; b.onclick = removerFotoPerfil; fa.appendChild(b); }
-  c.appendChild(fa);
 
   // meus dados (gravados ao sair de cada campo)
   c.appendChild(el("h2", "secao", "Meus dados"));
