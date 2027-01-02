@@ -1354,11 +1354,19 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .item.novo{color:var(--marinho);font-weight:var(--p6)}
 @media (prefers-color-scheme:dark){.item.novo{color:var(--laranja)}}
 
-.aviso{position:fixed;left:18px;right:18px;bottom:calc(200px + env(safe-area-inset-bottom,0px));max-width:684px;margin:0 auto;background:var(--tinta);color:var(--fundo);padding:12px 16px;border-radius:10px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:70}   /* acima das telas que abrem por cima (antes ficava escondido atrás delas) */
-.aviso.ver{opacity:1;transform:none}
+/* avisos (pedido do Gustavo em 02/01/2027: apareciam no meio da tela, em cima do que a pessoa estava fazendo): pequenos, no alto, por cima do
+   título da tela, com o sinal do tipo à esquerda (tipoAviso): certo, erro, atenção/informação ou "andando". Azul-marinho nos dois modos */
+.aviso{position:fixed;top:calc(var(--sat) + 8px);left:12px;right:12px;width:fit-content;max-width:min(460px,calc(100% - 24px));margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 13px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#1F3557;color:#F3F6FA;box-shadow:0 10px 28px rgba(10,22,40,.34);font-size:15px;line-height:1.3;font-weight:var(--p6);opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .18s,transform .18s,visibility .18s;pointer-events:none;z-index:70}   /* acima das telas que abrem por cima */
+.aviso::before{content:"i";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#EB9D2B;color:#13253B;font-size:14px;font-weight:700;line-height:1}
+.aviso.ok::before{content:"✓";background:#2C9A64;color:#fff}
+.aviso.erro::before{content:"!";background:#D5453D;color:#fff}
+.aviso.andando::before{content:"";box-sizing:border-box;background:none;border:2.5px solid rgba(255,255,255,.28);border-top-color:#EB9D2B}
+.aviso.andando.ver{transition-delay:.25s}   /* rápido: nem chega a aparecer */
+@media (prefers-reduced-motion:no-preference){.aviso.andando::before{animation:gira-aviso .8s linear infinite}@keyframes gira-aviso{to{transform:rotate(1turn)}}}
+.aviso.ver{opacity:1;visibility:visible;transform:none}
 .aviso.ver button{pointer-events:auto}   /* só o botão recebe o toque: o resto do aviso deixa passar para o que está embaixo */
-.aviso.com-acao{display:flex;align-items:center;gap:12px}
-.aviso button{flex:none;margin-left:auto;min-height:44px;padding:0 16px;border:1.5px solid currentColor;border-radius:10px;background:none;color:inherit;font-weight:var(--p7);cursor:pointer}
+.aviso.com-acao{padding-right:7px}
+.aviso button{flex:none;margin:-4px 0 -4px auto;min-height:44px;padding:0 13px;border:0;border-radius:16px;background:none;color:#F7B650;font:inherit;font-weight:var(--p7);cursor:pointer}
 /* pergunta do próprio app (no lugar da caixinha OK/Cancelar do navegador): os botões dizem o que fazem */
 .dlg-enviar p.perg-texto{font-size:15.5px;font-weight:400;color:var(--suave);margin-top:-8px;white-space:pre-line;overflow-wrap:anywhere}
 #dlg-perg{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain}
@@ -1385,18 +1393,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   .perg-esc button{background:rgba(255,255,255,.04)}
   .perg-esc button[aria-pressed="true"]{border-color:var(--tinta);background:var(--tinta);color:#13253B}
 }
-.aviso.erro{background:var(--erro);color:#fff}
-/* versão nova do app: embaixo — acima da barra de baixo nas telas de navegação e da barra de Salvar nos formulários; o fim
-   da página ganha um espaço do tamanho dele (nada fica preso embaixo); fica por baixo da câmera (30) e das telas por cima (34+) */
-.versao-nova{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border-radius:14px;background:var(--tinta);color:var(--fundo);box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:var(--p7);line-height:1.3}
-.versao-nova[hidden]{display:none}
-body.hub-on .versao-nova{bottom:calc(77px + env(safe-area-inset-bottom,0px))}
-body.form-on .versao-nova{bottom:calc(200px + env(safe-area-inset-bottom,0px))}
-body.versao-on.hub-on main{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
-body.versao-on.form-on main{padding-bottom:calc(280px + env(safe-area-inset-bottom,0px))}
-.versao-nova span{flex:1;min-width:0}
-.versao-nova .btn{width:auto;flex:none;min-height:46px;padding:0 18px;font-size:18px}
-.vn-depois{flex:none;min-height:46px;padding:0 10px;border:0;border-radius:10px;background:none;color:inherit;font-weight:var(--p7);cursor:pointer;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+/* versão nova do app: só uma etiqueta no alto do Início (pedido do Gustavo em 02/01/2027: nunca por cima do que a pessoa está fazendo) */
+.vn-etq{display:flex;align-items:center;gap:7px;width:fit-content;min-height:44px;margin:0 0 10px;padding:0 16px;border:1px solid var(--linha-cartao);border-radius:999px;background:var(--papel);color:var(--tinta);font:inherit;font-size:14.5px;font-weight:var(--p6);cursor:pointer}
+.vn-etq b{color:var(--marinho);text-decoration:underline;text-underline-offset:3px}
+.com-capa .vn-etq{margin:14px 0 0;border-color:rgba(255,255,255,.3);background:rgba(16,34,58,.72);color:#fff}
+.com-capa .vn-etq b{color:#F7B650;text-decoration:none}
 .vn-depois:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
 
 /* câmera em sequência: visual inspirado na câmera do iPhone (amarelo #FFD60A nos itens ativos) */
@@ -1494,12 +1495,7 @@ body.soltando #tela-app::before{content:"Solte aqui para adicionar";position:fix
   .barra{left:var(--lateral)}
   .barra-in,.ld-prog-in{max-width:760px}
   .ld-prog{top:var(--topo-pc);left:var(--lateral)}
-  .aviso{left:calc(var(--lateral) + 24px);right:24px;max-width:760px}
-  .versao-nova{left:calc(var(--lateral) + 24px);right:24px}
-  body.hub-on .versao-nova{bottom:24px}
-  body.versao-on.hub-on main{padding-bottom:100px}
-  body.versao-on.form-on main{padding-bottom:280px}
-  body.hub-on .aviso{bottom:32px}
+  body.logado .aviso{left:calc(var(--lateral) + 24px);right:24px;max-width:min(520px,calc(100% - var(--lateral) - 48px))}
   body.soltando #tela-app::before{left:calc(var(--lateral) + 24px);top:calc(var(--topo-pc) + 24px);bottom:24px;right:24px}
   /* telas do menu: conteúdo até 1080 px, quadrados e listas em colunas */
   body.hub-on main{top:var(--topo-pc);bottom:0;left:var(--lateral);padding:28px max(28px, calc((100% - var(--lateral) - 1080px) / 2)) 48px}
@@ -1593,7 +1589,6 @@ select,textarea{font-family:inherit}              /* as caixas de escolha saíam
 .captura .btn{font-size:15px}
 .prim.falta{background:var(--papel);color:var(--tinta);border:2px solid var(--laranja)}
 /* aviso de "está guardado no celular": não é erro, sai em âmbar */
-.aviso.espera{background:var(--warn-bg);color:var(--warn-tx);border:1.5px solid currentColor}
 /* resposta ao toque (celular): o que é tocado escurece um pouco */
 @media (hover:none){
   .btn:active,.hub-tile:active,.hub-card:active,.hub-linha:active,.cli-ac:active,.os-card:active,.tar-card:active,.fu-card:active,.ag-ev:active,.arq-item:active,.item:active,.cliente:active,.chips button:active,.li-st button:active,.li-foto:active,.li-obs-btn:active,.avcb-qt:active,.avcb-voltar:active,.hub-voltar:active,.trab-voltar:active,.laudo-tipos button:active,.tipos button:active{filter:brightness(.92)}
@@ -1855,7 +1850,6 @@ body.alt-teclas .nav button > .nav-tecla{position:absolute;left:4px;top:50%;z-in
   #progresso{flex-basis:100%;order:-1}
   #btn-salvar{flex:1;min-height:48px}
   body.form-on main{padding-bottom:130px}
-  body.form-on .aviso,body.form-on .versao-nova{bottom:124px}   /* a barra de baixo agora tem uma linha só (73 px; 115 px com a faixa de progresso): os avisos ficam logo acima dela */
   .semfotos:not([hidden]){min-height:200px;display:grid;place-items:center}
   /* atalho do teclado ao lado de Clientes, no menu lateral */
   .nav-atalho{display:inline-block;margin-left:auto;padding:1px 6px;border:1px solid var(--linha);border-radius:6px;font-family:var(--texto-fonte);font-size:12px;font-weight:var(--p7);color:var(--suave)}
@@ -2268,7 +2262,6 @@ span.fu-orc-lin{cursor:default}
   #progresso{flex-basis:100%;order:-1}
   #btn-salvar{flex:1;min-height:52px}
   body.form-on main{padding-bottom:140px}
-  body.form-on .aviso,body.form-on .versao-nova{bottom:130px}
 }
 /* iPhone Duo instalado na tela inicial (html.duo, posto pelo script do <head>): barra de status "black-translucent", o app vai até a
    borda do lado da câmera. O iOS informava 84 px de espaço reservado em cima (a faixa da hora) e o topo ficava alto: no Duo vale 0.
@@ -2289,8 +2282,7 @@ html.duo-col .tela-avcb .avcb-topo,html.duo-col #tela-agenda.como-secao .avcb-to
 html.duo-col .avcb-corpo{padding-right:calc(16px + var(--faixa))}
 html.duo-col .cam,html.duo-col .visor-pdf,html.duo-col dialog{padding-right:var(--faixa)}
 html.duo-col .ld-prog{padding-right:calc(12px + var(--faixa))}
-html.duo-col .aviso{right:calc(18px + var(--faixa))}
-html.duo-col .versao-nova{right:calc(12px + var(--faixa))}
+html.duo-col .aviso{right:calc(12px + var(--faixa));max-width:min(460px,calc(100% - 24px - var(--faixa)))}   /* fora da coluna, onde o iPhone desenha a hora */
 html.duo-col .na-faixa{display:none!important}
 /* botões que ficam no meio da tela e, na coluna do Duo, viram o "+" e o "Voltar" dela (pedido do Gustavo em 01/01/2027: "em Solicitações
    não aparece… aparece um ícone grande no meio da tela"). Tela nova: pôr .cria-duo no botão de criar e .volta-duo no de voltar de dentro
@@ -2322,7 +2314,6 @@ html.duo-alto #duo-faixa .df-cima{top:60px}
 /* abas na coluna (a Apple põe a barra de abas na coluna, embaixo): a barra de baixo some e as telas usam a altura toda */
 html.duo-col .nav{display:none!important}
 html.duo-col body.hub-on .tela-avcb.com-nav{bottom:0}
-html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .df-abas{pointer-events:auto;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:34px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid rgba(19,37,59,.10);box-shadow:0 6px 18px rgba(19,37,59,.16),inset 0 1px 0 rgba(255,255,255,.7)}
 .df-aba{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--suave);cursor:pointer}
 .df-aba svg{width:25px;height:25px}
@@ -2649,8 +2640,6 @@ html.duo-col body.hub-on .versao-nova{bottom:calc(16px + env(safe-area-inset-bot
   html:not(.duo-col) body.hub-on .tela-avcb.com-nav .avcb-corpo,#tela-agenda.como-secao .avcb-corpo{padding-bottom:calc(var(--nav-esp) + 28px)}
   /* lista com-nav à vista: a barra sobe por cima dela; outra tela, o visualizador ou a de assinar por cima cobrem a barra */
   body.hub-on:has(.tela-avcb.com-nav:not([hidden])):not(:has(.tela-avcb:not(.com-nav):not(.como-secao):not([hidden]))):not(:has(.visor-pdf:not([hidden]))) .nav{z-index:36}
-  body.hub-on .versao-nova{bottom:calc(var(--nav-esp) + 12px)}
-  body.versao-on.hub-on main{padding-bottom:calc(var(--nav-esp) + 112px)}
 }
 @media (max-width:359px){.nav{left:7px;right:7px;padding:5px 4px}.nav::before{left:4px;width:calc((100% - 8px) / var(--abas,5))}}   /* celular pequeno: mais largura para os nomes */
 @media (hover:hover) and (pointer:fine) and (max-width:899px){body.hub-on main{bottom:0}}   /* janela estreita no computador: o conteúdo também passa por baixo */
@@ -4058,12 +4047,6 @@ button.sug-foto{cursor:pointer}
 </div>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<!-- versão nova do app publicada: o app instalado no celular fica aberto por dias e não a pegava sozinho -->
-<div class="versao-nova" id="versao-nova" role="status" hidden>
-  <span>Há uma versão nova do app.</span>
-  <button type="button" class="vn-depois" id="versao-depois">Depois</button>
-  <button type="button" class="btn prim" id="versao-atualizar">Atualizar</button>
-</div>
 
 <!-- tema escolhido no app: acerta as logos (<picture>) assim que elas existem, sem esperar o script principal; sem id de propósito -->
 <script>try { aplicarTema(); } catch (e) {}</script>
@@ -4240,6 +4223,14 @@ function erroEmPortugues(msg) {
   const txt = r[1] + (cod ? " (" + cod + ")" : "");
   return inicio ? inicio + txt : txt[0].toUpperCase() + txt.slice(1);
 }
+// sinal do aviso, pelo texto: "…" no fim = andando; particípio ("salvo", "enviada") = deu certo; o resto é informação
+function tipoAviso(msg, erro) {
+  if (erro && erro !== "espera") return "erro";
+  if (erro === "espera") return "espera";
+  if (/…$/.test(msg)) return "andando";
+  if (/^(não|nada|sem|espere|aguarde|escolha|toque|segure|até|este|esta|o|os|a|as|fotos mandadas|termine|chegou|download interrompido|pedido|\d+ pedidos?|fechar)\s/i.test(msg)) return "";
+  return /(ad|[ií]d|salv|abert|pront|pag|dispon[ií]ve)[oail]s?(?![a-zà-ú])/i.test(msg) ? "ok" : "";
+}
 // acao (opcional): { rotulo, fn } vira um botão dentro do aviso (ex.: "Desfazer")
 function aviso(msg, erro = false, acao = null) {
   const el = $("aviso");
@@ -4252,12 +4243,14 @@ function aviso(msg, erro = false, acao = null) {
     b.onclick = ev => { ev.stopPropagation(); fecharAviso(); acao.fn(); };
     el.appendChild(b);
   }
-  el.className = "aviso ver" + (espera ? " espera" : erro ? " erro" : "") + (acao ? " com-acao" : "");
+  const tipo = tipoAviso(String(msg), erro);
+  el.className = "aviso ver" + (tipo ? " " + tipo : "") + (acao ? " com-acao" : "");
   clearTimeout(aviso.t);
-  // fica mais tempo quanto mais comprido (antes: 3 s para qualquer texto); com botão, 8 s
-  aviso.t = setTimeout(fecharAviso, acao ? 8000 : Math.min(12000, Math.max(erro ? 6000 : 3000, 1500 + 60 * String(msg).length)));
+  // fica mais tempo quanto mais comprido; com botão, 8 s; o que deu certo some mais rápido
+  aviso.t = setTimeout(fecharAviso, acao ? 8000 : Math.min(12000, Math.max(erro ? 5000 : tipo === "ok" ? 2200 : 3000, 1200 + 55 * String(msg).length)));
 }
-function fecharAviso() { clearTimeout(aviso.t); $("aviso").className = "aviso"; }
+function fecharAviso() { clearTimeout(aviso.t); $("aviso").classList.remove("ver"); }   // o sinal continua enquanto some
+const fecharAndando = () => { if ($("aviso").classList.contains("andando")) fecharAviso(); };   // "Abrindo…": terminou
 
 // pergunta numa janela do próprio app, com botões que dizem o que fazem ("Sim, cancelar a OS" / "Não, manter a OS").
 // Devolve null (desistiu) ou { valor, campos } (valor = texto do campo opcional; campos = { id: valor } dos campos pedidos em
@@ -6025,8 +6018,7 @@ function irProximoLaudo() {
     const falta = faltaLaudo();
     if (!falta) { aviso(`Tudo preenchido: toque em "${ehInsp() ? "Gerar relatório em PDF" : "Gerar laudo em PDF"}".`); return; }
     alvo = falta.alvo && $(falta.alvo);
-    aviso(falta.texto + ".");
-    if (!alvo) return;
+    if (!alvo) { aviso(falta.texto + "."); return; }
   }
   alvo.scrollIntoView({ behavior: "smooth", block: "center" });
   alvo.classList.add("piscar"); setTimeout(() => alvo.classList.remove("piscar"), 1600);
@@ -7376,11 +7368,7 @@ function fecharCamera(voltar = true) {
   document.body.style.overflow = "";
   travarVertical(true);
   if (voltar && history.state?.cam) history.back();
-  const n = c.fotos.length, soFotos = c.fotos.every(f => !f.type.startsWith("video/"));
-  if (n) {
-    adicionar(c.fotos);
-    aviso(soFotos ? `${n} foto${n > 1 ? "s adicionadas" : " adicionada"}.` : `${n} ${n > 1 ? "itens adicionados" : "vídeo adicionado"}.`);
-  }
+  if (c.fotos.length) adicionar(c.fotos);          // as fotos aparecem na grade: sem aviso
 }
 
 async function alternarLuz() {
@@ -7718,7 +7706,7 @@ async function salvar() {
     if (falta) {
       const alvo = falta.alvo && $(falta.alvo);
       if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.classList.add("piscar"); setTimeout(() => alvo.classList.remove("piscar"), 1600); }
-      aviso(falta.texto + ".");
+      else aviso(falta.texto + ".");           // com o lugar piscando e o botão dizendo o que falta, não repete
       return;
     }
     if (ldOcupado) return;                         // já está gerando ou pausando este laudo
@@ -7751,7 +7739,7 @@ async function salvar() {
       if (falta2) {
         const alvo = falta2.alvo && $(falta2.alvo);
         if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.classList.add("piscar"); setTimeout(() => alvo.classList.remove("piscar"), 1600); }
-        aviso(falta2.texto + ".");
+        else aviso(falta2.texto + ".");
         return;
       }
     }
@@ -7807,9 +7795,10 @@ async function salvar() {
     const piscarAlvo = falta => {
       const alvo = falta.alvo && $(falta.alvo);
       if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.classList.add("piscar"); setTimeout(() => alvo.classList.remove("piscar"), 1600); }
+      else aviso(falta.texto + ".");
     };
     let falta = faltaTrein(), semAssin = null;
-    if (falta && !falta.soAssin) { piscarAlvo(falta); aviso(falta.texto + "."); return; }
+    if (falta && !falta.soAssin) { piscarAlvo(falta); return; }
     if (falta) {                                   // só faltam assinaturas de participantes: exceção, com pergunta e motivo
       const rasc = trein;
       semAssin = await perguntarSemAssin();
@@ -7817,7 +7806,7 @@ async function salvar() {
       if (!semAssin) { piscarAlvo(falta); return; }   // "Voltar e colher as assinaturas"
       if (enviandoFundo) { aviso("Aguarde um instante: o app está enviando os itens da fila. Depois toque de novo."); return; }   // a pergunta pode ficar aberta por minutos
       falta = faltaTrein();
-      if (falta && !falta.soAssin) { piscarAlvo(falta); aviso(falta.texto + "."); return; }
+      if (falta && !falta.soAssin) { piscarAlvo(falta); return; }
       if (!falta) semAssin = null;
       else { semAssin.nomes = trein.part.filter(p => !p.assin).map(p => p.nome); semAssin.n = semAssin.nomes.length; semAssin.total = trein.part.length; }
     }
@@ -7847,7 +7836,7 @@ async function salvar() {
     if (falta) {
       const alvo = falta.alvo && $(falta.alvo);
       if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.classList.add("piscar"); setTimeout(() => alvo.classList.remove("piscar"), 1600); }
-      aviso(falta.texto + ".");
+      else aviso(falta.texto + ".");           // com o lugar piscando e o botão dizendo o que falta, não repete
       return;
     }
     const d = { ...destinoAtual(), data: serv.data };   // o nome do arquivo leva a data do serviço
@@ -8005,6 +7994,7 @@ function verRelatorio() {
 // visualizador genérico (relatórios, laudos e arquivos do cliente): PDF página por página ou imagem, com zoom (− / +)
 let visor = null;                                  // { arquivo, titulo, texto, zoom, pdf, img }
 async function abrirVisor(arquivo, titulo, texto, op = {}) {      // op.pagina: abre já nessa página (busca nas ITs)
+  fecharAndando();
   visor = { arquivo, titulo, texto, zoom: 1, pdf: null, img: null, pagina: op.pagina || null };
   $("visor-titulo").textContent = titulo;
   const pags = $("visor-paginas");
@@ -9859,7 +9849,7 @@ function formEq() {
     if (novo) d[t].push({ ...g, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
     else d[t] = d[t].map(x => x.id === g.id ? g : x);
     salvarB.disabled = true; salvarB.textContent = "Salvando…";
-    try { await gravarEq(eq.cliente, d.ext || [], d.mang || []); eq.editando = null; aviso("Salvo."); }
+    try { await gravarEq(eq.cliente, d.ext || [], d.mang || []); eq.editando = null; }
     catch (e) { aviso(e.message, true); }
     desenharEq();
   };
@@ -9871,7 +9861,7 @@ function formEq() {
       if (!(await confirmarApagar(`Excluir ${descGrupo(t, g)}?`, "", "Excluir", "Manter"))) return;
       const d = JSON.parse(JSON.stringify(eqDados[eq.cliente]));
       d[t] = d[t].filter(x => x.id !== g.id);
-      try { await gravarEq(eq.cliente, d.ext || [], d.mang || []); eq.editando = null; aviso("Excluído."); } catch (e) { aviso(e.message, true); }
+      try { await gravarEq(eq.cliente, d.ext || [], d.mang || []); eq.editando = null; } catch (e) { aviso(e.message, true); }
       desenharEq();
     };
     f.appendChild(rm);
@@ -10295,9 +10285,9 @@ async function alterarOSJa(numero, fn, acao) {
     throw e;
   }
 }
-async function acaoOS(numero, fn, acao, ok) {
+async function acaoOS(numero, fn, acao) {             // a situação nova aparece na própria OS: sem aviso de "deu certo"
   aviso("Salvando…");
-  try { await alterarOS(numero, fn, acao); if (ok) aviso(ok); else fecharAviso(); }
+  try { await alterarOS(numero, fn, acao); fecharAviso(); }
   catch (e) { aviso(e.message, true); }
   desenharOS();
 }
@@ -10580,7 +10570,6 @@ function formOS() {
     criar.disabled = true; criar.textContent = "Criando…";
     try {
       const numero = await criarOS({ cliente: cli, tipo: n.tipo, laudoTipo: n.tipo === "laudo" ? n.laudoTipo : undefined, descricao: (n.descricao || "").trim(), prioridade: n.prioridade, prevista: n.prevista || "", para: n.para || null });
-      aviso(`${numero} criada e enviada para a fila.`);
       osTela.nova = null; osTela.aberta = numero;
     } catch (e) { aviso(e.message, true); criar.disabled = false; criar.textContent = "Criar ordem de serviço"; return; }
     desenharOS();
@@ -10599,7 +10588,6 @@ async function salvarEdicaoOS(n, cli, botao) {
   botao.disabled = true; botao.textContent = "Salvando…";
   try {
     await alterarOS(numero, a => (Object.assign(a, novo), ""), "Editou: " + mudou.join(", "));
-    aviso(`${numero} atualizada.`);
     osTela.nova = null; osTela.aberta = numero;
   } catch (e) { aviso(e.message, true); botao.disabled = false; botao.textContent = "Salvar alterações"; return; }
   desenharOS();
@@ -11371,7 +11359,6 @@ async function mudarValidadePT(sec, item, doc) {
   try {
     await graph(`/drives/${CONFIG.driveId}/items/${doc.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: prefixoPT(doc.info.titulo, doc.info.data, validade) + resto }) });
-    aviso("Validade alterada.");
     recarregarPT(true);
   } catch (e) { aviso("Não foi possível alterar: " + e.message, true); }
 }
@@ -12282,7 +12269,7 @@ async function mudarStatusPCJa(p, status, pedirMotivo, extra, obsPronta = "") { 
   }
   try {
     await gravarStatusPC(p, status, extra, obs);
-    aviso(`Solicitação ${p.numero}: ${ST_PC[status][0].toLowerCase()}.`);
+    fecharAviso();                                 // a situação nova aparece na solicitação
     if (status === "pago" && tipoDe(p) === "reemb") lancarReembolsosPagos();
     atualizarContadores(); desenharPedidos();
     if (extra?.pagamento) sincronizarPedidos();           // mostra o comprovante recém-enviado
@@ -12438,7 +12425,6 @@ function preencherFavoritoPP(origem) {
   gravarRascPC(); desenharNovoPC();
   const v = [...$("pc-novo").querySelectorAll("label.campo")].find(l => l.querySelector("span")?.textContent.startsWith("Valor"))?.querySelector("input");
   if (v) { v.scrollIntoView({ block: "center" }); v.focus(); }
-  aviso(`Dados de ${origem.favorecido} preenchidos. Informe o valor.`);
 }
 function blocoFavoritosPP(f) {
   const recentes = recentesPP();
@@ -12471,11 +12457,9 @@ function alternarFavoritoPP() {
   if (!nome) { aviso("Escreva o favorecido primeiro.", true); return; }
   if (ehFavPP(nome)) {
     favPP.itens = favPP.itens.filter(x => chaveFavPP(x.favorecido) !== chaveFavPP(nome));
-    aviso(`${nome} saiu dos favoritos.`);
   } else {
     const novo = {}; CAMPOS_FAV_PP.forEach(c => { novo[c] = (pcNovo[c] || "").trim(); });
     favPP.itens.push(novo);
-    aviso(`${nome} salvo nos favoritos (com a forma de pagamento, chave/conta, centro de custo e descrição de agora).`);
   }
   favPP.pendente = true; favPP.quando = new Date().toISOString();
   gravarLS("vpx_pp_fav", favPP);
@@ -14419,7 +14403,7 @@ async function salvarEvento(botao) {
     aviso("Não foi possível salvar: " + e.message, true);
     botao.disabled = false; botao.textContent = rot; return;
   }
-  aviso(f.id ? "Compromisso atualizado." : f.conv.length ? `Compromisso criado. Convite enviado para ${f.conv.length} pessoa${f.conv.length > 1 ? "s" : ""}.` : "Compromisso criado na sua agenda.");
+  if (!f.id && f.conv.length) aviso(`Compromisso criado. Convite enviado para ${f.conv.length} pessoa${f.conv.length > 1 ? "s" : ""}.`);
   const dia = f.data;
   fecharFormAgenda();
   await carregarAgenda();
@@ -14449,7 +14433,7 @@ async function cancelarEvento(e) {
     if (err.message !== "sem autorização") aviso("Não foi possível cancelar: " + err.message, true);
     return;
   }
-  aviso(e.conv?.length ? "Compromisso cancelado. Os convidados foram avisados." : "Compromisso cancelado.");
+  if (e.conv?.length) aviso("Compromisso cancelado. Os convidados foram avisados.");
   await carregarAgenda();
   if (!$("tela-inicio").hidden) redesenharInicio();
 }
@@ -15962,7 +15946,6 @@ async function salvarFicha() {
       contatos: contatos.map(x => ({ id: x.id, nome: x.nome, funcao: x.funcao, tel: x.tel && telBR(x.tel), tel2: x.tel2 && telBR(x.tel2), email: x.email, obs: x.obs, principal: !!x.principal })), perfil: limparPerfil(E.perfil) }, fichaTela.base);
     fichaTela.mudou = false;
     sairEdicaoFicha(false);
-    aviso("Ficha salva.");
   } catch (e) {
     console.error(e);
     if (e.conflito && fichaTela?.editando === E) {
@@ -16576,7 +16559,6 @@ function formCorrNf(x) {
     gravarLS("vpx_nf_corr", nfCorr);
     gravarIndiceNf();
     nfTela.corrigir = false; desenharNf(true);
-    aviso("Correção salva.");
   };
   const c = el("button", "btn sec", "Cancelar"); c.type = "button"; c.onclick = () => { nfTela.corrigir = false; desenharNf(true); };
   ac.append(s, c); f.appendChild(ac);
@@ -18326,7 +18308,7 @@ function detalheTar(t) {
   w.appendChild(el("p", "tar-rodape", origemReg(t, "Criada")));
   if (tudo) {
     const x = el("button", "btn sec perigo tar-excluir", "Excluir tarefa"); x.type = "button";
-    x.onclick = async () => { if (!(await confirmarApagar("Excluir esta tarefa?", t.titulo, "Excluir a tarefa", "Manter"))) return; voltarListaTar(); if (await apagarReg(colTar, t.id)) aviso("Tarefa excluída."); };
+    x.onclick = async () => { if (!(await confirmarApagar("Excluir esta tarefa?", t.titulo, "Excluir a tarefa", "Manter"))) return; voltarListaTar(); await apagarReg(colTar, t.id); };
     w.appendChild(x);
   }
   return w;
@@ -18362,7 +18344,6 @@ function formNovaTar() {
       ...(ehOp ? { op: true, grupo: n.grupo || "Geral", ordem: proximaOrdemOp(n.cliente) } : {}) });
     n.criando = false;
     if (!id) { desenharTar(); return; }
-    aviso("Tarefa criada.");
     if (tarTela?.nova === n) { tarTela.nova = null; tarTela.aberta = id; desenharTar(); }
   };
   f.appendChild(criar);
@@ -18771,7 +18752,7 @@ function montarFormTr(r) {
     const ok = novo ? await criarTr(dados, rec) : await mudarReg(colTr, r.id, x => { Object.assign(x, dados); }, "Editou");
     bSalvar.disabled = false; bSalvar.textContent = novo ? "Salvar " + T.nome.toLowerCase() : "Salvar alterações";
     if (!ok) return;
-    aviso(novo && rec.modo ? `${rec.n} lançamentos criados.` : novo ? `${T.nome} salva.` : "Alterações salvas.");
+    if (novo) aviso(rec.modo ? `${rec.n} lançamentos criados.` : `${T.nome} salva.`);   // o novo pode ficar fora do mês e dos filtros da lista
     voltarListaTr();
   };
   det.appendChild(f);
@@ -18812,7 +18793,7 @@ async function excluirTr(id) {
   const r = regsDe(colTr)[id]; if (!r) return;
   const T = TR_TIPO[r.tipo];
   if (!await confirmarApagar(`Excluir esta ${T.nome.toLowerCase()}?`, `${r.desc} · R$ ${moedaBR(+r.valor)}${r.parcela ? ` (parcela ${r.parcela}: as outras parcelas continuam)` : ""}.`, "Sim, excluir", "Não, manter")) return;
-  if (await apagarReg(colTr, id)) { aviso(`${T.nome} excluída.`); voltarListaTr(); }
+  if (await apagarReg(colTr, id)) voltarListaTr();
 }
 async function exportarTr() {
   try {
@@ -19690,7 +19671,6 @@ function montarFormCad() {
       const ok = e._novo ? !!(await criarReg(col, { ...dados, id: (centros ? "cc-" : "pa-") + novoIdReg() })) : await mudarReg(col, e.id, x => { Object.assign(x, dados); }, "Editou");
       bS.disabled = false; bS.textContent = e._novo ? "Salvar" : "Salvar alterações";
       if (!ok) return;
-      aviso(centros ? `Centro de custo ${dados.codigo} salvo.` : `${dados.nome} salvo.`);
       voltarCad();
     };
   }
@@ -19700,7 +19680,7 @@ async function excluirCad(e) {
   const centros = e._aba === "centros", n = centros ? usoCentro(e.codigo) : usoParceiro(e);
   if (n) { aviso(`${centros ? "Este centro de custo" : "Este parceiro"} está em ${n} lançamento(s). Em vez de excluir, marque como Inativo: ele some das listas e continua nos lançamentos.`, true); return; }
   if (!await confirmarApagar(centros ? `Excluir o centro de custo ${e.codigo}?` : `Excluir ${e.nome}?`, "Sai do cadastro para todos.", "Sim, excluir", "Não, manter")) return;
-  if (await apagarReg(centros ? colCc : colPa, e.id)) { aviso("Excluído do cadastro."); voltarCad(); }
+  if (await apagarReg(centros ? colCc : colPa, e.id)) voltarCad();
 }
 // solicitação de pagamento: escolher um parceiro do cadastro preenche CPF/CNPJ e os dados para pagar
 function ligarParceiroPC(inp) {
@@ -19721,7 +19701,6 @@ function ligarParceiroPC(inp) {
     if (p.pix) { pcNovo.forma = "PIX"; pcNovo.pix = p.pix; }
     else if (p.banco || p.conta) { pcNovo.forma = "Transferência"; pcNovo.banco = p.banco || ""; pcNovo.agencia = p.agencia || ""; pcNovo.contaBanco = p.conta || ""; }
     gravarRascPC(); desenharNovoPC();
-    aviso(`Dados de ${p.nome} preenchidos pelo cadastro de parceiros.`);
   });
 }
 /* Contas a pagar e receber (pedido do Gustavo em 13/11/2026: "implemente agora o contas a pagar/receber", como no Fin365).
@@ -20569,7 +20548,7 @@ function detalheFu(o) {
   const lg = el("div", "fu-ligacao");
   for (const [rot, sit] of [["Não atendeu", "Não atendeu"], ["Ligar de novo", "Ligar novamente"], ["Atendeu", "Atendeu"]]) {
     const b = el("button", "", rot); b.type = "button";
-    b.onclick = () => { registrarContatoFu(o.id, "Ligação: " + sit.toLowerCase(), sit); aviso("Ligação registrada."); };
+    b.onclick = () => { registrarContatoFu(o.id, "Ligação: " + sit.toLowerCase(), sit); };
     lg.appendChild(b);
   }
   w.appendChild(lg);
@@ -20609,7 +20588,7 @@ function detalheFu(o) {
   const x = el("button", "btn sec perigo tar-excluir", "Excluir oportunidade"); x.type = "button";
   x.onclick = async () => {
     if (!(await confirmarApagar(`Excluir a oportunidade "${o.nome}"?`, "Para tirar da lista sem apagar, mude a etapa para Perdido ou Não qualificado.", "Excluir a oportunidade", "Manter"))) return;
-    voltarListaFu(); if (await apagarReg(colFu, o.id)) aviso("Oportunidade excluída.");
+    voltarListaFu(); await apagarReg(colFu, o.id);
   };
   w.appendChild(x);
   return w;
@@ -20670,7 +20649,6 @@ function formNovaFu() {
     const id = await criarReg(colFu, reg);
     n.criando = false;
     if (!id) { desenharFunil(); return; }
-    aviso("Oportunidade criada.");
     if (fuTela?.nova === n) { fuTela.nova = null; fuTela.aberta = id; desenharFunil(); }
   };
   f.appendChild(criar);
@@ -20849,10 +20827,12 @@ function listaResolver() {
   it.sort((a, b) => a.r - b.r).slice(0, 5).forEach(x => { const b = linha(x.ico, x.t, x.sub, x.fn); if (x.q[0]) b.appendChild(el("span", "quando " + x.q[1], x.q[0])); l.appendChild(b); });
   return l;
 }
+let versaoNova = false;                            // há versão nova publicada (verVersao)
 function desenharInicio() {
   const t = $("tela-inicio"); t.innerHTML = "";
   t.classList.toggle("com-capa", !computador.matches);
   if (!computador.matches) { fotoCapa(); const g = el("img", "capa-logo"); g.src = "logo-branco.png"; g.alt = "VPX Engenharia"; t.appendChild(g); }
+  if (versaoNova) { const v = el("button", "vn-etq"); v.type = "button"; v.append("Versão nova do app · ", el("b", "", "Atualizar")); v.onclick = atualizarApp; t.appendChild(v); }
   const h = new Date().getHours(), nome = meuPerfil().chamar || (conta?.name || "").split(/\s+/)[0];   // "Como prefere ser chamado(a)" de Meu perfil
   { const s = el("p", "hub-saud com-av"); s.appendChild(el("span", "", `${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}${nome ? ", " + nome : ""}`));
     const b = el("button", "saud-av"); b.type = "button"; b.setAttribute("aria-label", "Meu perfil"); b.appendChild(avatar(40)); b.onclick = abrirPerfil;   // celular: a foto abre Meu perfil (no computador fica no pé do menu)
@@ -21961,7 +21941,6 @@ function alternarTema() {
     desenharMais();
     if (tinhaFoco) [...$("tela-mais").querySelectorAll("button")].find(b => /^Modo (dia|noturno)/.test(b.textContent.trim()))?.focus({ preventScroll: true });
   }
-  aviso(novo === "escuro" ? "Modo noturno ligado." : "Modo dia ligado.");
 }
 temaDoAparelho.addEventListener?.("change", () => { pintarBotaoTema(); if (secao === "mais" && conta) desenharMais(); });
 aplicarTema(); pintarBotaoTema();                  // de novo com a página inteira montada (as logos ainda não existiam lá em cima)
@@ -22233,7 +22212,7 @@ async function trocarFotoPerfil(arq) {
 }
 async function reenquadrarFoto(url) {
   const r = await ajustarFoto(await fotoParaCanvas(url)); if (!r) return;
-  mudarPerfil({ foto: r.foto }); if (!$("tela-perfil").hidden) desenharPerfil(); aviso("Foto atualizada.");
+  mudarPerfil({ foto: r.foto }); if (!$("tela-perfil").hidden) desenharPerfil();
   bdTx("readwrite", (i, a) => a.put({ email: emailDe(), foto: r.foto, orig: r.orig }, FOTO_ORIG)).catch(() => {});   // sem espaço: só não dá para reenquadrar a partir da inteira
 }
 async function ajustarFotoPerfil() {               // reenquadra a foto que já está no perfil (sem a inteira neste aparelho, usa a salva)
@@ -22342,7 +22321,6 @@ function desenharPerfil() {
   c.appendChild(el("p", "laudo-dica", "Assine uma vez aqui e, nos laudos, inspeções, treinamentos e relatórios de serviço, toque em \"Usar a minha assinatura salva\". Fica guardada só neste aparelho."));
   c.appendChild(caixaAssinatura({ rotulo: "Assinatura salva", id: "pf-assin", nome: nomeColaborador(), valor: minhaAssinatura(), aoMudar: url => {
     if (url) gravarLS("vpx_minha_assin", { email: emailDe(), url }); else try { localStorage.removeItem("vpx_minha_assin"); } catch {}
-    aviso(url ? "Assinatura salva neste aparelho." : "Assinatura apagada deste aparelho.");
   } }));
 
   // preferências
@@ -24997,7 +24975,7 @@ async function statusAv(p, status) {
   try {
     const x = await avApi(`/api/pesquisas/${encodeURIComponent(p.id)}/status`, { method: "POST", json: { status } });
     if (x?.pesquisa?.id) { avDados.pesq[x.pesquisa.id] = x.pesquisa; gravarAv(); }
-    aviso(status === "aberta" ? "A pesquisa voltou a aceitar respostas." : "Respostas encerradas."); desenharAv(true);
+    desenharAv(true);
   } catch (e) { aviso("Não foi possível mudar: " + e.message, true); }
 }
 const podeExcluirAv = p => p.pend ? (p.criado_por || "").toLowerCase() === emailDe() || ehAdminFixo() : ehAdminFixo() || ((p.criado_por || "").toLowerCase() === emailDe() && !(p.n_respostas || 0));
@@ -25006,7 +24984,7 @@ async function excluirAv(p) {
   if (!(await confirmarApagar("Excluir esta pesquisa?", `"${p.titulo}"${p.cliente ? " - " + p.cliente : ""}${n ? `, com ${n} resposta${n === 1 ? "" : "s"}` : ""}. O link deixa de funcionar e as respostas são apagadas. Não dá para desfazer.`, "Excluir a pesquisa", "Voltar"))) return;
   if (p.pend && !avDados.pesq[p.id]) {
     gravarPendAv(pendAv().filter(x => x.id !== p.id));
-    avExcluidasAqui.add(p.id); voltarListaAv(); aviso("Pesquisa excluída."); aoMudarAv(true); return;
+    avExcluidasAqui.add(p.id); voltarListaAv(); aoMudarAv(true); return;
   }
   try {
     await avApi(`/api/pesquisas/${encodeURIComponent(p.id)}/excluir`, { method: "POST", json: {} });
@@ -25017,7 +24995,7 @@ async function excluirAv(p) {
   for (const [rid, r] of Object.entries(avDados.resp)) if (r.pesquisa_id === p.id) delete avDados.resp[rid];
   gravarPendAv(pendAv().filter(x => x.id !== p.id)); gravarAv();
   if (aberta) voltarListaAv();
-  aviso("Pesquisa excluída."); aoMudarAv(true);
+  aoMudarAv(true);
 }
 const valorRespAv = (q, x, r) => {
   if (x.tipo === "texto") return (r.textos?.[x.id] || "").trim();
@@ -25206,7 +25184,7 @@ function criarDoFormAv() {
   avTela.novo = null; avTela.det = p.id; avTela.abertas = new Set();
   desenharAv(true);
   $("tela-av").querySelector(".avcb-corpo").scrollTop = 0;
-  aviso(p.pend && !navigator.onLine ? "Pesquisa criada. Sem internet: ela vai ao serviço quando o sinal voltar." : "Pesquisa criada.");
+  if (p.pend && !navigator.onLine) aviso("Pesquisa criada. Sem internet: ela vai ao serviço quando o sinal voltar.");
 }
 
 /* ---------- ligações da tela ---------- */
@@ -28702,7 +28680,7 @@ setInterval(tentarPendentes, 60000);
 // resolvido), ao voltar para o app, quando a internet volta e a cada 30 min.
 // Versão nova: recarrega sozinho só na tela de entrada, ou quando o app acabou de abrir / a pessoa volta depois de 3 min
 // fora e está no Início, em Registros ou no Mais, sem nada aberto nem em andamento, sem nada sendo salvo e sem mexer no app
-// há 20 s (no máximo 1× a cada 10 min). Senão mostra embaixo "Há uma versão nova do app" com "Atualizar".
+// há 20 s (no máximo 1× a cada 10 min). Senão, uma etiqueta "Versão nova do app · Atualizar" só no alto do Início.
 function dataDoc(s) {                              // "11/07/2026 03:25:36" (hora local) → milissegundos
   const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/.exec(s || "");
   return m ? new Date(+m[3], m[1] - 1, +m[2], +m[4], +m[5], +m[6]).getTime() : 0;
@@ -28737,9 +28715,10 @@ function podeRecarregar() {                        // recarregar sem perguntar
   if (salvandoAlgo() || trabalhoAberto()) return false;
   return ["inicio", "reg", "mais"].includes(secao) && !$(TELA_SECAO[secao]).hidden && Date.now() - ultimoToque > 20000;
 }
-function verVersao(on) {                           // o aviso embaixo e, no fim da página, um espaço do tamanho dele
-  $("versao-nova").hidden = !on;
-  document.body.classList.toggle("versao-on", on);
+function verVersao(on) {                           // liga a etiqueta "Versão nova do app · Atualizar" no alto do Início (o único lugar dela)
+  if (versaoNova === on) return;
+  versaoNova = on;
+  if (secao === "inicio") redesenharInicio();
 }
 function recarregarApp() {
   try { sessionStorage.setItem("vpx_recarregou", String(Date.now())); } catch {}
@@ -28763,15 +28742,14 @@ async function conferirVersao(sozinho) {          // sozinho: pode recarregar se
     let desde = Infinity;                          // recarregou por versão nova há pouco (a página pode ter vindo da cópia)
     try { const q = Number(sessionStorage.getItem("vpx_recarregou")); if (q) desde = Date.now() - q; } catch {}
     if (sozinho && desde > 600000 && podeRecarregar()) { recarregarApp(); return; }
-    if (!cam && !document.body.classList.contains("entrada-on")) verVersao(true);   // na entrada o aviso cobriria o "Entrar"
+    verVersao(true);
   } catch {} finally { conferirVersao.rodando = false; }
 }
-$("versao-atualizar").onclick = () => {
+function atualizarApp() {
   if (salvandoAlgo()) { aviso("Espere terminar de enviar e salvar para atualizar o app."); return; }
   if (trabalhoAberto() && !confirm("Atualizar o app agora?\n\nO app vai recarregar. Se estiver preenchendo algo, termine antes.")) return;
   recarregarApp();
-};
-$("versao-depois").onclick = () => verVersao(false);
+}
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { versaoApp.saiu = Date.now(); return; }
   const fora = versaoApp.saiu ? Date.now() - versaoApp.saiu : 0;
