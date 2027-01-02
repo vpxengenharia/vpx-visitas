@@ -2295,6 +2295,11 @@ html.duo-col .ld-prog{padding-right:calc(12px + var(--faixa))}
 html.duo-col .aviso{right:calc(18px + var(--faixa))}
 html.duo-col .versao-nova{right:calc(12px + var(--faixa))}
 html.duo-col .na-faixa{display:none!important}
+/* botões que ficam no meio da tela e, na coluna do Duo, viram o "+" e o "Voltar" dela (pedido do Gustavo em 01/01/2027: "em Solicitações
+   não aparece… aparece um ícone grande no meio da tela"). Tela nova: pôr .cria-duo no botão de criar e .volta-duo no de voltar de dentro
+   (.df-medir: posta por um instante para saber se o botão estaria à vista) */
+html.duo-col .cria-duo:not(.df-medir),html.duo-col .volta-duo:not(.df-medir){display:none!important}
+html.duo-col #os-corpo .hub-voltar{display:none}   /* OS nova: o "‹ Ordens" da coluna já faz o mesmo */
 #duo-faixa{display:none}
 html.duo-col #duo-faixa{display:block;position:fixed;top:0;right:0;bottom:0;width:var(--faixa);z-index:36;pointer-events:none}
 #duo-faixa .df-grupo{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -3270,7 +3275,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
       </button>
       <a class="btn sec" id="ok-link" target="_blank" rel="noopener">Abrir pasta no OneDrive</a>
       <button class="btn prim" id="btn-nova">Nova visita</button>
-      <button class="btn sec" id="ok-inicio">‹ Voltar</button>
+      <button class="btn sec volta-duo" id="ok-inicio">‹ Voltar</button>
     </div>
   </section>
 
@@ -3519,7 +3524,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   <div class="avcb-corpo">
     <div id="pc-topo-lista">
       <div class="abas pc-tipos" id="pc-tipos" role="tablist"><button role="tab" data-t="compra" aria-selected="true">Compra</button><button role="tab" data-t="pag" aria-selected="false">Pagamento</button><button role="tab" data-t="reemb" aria-selected="false">Reembolso</button></div>
-      <button class="btn prim" id="pc-novo-btn">+ Nova solicitação</button>
+      <button class="btn prim cria-duo" id="pc-novo-btn">+ Nova solicitação</button>
       <input class="avcb-busca" id="pc-busca" type="search" placeholder="Buscar solicitação" aria-label="Buscar por favorecido, item, centro de custo, solicitante, valor ou número" autocomplete="off" style="margin:12px 0 0">
       <div class="chips avcb-filtro" id="pc-filtro" style="margin-top:12px" role="group" aria-label="Situação das solicitações"></div>
       <p class="orc-resumo" id="pc-resumo"></p>
@@ -3539,7 +3544,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   <div class="avcb-corpo">
     <div id="tr-lista-w">
       <div class="abas pc-tipos" id="tr-tipos" role="tablist"><button role="tab" data-t="desp" aria-selected="true">Despesas</button><button role="tab" data-t="rec" aria-selected="false">Receitas</button></div>
-      <button class="btn prim" id="tr-novo" type="button">+ Nova despesa</button>
+      <button class="btn prim cria-duo" id="tr-novo" type="button">+ Nova despesa</button>
       <div class="orc-filtros tr-filtros">
         <input class="avcb-busca" id="tr-busca" type="search" placeholder="Buscar" aria-label="Buscar por descrição, parceiro, categoria, centro de custo, valor ou data" autocomplete="off">
       </div><!-- ano, mês, parceiro, categoria, centro e situação: no título das colunas da tabela (14/11/2026) -->
@@ -3554,7 +3559,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
     <!-- contas a pagar e receber (13/11/2026): as transações pendentes, por vencimento -->
     <div id="cp-w" hidden>
       <div class="chips" id="cp-tipo" role="group" aria-label="A pagar ou a receber"></div>
-      <div class="cp-novos"><button class="btn prim" id="cp-novo-pagar" type="button">+ Conta a pagar</button><button class="btn prim" id="cp-novo-receber" type="button">+ Conta a receber</button></div>
+      <div class="cp-novos"><button class="btn prim cria-duo" id="cp-novo-pagar" type="button">+ Conta a pagar</button><button class="btn prim cria-duo" id="cp-novo-receber" type="button">+ Conta a receber</button></div>
       <div class="orc-filtros tr-filtros cp-filtros">
         <input class="avcb-busca" id="cp-busca" type="search" placeholder="Buscar" aria-label="Buscar por descrição, parceiro, categoria, centro de custo, valor ou data" autocomplete="off">
       </div><!-- período, vencimento, parceiro, categoria e centro: no título das colunas da tabela (14/11/2026) -->
@@ -3658,7 +3663,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   <div class="avcb-topo"><button class="avcb-voltar" id="nf-voltar">‹ Voltar</button><strong id="nf-titulo">Notas fiscais</strong></div>
   <div class="avcb-corpo">
     <div id="nf-lista-tela">
-      <button class="btn prim" id="nf-nova" type="button">+ Nova nota fiscal</button>
+      <button class="btn prim cria-duo" id="nf-nova" type="button">+ Nova nota fiscal</button>
       <div class="orc-filtros nf-filtros">
         <input class="avcb-busca" id="nf-busca" type="search" placeholder="Buscar número, cliente ou valor" aria-label="Buscar por número, cliente, CNPJ ou valor" autocomplete="off">
       </div>
@@ -10233,7 +10238,7 @@ function desenharOS() {
   $("os-titulo").textContent = osTela.nova ? (osTela.nova.editando ? "Editar " + osTela.nova.editando : "Nova ordem de serviço") : osTela.aberta || "Ordens de serviço";
   if (osTela.nova) { c.appendChild(formOS()); return; }
   if (osTela.aberta) { c.appendChild(detalheOS(osDados[osTela.aberta])); return; }
-  if (pode("osCriar")) { const n = el("button", "btn prim", "+ Nova ordem de serviço"); n.type = "button"; n.style.marginBottom = "12px"; n.onclick = () => { guardarRol("tela-os"); osTela.nova = {}; desenharOS(); $("os-corpo").scrollTop = 0; }; c.appendChild(n); }
+  if (pode("osCriar")) { const n = el("button", "btn prim cria-duo", "+ Nova ordem de serviço"); n.type = "button"; n.style.marginBottom = "12px"; n.onclick = () => { guardarRol("tela-os"); osTela.nova = {}; desenharOS(); $("os-corpo").scrollTop = 0; }; c.appendChild(n); }
   const filtros = [["fila", "Fila"], ["minhas", "Minhas"], ["andamento", "Em andamento"], ["concluidas", "Concluídas"]];
   const ch = el("div", "chips avcb-filtro");
   const contar = f => listaOS().filter(filtroOS(f)).length;
@@ -11954,7 +11959,7 @@ const dadosPag = p => p.forma === "PIX" ? `Chave PIX: ${p.pix || "-"}` : p.forma
 function desenharDetalhePC(p) {
   const det = $("pc-detalhe"), pag = ehPagT(tipoDe(p));
   det.innerHTML = "";
-  const voltar = el("button", "laudo-link", "‹ Todas as solicitações"); voltar.type = "button";
+  const voltar = el("button", "laudo-link volta-duo", "‹ Todas as solicitações"); voltar.type = "button";
   voltar.onclick = () => { pcAberto = null; desenharPedidos(); reporRol("tela-pc"); };
   det.appendChild(voltar);
   const [rot, cls] = ST_PC[p.status] || [p.status, ""];
@@ -12324,7 +12329,7 @@ function desenharNovoPC() {
   const f = $("pc-novo"); f.innerHTML = "";
   if (pcNovo.tipo === "reemb") { desenharNovoReemb(f); return; }
   const pag = pcNovo.tipo === "pag";
-  const voltar = el("button", "laudo-link", "‹ Cancelar"); voltar.type = "button"; voltar.onclick = fecharNovoPC;
+  const voltar = el("button", "laudo-link volta-duo", "‹ Cancelar"); voltar.type = "button"; voltar.onclick = fecharNovoPC;
   f.append(voltar, el("h2", "secao", pag ? "Nova solicitação de pagamento" : "Nova solicitação de compra"));
   if (pag) blocoFavoritosPP(f);
   campoCentroPC(f);
@@ -12403,7 +12408,7 @@ const pixReemb = () => lerLS("vpx_reemb_pix", "") || meusPedidos().filter(p => t
 const novoReemb = () => ({ tipo: "reemb", centro: "", centroDesc: "", favorecido: nomeColaborador(), descricao: "", valor: "", dataGasto: dataISO(), forma: "PIX", pix: pixReemb(), urgencia: "Normal" });
 function desenharNovoReemb(f) {
   pcNovo.favorecido = nomeColaborador();
-  const voltar = el("button", "laudo-link", "‹ Cancelar"); voltar.type = "button"; voltar.onclick = fecharNovoPC;
+  const voltar = el("button", "laudo-link volta-duo", "‹ Cancelar"); voltar.type = "button"; voltar.onclick = fecharNovoPC;
   f.append(voltar, el("h2", "secao", "Nova solicitação de reembolso"), el("p", "laudo-dica", "Para um gasto da empresa que você pagou do próprio bolso. Depois de aprovado, quem paga faz o PIX para você."));
   textoPC(f, "O que foi gasto *", "descricao", { dica: "Ex.: Almoço da equipe na obra, combustível, material" });
   textoPC(f, "Valor (R$) *", "valor", { num: true, dica: "Ex.: 150,00" });
@@ -14045,7 +14050,7 @@ async function carregarDiretorioVPX() {
 function desenharFormAgenda() {
   const f = agForm, c = $("agenda-form");
   c.innerHTML = "";
-  const v = el("button", "hub-voltar", "‹ Cancelar"); v.type = "button"; v.onclick = () => fecharFormAgenda(); c.appendChild(v);
+  const v = el("button", "hub-voltar volta-duo", "‹ Cancelar"); v.type = "button"; v.onclick = () => fecharFormAgenda(); c.appendChild(v);
   c.appendChild(el("h2", "secao", f.id ? "Editar compromisso" : f.dup ? "Duplicar compromisso" : "Novo compromisso"));
   if (f.dup) c.appendChild(el("p", "laudo-dica", `Cópia de "${f.dup}". Escolha a data do novo compromisso e confira o resto.`));
   const campo = (rot, tag, chave, op = {}) => {
@@ -14535,7 +14540,7 @@ function desenharModulo() {
   const m = modAtual, info = MOD_INFO[m], t = $("tela-mod"); t.innerHTML = "";
   const v = el("button", "hub-voltar", "‹ Operacional"); v.type = "button"; v.onclick = () => history.state?.sub ? voltarSub() : irPara("reg");
   { const h = el("h1", "hub-tit"); h.append(icCaixa(info.ico), info.tit); t.append(v, h); }
-  const n = el("button", "btn prim", "+ " + info.novo); n.type = "button"; n.style.marginBottom = "14px"; n.onclick = () => novoDoModulo(m);
+  const n = el("button", "btn prim cria-duo", "+ " + info.novo); n.type = "button"; n.style.marginBottom = "14px"; n.onclick = () => novoDoModulo(m);
   t.appendChild(n);
   if (m === "trein" && podeVerAv()) {              // avaliações dos treinamentos pelos clientes (26/11/2026)
     const l = el("div", "hub-lista"), ps = listaAv(), nr = ps.reduce((x, p) => x + nRespAv(p), 0);
@@ -18476,7 +18481,7 @@ function voltarListaTr() {
 function montarFormTr(r) {
   const det = $("tr-det"); det.innerHTML = "";
   const T = TR_TIPO[r.tipo], novo = !r.id;
-  const voltar = el("button", "laudo-link", "‹ " + (trTela.modo === "contas" ? "Contas a pagar e receber" : trTela.modo === "fluxo" ? "Fluxo de caixa" : T.plural)); voltar.type = "button"; voltar.onclick = voltarListaTr;
+  const voltar = el("button", "laudo-link volta-duo", "‹ " + (trTela.modo === "contas" ? "Contas a pagar e receber" : trTela.modo === "fluxo" ? "Fluxo de caixa" : T.plural)); voltar.type = "button"; voltar.onclick = voltarListaTr;
   det.appendChild(voltar);
   const h = el("h2", "secao", novo ? T.nova : T.nome);
   det.appendChild(h);
@@ -19251,7 +19256,7 @@ function desenharCad() {
   }
   w.appendChild(ab);
   const centros = C.aba === "centros", pode = podeTrans();
-  if (pode) { const nv = el("button", "btn prim", centros ? "+ Novo centro de custo" : "+ Novo parceiro"); nv.type = "button"; nv.onclick = () => abrirFormCad(null); w.appendChild(nv); }
+  if (pode) { const nv = el("button", "btn prim cria-duo", centros ? "+ Novo centro de custo" : "+ Novo parceiro"); nv.type = "button"; nv.onclick = () => abrirFormCad(null); w.appendChild(nv); }
   const filtros = el("div", "orc-filtros cad-filtros");
   const busca = document.createElement("input"); busca.type = "search"; busca.className = "avcb-busca"; busca.id = "cad-busca"; busca.placeholder = "Buscar"; busca.autocomplete = "off";
   busca.setAttribute("aria-label", centros ? "Buscar por código, descrição ou cliente" : "Buscar por nome, fantasia, CPF/CNPJ, telefone, e-mail ou cidade");
@@ -19421,7 +19426,7 @@ function voltarCad() {
 function montarFormCad() {
   const C = trTela.cad, e = C.edit, w = $("cad-w"), centros = e._aba === "centros", pode = podeTrans();
   w.innerHTML = "";
-  const v = el("button", "laudo-link", "‹ " + (centros ? "Centros de custo" : "Parceiros")); v.type = "button"; v.onclick = voltarCad; w.appendChild(v);
+  const v = el("button", "laudo-link volta-duo", "‹ " + (centros ? "Centros de custo" : "Parceiros")); v.type = "button"; v.onclick = voltarCad; w.appendChild(v);
   w.appendChild(el("h2", "secao", e._novo ? (centros ? "Novo centro de custo" : "Novo parceiro") : (centros ? "Centro de custo " + e.codigo : e.nome)));
   const f = el("form", "tr-form cad-form"); f.noValidate = true;
   const campo = (rot, x) => { const l = el("label", "campo"); l.appendChild(el("span", "", rot)); l.appendChild(x); return l; };
@@ -27174,37 +27179,53 @@ function pintarFaixaDuo() {
   const visivel = e => {
     if (!e || !e.isConnected) return false;
     const tinha = e.classList.contains("na-faixa"); if (tinha) e.classList.remove("na-faixa");
-    const ok = e.getClientRects().length > 0; if (tinha) e.classList.add("na-faixa");
+    e.classList.add("df-medir");
+    const ok = e.getClientRects().length > 0; e.classList.remove("df-medir"); if (tinha) e.classList.add("na-faixa");
     return ok;
   };
-  let voltar = null, novo = null;
+  let voltar = null, novo = null, novos = [], outro = null;   // outro: o "‹ Voltar" do topo quando quem vale é o de dentro; novos: mais de um botão de criar na tela (Contas: a pagar e a receber) = o "+" abre um menu
   const porCima = !$("cam").hidden || !$("visor-pdf").hidden;      // câmera e visualizador cobrem a tela inteira: coluna vazia
   if (!porCima) {
-    const meio = document.elementFromPoint(Math.max(1, (innerWidth - f.offsetWidth) / 2), innerHeight / 2);   // a tela que está de fato à vista no meio
+    const meio = document.elementsFromPoint(Math.max(1, (innerWidth - f.offsetWidth) / 2), innerHeight / 2).find(x => !x.closest("#menu-op, .aviso, #gesto-voltar"));   // a tela que está de fato à vista no meio
     const t = meio?.closest(".tela-avcb") || null;
     if (t) {
       const topo = t.querySelector(":scope > .avcb-topo");
       voltar = topo ? [...topo.querySelectorAll(".avcb-voltar:not(.agenda-hoje)")].find(visivel) || null : null;
-      novo = topo ? [...topo.querySelectorAll(".ag-novo")].find(visivel) || null : null;
+      const dentro = [...t.querySelectorAll(".volta-duo")].find(visivel);
+      if (dentro) { outro = voltar; voltar = dentro; }   // detalhe ou formulário dentro da tela: volta um passo só
+      novos = topo ? [...topo.querySelectorAll(".ag-novo")].filter(visivel) : [];
+      if (!novos.length) novos = [...t.querySelectorAll(".cria-duo")].filter(visivel);
     } else if (document.body.classList.contains("form-on")) voltar = visivel($("trab-voltar")) ? $("trab-voltar") : null;
-    else voltar = [...document.querySelectorAll("main .hub-voltar")].find(visivel) || null;
+    else {
+      voltar = [...document.querySelectorAll("main .hub-voltar, main .volta-duo")].find(visivel) || null;   // .volta-duo: o "‹ Voltar" da tela de sucesso
+      novos = [...document.querySelectorAll("main .cria-duo")].filter(visivel);
+    }
+    novo = novos[0] || null;
   }
   const rot = e => e ? (e.getAttribute("aria-label") || e.textContent).replace(/[‹+]/g, "").trim() : "";
   // abas: os botões da barra de baixo do celular (a barra some na coluna), quando ela estaria à vista
   const abas = !porCima && !$("nav").hidden ? [...$("nav").children].filter(b => b.tagName === "BUTTON" && !b.hidden && !b.classList.contains("so-pc") && (b.dataset.s || b.dataset.acao)) : [];
   const qtdDe = b => { const q = b.querySelector(".avcb-qtd:not([hidden])"); return q ? q.textContent.trim() : ""; };
   const nomeDe = b => (b.querySelector(".nav-rot")?.textContent || [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("")).trim();   // o nome fica na span.nav-rot (montarSubmenusNav)
-  const assin = [voltar, novo].map(e => e ? rot(e) : "-").join("|") + "#" + abas.map(b => nomeDe(b) + ":" + (b.getAttribute("aria-current") || "") + ":" + qtdDe(b)).join(",");
+  const assin = [voltar, ...(novos.length ? novos : [null])].map(e => e ? rot(e) : "-").join("|") + "#" + abas.map(b => nomeDe(b) + ":" + (b.getAttribute("aria-current") || "") + ":" + qtdDe(b)).join(",");
+  if (outro) outro.classList.add("na-faixa");
   if (pintarFaixaDuo.v === voltar && pintarFaixaDuo.n === novo && pintarFaixaDuo.assin === assin) return;
-  for (const e of document.querySelectorAll(".na-faixa")) if (e !== voltar && e !== novo) e.classList.remove("na-faixa");
+  for (const e of document.querySelectorAll(".na-faixa")) if (e !== voltar && e !== novo && e !== outro) e.classList.remove("na-faixa");
   pintarFaixaDuo.v = voltar; pintarFaixaDuo.n = novo; pintarFaixaDuo.assin = assin;
   const [cima, baixo] = f.children; cima.innerHTML = ""; baixo.innerHTML = "";
   const copia = (orig, cls, desenho, onde) => {
     const b = el("button", "df-btn " + cls); b.type = "button";
-    const r = rot(orig) || (cls === "df-novo" ? "Novo" : "Voltar");
+    const varios = cls === "df-novo" && novos.length > 1;
+    const r = varios ? "Criar" : rot(orig) || (cls === "df-novo" ? "Novo" : "Voltar");
     b.setAttribute("aria-label", cls === "df-voltar" ? "Voltar: " + r : r); b.title = r;
     b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${desenho}"/></svg>`;
-    b.onclick = () => orig.click();
+    b.onclick = () => {
+      if (!varios) { orig.click(); return; }
+      const lista = novos;                         // os botões originais, na ordem da tela
+      menuOpcoes(b, lista.map((x, i) => [String(i), rot(x)]), null, v => lista[+v].click());
+      const m = $("menu-op"), q = b.getBoundingClientRect(); m.classList.add("menu-aba");
+      m.style.left = Math.max(8, q.left - m.offsetWidth - 10) + "px"; m.style.top = Math.max(8, Math.min(q.top, innerHeight - m.offsetHeight - 8)) + "px";   // ao lado do "+", fora da coluna
+    };
     onde.appendChild(b); orig.classList.add("na-faixa");
   };
   if (voltar) copia(voltar, "df-voltar", "M15 5l-7 7 7 7", cima);
