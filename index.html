@@ -3209,25 +3209,17 @@ button.pg-row,label.pg-row,button.pg-li,a.pg-li,label.pg-li{cursor:pointer}
 .pg-row small .urg{color:var(--crit-tx);font-weight:var(--p7)}
 .pg-row input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--laranja)}
 .pg-row.pc-marcada{background:rgba(235,157,43,.14)}
-/* marcar várias: botão à vista (antes era só uma palavra no canto e passava despercebido) e as ações numa linha só */
-.pg-selb{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px 0 10px;border:0;border-radius:999px;background:var(--pg-tinta);color:var(--tinta);font:inherit;font-size:14.5px;font-weight:var(--p6);white-space:nowrap;cursor:pointer;transition:background-color .15s,transform .12s}
-.pg-selb .ic{width:18px;height:18px}
-.pg-selb[aria-pressed="true"]{padding:0 12px}
-.pg-selb::after,.pg-l #pc-filtro button::after{content:"";position:absolute;inset:-5px 0}   /* o dedo continua com 44 px */
 button.pg-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* Solicitações mais leves (pedido do Gustavo em 02/01/2027: "mais clean, mais fluida… os botões muito grosseiros"): filtros sem caixa, marcação em
    círculo no lugar da bolinha da pessoa (nada anda de lado), ações numa barra de vidro que flutua e perguntas com os dois botões lado a lado */
 :root{--pg-tinta:rgba(28,60,97,.08);--pg-marca:#1C3C61;--pg-certo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.6 3.7 3.7 7.3-7.8'/%3E%3C/svg%3E")}
 @media (prefers-color-scheme:dark){:root{--pg-tinta:rgba(255,255,255,.1);--pg-marca:#E8EDF4;--pg-certo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313253B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.6 3.7 3.7 7.3-7.8'/%3E%3C/svg%3E")}}
 .pg-l #pc-filtro{gap:4px;margin-bottom:12px}
+.pg-l #pc-filtro button::after{content:"";position:absolute;inset:-5px 0}   /* o dedo continua com 44 px */
 .pg-l #pc-filtro button{position:relative;min-height:34px;padding:0 12px;border:0;background:none;box-shadow:none;color:var(--suave);font-size:15px;font-weight:var(--p6);transition:background-color .15s,color .15s}
 .pg-l #pc-filtro button[aria-pressed="true"]{background:var(--pg-tinta);color:var(--tinta)}
 .pg-l #pc-novo-btn{min-height:44px;padding:0 16px;font-family:inherit;font-size:16px;font-weight:var(--p7)}
 .pg-l #pc-lupa{width:44px;height:44px;border:0;background:var(--pg-tinta)}
-.pg-cab{gap:8px;min-height:44px}   /* cabe o título em duas linhas: entrar no modo de marcar não empurra a lista */
-.pg-cab h3{font-size:17px;line-height:1.15}
-.pg-cab > div{align-items:center;gap:8px}
-.pg-cab .pg-link{min-height:44px;margin:0;padding:0 4px;font-size:14.5px;font-weight:var(--p6)}
 .pg-row{transition:background-color .15s}
 .pg-row input{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:26px;height:26px;margin:0 7px;border:1.5px solid var(--borda-campo,var(--suave));border-radius:50%;background:center/20px no-repeat;cursor:pointer;transition:background-color .15s,border-color .15s,transform .15s}
 .pg-row input:checked{border-color:var(--pg-marca);background-color:var(--pg-marca);background-image:var(--pg-certo)}
@@ -3247,15 +3239,15 @@ button.pg-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:no
 .lt-ac .ic{width:20px;height:20px;--ic-ac:currentColor}
 .lt-ac.forte i{background:var(--laranja);color:#13253B}
 .lt-ac.risco{color:var(--crit-tx)}
-.lt-ac:focus-visible,.lt-x:focus-visible,.pg-selb:focus-visible{outline:3px solid var(--laranja);outline-offset:2px;border-radius:14px}
-.lt-ac:active i,.pg-selb:active,.lt-x:active{transform:scale(.93)}
+.lt-ac:focus-visible,.lt-x:focus-visible{outline:3px solid var(--laranja);outline-offset:2px;border-radius:14px}
+.lt-ac:active i,.lt-x:active{transform:scale(.93)}
 @container (min-width:600px){
   #pc-lote{padding:8px 12px}
   #pc-lote .pc-lote-ac,#pc-lote .pc-lote-ac.larga{flex:0 1 auto;gap:8px}
   .lt-ac{flex-direction:row;gap:7px;padding:0 12px 0 3px;border-radius:999px;font-size:14.5px}
   .lt-ac i{width:36px;height:36px}
 }
-@media (hover:hover) and (pointer:fine){.lt-ac:hover,.pg-selb:hover{background:var(--pg-tinta)}}
+@media (hover:hover) and (pointer:fine){.lt-ac:hover{background:var(--pg-tinta)}}
 @media (prefers-reduced-motion:no-preference){
   #pc-lote.sobe{animation:lt-sobe .24s cubic-bezier(.2,.9,.3,1.1)}
   #pc-lista.pg-entra :is(.pg-row input,.pg-row .pg-av,.pg-row .pg-ico){animation:pg-pop .2s ease-out}
@@ -3500,7 +3492,6 @@ html.duo-col .pg-pes{margin-right:0}
   <symbol id="i-certo" viewBox="0 0 24 24"><path d="m5 12.9 4.5 4.5L19.2 7.2"/></symbol>
   <symbol id="i-recusar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><path d="m6.3 6.3 11.4 11.4"/></symbol>
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
-  <symbol id="i-marcar" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path style="stroke:var(--ic-ac)" d="m8 12.4 2.9 2.9 5.3-6.1"/></symbol>
   <symbol id="i-avaliacao" viewBox="0 0 24 24"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="3" width="6" height="3" rx="1"/><path style="stroke:var(--ic-ac)" d="m12 9.4 1.25 2.55 2.8.4-2.03 1.98.48 2.8L12 15.8l-2.5 1.33.48-2.8-2.03-1.98 2.8-.4z"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path style="stroke:var(--ic-ac)" d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.01M14 20v.01"/></symbol>
   <symbol id="i-assistente" viewBox="0 0 24 24"><path d="M10.5 3.5c.7 4.2 2.8 6.3 7 7-4.2.7-6.3 2.8-7 7-.7-4.2-2.8-6.3-7-7 4.2-.7 6.3-2.8 7-7z"/><path style="stroke:var(--ic-ac)" d="M18 14.5c.3 1.8 1.2 2.7 3 3-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3z"/></symbol>
@@ -12408,6 +12399,7 @@ function desenharPedidos() {
   // marcados: só os que estão na tela e ainda têm o que fazer em grupo (trocar de aba, filtro ou busca desmarca os que saíram — nada é feito sem estar à vista)
   const marcaveis = new Set(vis.filter(p => acoesLotePC(p).length).map(p => p.id));
   if (!pcLote) for (const id of [...pcSel]) if (!marcaveis.has(id)) pcSel.delete(id);   // no meio de uma ação em grupo, os que falharem continuam marcados
+  if (!pcSel.size && !pcLote) pcSelModo = false;   // cartões: sem nenhuma marcada, a lista volta ao normal
   // resumo: quantos aparecem e, nos pagamentos, o total em R$ do que está na tela
   const res = $("pc-resumo"); res.innerHTML = "";
   if (cartoes) resumoPg(res, vis, rotFiltro, q);
@@ -12491,27 +12483,16 @@ function resumoPg(res, vis, rot, q) {
 }
 function listaPg(vis, marcaveis) {
   const f = document.createDocumentFragment();
-  if (!marcaveis.size) pcSelModo = false;
-  let primeiro = true;
   for (const [st, rot] of GRUPOS_PG()) {
     const ps = vis.filter(p => p.status === st); if (!ps.length) continue;
-    const cab = el("div", "pg-cab"), dir = el("div"); cab.append(el("h3", "", rot), dir);
-    const ids = ps.map(p => p.id).filter(id => marcaveis.has(id));
-    if (pcSelModo && ids.length) dir.append(linkPg("Todas", () => { const todas = ids.every(id => pcSel.has(id)); ids.forEach(id => todas ? pcSel.delete(id) : pcSel.add(id)); pintarLotePC(); }));
-    if (primeiro && marcaveis.size && !pcLote) {
-      const b = el("button", "pg-selb"); b.type = "button"; b.setAttribute("aria-pressed", String(pcSelModo));
-      if (!pcSelModo) b.append(ic("marcar")); b.append(pcSelModo ? "Concluir" : "Selecionar");
-      b.onclick = () => modoSelPg(!pcSelModo);
-      dir.append(b);
-    }
-    primeiro = false;
+    const cab = el("div", "pg-cab"); cab.append(el("h3", "", rot));
     const card = el("div", "pg-card"); ps.forEach(p => card.appendChild(linhaPg(p, marcaveis.has(p.id))));
     f.append(cab, card);
   }
   return f;
 }
 // segurar o dedo numa solicitação já começa a marcar, com ela marcada (o mesmo tempo e os mesmos cuidados de segurar uma aba)
-// entra ou sai do modo de marcar (id = já entra com essa marcada); a rolagem fica onde está e as bolinhas trocam com um "pulo"
+// entra (segurando o dedo na solicitação id) ou sai do modo de marcar ("×" da barra ou desmarcando a última); a rolagem fica onde está e as bolinhas trocam com um "pulo"
 function modoSelPg(liga, id) {
   pcSelModo = liga; pcSel.clear(); pcSelUlt = id || null; if (id) pcSel.add(id);
   const cx = $("tela-pc").querySelector(".avcb-corpo"), rol = cx.scrollTop, l = $("pc-lista");
@@ -12551,7 +12532,7 @@ function linhaPg(p, marcavel) {
   v.append(el("b", "", compra ? p.compra?.valor ? moedaPP(p.compra.valor) : n === 1 ? qtdItemPg(p.itens[0]) : n + " itens" : moedaPP(p.valor) || "—"), el("small", cor, pr));
   if (sel) {
     const cb = document.createElement("input"); cb.type = "checkbox"; cb.dataset.id = p.id; cb.disabled = !marcavel; cb.checked = pcSel.has(p.id);
-    cb.onchange = () => { cb.checked ? pcSel.add(p.id) : pcSel.delete(p.id); pintarLotePC(); };
+    cb.onchange = () => { cb.checked ? pcSel.add(p.id) : pcSel.delete(p.id); if (pcSel.size) pintarLotePC(); else modoSelPg(false); };   // desmarcou a última: sai do modo de marcar
     r.append(cb);
   } else { r.type = "button"; r.onclick = () => { guardarRol("tela-pc"); pcAberto = p.id; desenharPedidos(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0; }; r.append(compra ? bolhaPg("carrinho") : avatarPP(reemb ? p.solicitante?.nome : p.favorecido)); if (marcavel) segurarPg(r, p); }
   r.append(tx, v);
