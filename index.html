@@ -2655,17 +2655,17 @@ html.duo-col body.hub-on .tela-avcb.com-nav{bottom:0}
 
 /* Lista limpa do Operacional, do Mais e da página do cliente (pedido do Gustavo em 31/12/2026: "mais clean", todas no mesmo padrão):
    ícone sem a caixinha, nome mais forte, linha fina só embaixo do texto e grupos com título. Mexer aqui para mudar todas. */
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-rot{font-size:15px;margin:18px 2px 7px}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-rot{font-size:15px;margin:18px 2px 7px}
 #tela-cliente .fr-cab > span:first-child{font-size:15px}
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha{position:relative;min-height:52px;font-weight:var(--p6);border-bottom:0}
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .tx small{font-weight:400;margin-top:1px}
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ico{width:32px;display:grid;place-items:center}
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ic-caixa{width:auto;height:auto;background:none;border-radius:0}
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:25px;height:25px}
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--linha)}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha{position:relative;min-height:52px;font-weight:var(--p6);border-bottom:0}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha .tx small{font-weight:400;margin-top:1px}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha .ico{width:32px;display:grid;place-items:center}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha .ic-caixa{width:auto;height:auto;background:none;border-radius:0}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:25px;height:25px}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--linha)}
 @media (min-width:900px) and (hover:hover) and (pointer:fine),(min-width:560px) and (pointer:coarse){   /* tela larga: cada linha é um cartão, sem a linha fina */
-  :is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha{border-bottom:1px solid var(--linha-cartao)}
-  :is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:none}
+  :is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha{border-bottom:1px solid var(--linha-cartao)}
+  :is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:none}
 }
 /* Início do celular com a paisagem de Salvador (pedido do Gustavo em 01/01/2027, a partir de um vídeo do Instagram sobre design):
    a informação principal primeiro e grande (o próximo compromisso), desenho de ponta a ponta em cima, vidro no cartão do cliente e nos
@@ -2864,10 +2864,10 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo{ba
 .menu-op{border:1px solid var(--vt-borda);border-radius:18px;box-shadow:0 16px 40px rgba(19,37,59,.26),inset 0 1px 0 var(--vt-borda)}
 @media (min-width:900px) and (hover:hover) and (pointer:fine){body.logado .nav{background:var(--vt-forte);-webkit-backdrop-filter:var(--vt-f);backdrop-filter:var(--vt-f)}}
 /* ícones numa bolha de vidro (listas do Operacional, do Mais e da página do cliente) */
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.28));border:1px solid var(--vt-borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(19,37,59,.12)}
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:22px;height:22px}
-:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{left:66px}
-@media (prefers-color-scheme:dark){:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ico{background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.3)}}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.28));border:1px solid var(--vt-borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(19,37,59,.12)}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:22px;height:22px}
+:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{left:66px}
+@media (prefers-color-scheme:dark){:is(#tela-reg,#tela-comer,#tela-fin,#tela-mais,#tela-cliente) .hub-linha .ico{background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.3)}}
 /* ---------- Assistente (Claude) (01/01/2027; plano em docs/assistente-laudos.md) ----------
    Formulário do laudo e da inspeção: o que o assistente preencheu ganha a etiqueta "Assistente" e o botão "Conferido" (item, medida e
    recomendações) e cada bloco ganha "Conferi este bloco" ao lado do "Tudo conforme". Vale também para quem não tem a função (laudo
@@ -3407,6 +3407,8 @@ html.duo-col .pg-pes{margin-right:0}
   <symbol id="i-extintor" viewBox="1.1 1.6 21.8 21.8"><path d="M7 11a3.5 3.5 0 0 1 7 0v8.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M9.5 7.5V4.5h2v3M8 4.5h6.5M11.5 5.8h3.2A2.3 2.3 0 0 1 17 8.1V15"/><path style="stroke:var(--ic-ac)" d="M7 14h7"/></symbol>
   <symbol id="i-mangueira" viewBox=".7 .7 22.6 22.6"><circle cx="10.5" cy="12" r="7"/><circle style="stroke:var(--ic-ac)" cx="10.5" cy="12" r="2.6"/><path d="M17.5 12h3v6.5"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2"/></symbol>
+  <symbol id="i-despesa" viewBox="0 0 24 24"><path d="M4 14.5v3.7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.7"/><path style="stroke:var(--ic-ac)" d="M12 15.5V4M7.7 8.3 12 4l4.3 4.3"/></symbol>
+  <symbol id="i-receita" viewBox="0 0 24 24"><path d="M4 14.5v3.7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.7"/><path style="stroke:var(--ic-ac)" d="M12 4v11.5M7.7 11.2l4.3 4.3 4.3-4.3"/></symbol>
   <symbol id="i-dinheiro" viewBox="0 0 24 24"><rect x="2.8" y="4.8" width="18.4" height="14.4" rx="2.2"/><circle style="stroke:var(--ic-ac)" cx="12" cy="12" r="3"/><path stroke-width="2" d="M6.4 12h.01M17.6 12h.01"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-grade" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><path d="M16.75 14v5.5M14 16.75h5.5"/></symbol>
@@ -15002,11 +15004,6 @@ let finDe = "fin";                                 // o Financeiro foi aberto pe
 let trabDe = "inicio";                             // de onde o formulário foi aberto: o "voltar" leva para lá
 let secao = "inicio", cliPagina = null, agendaDe = "inicio";   // agendaDe: seção que fica embaixo da Agenda            // seção atual ("trabalho" = formulário aberto) e cliente da página do cliente
 
-function tile(ico, texto, fn) {
-  const b = el("button", "hub-tile"); b.type = "button";
-  b.append(icCaixa(ico), texto); b.onclick = fn;
-  return b;
-}
 function linha(ico, texto, sub, fn, qtd) {
   const b = el("button", "hub-linha"); b.type = "button";
   const s = el("span", "ico"); s.appendChild(icCaixa(ico)); b.appendChild(s);
@@ -22204,6 +22201,7 @@ function desenharFin() {
     lc.appendChild(linha("calendario", "Contas a pagar e receber",
       [venc.length && `${venc.length} vencida${venc.length === 1 ? "" : "s"}`, `até o fim do mês: pagar R$ ${moedaBR(somaTr(ateFim("desp")))} · receber R$ ${moedaBR(somaTr(ateFim("rec")))}`].filter(Boolean).join(" · "),
       () => abrirContas({ tipo: "pagar" }), venc.length));
+    lc.append(linha("despesa", "Despesas", "", () => abrirTransacoes({ tipo: "desp" })), linha("receita", "Receitas", "", () => abrirTransacoes({ tipo: "rec" })));   // em lista, como nas outras abas (pedido do Gustavo em 02/01/2027)
     {                                               // fluxo de caixa: saldo de hoje (o que já foi pago e recebido) e o previsto no fim do mês
       const hoje = dataISO(), sinal = r => (r.tipo === "rec" ? 1 : -1) * (+r.valor || 0);
       const saldoHoje = vivos.filter(r => r.st === "pago" && r.pg && r.pg <= hoje).reduce((s, r) => s + sinal(r), 0);
@@ -22215,9 +22213,6 @@ function desenharFin() {
       lc.appendChild(linha("grafico", "Fluxo de caixa", `saldo hoje R$ ${moedaSinal(saldoHoje)} · previsto no fim do mês R$ ${moedaSinal(prevFim)}`, () => abrirFluxo()));
     }
     t.appendChild(lc);
-    const gt = el("div", "hub-grade"); gt.style.gridTemplateColumns = "1fr 1fr";
-    gt.append(tile("dinheiro", "Despesas", () => abrirTransacoes({ tipo: "desp" })), tile("dinheiro", "Receitas", () => abrirTransacoes({ tipo: "rec" })));
-    t.appendChild(gt);
     // cadastros (13/11/2026): centros de custo e parceiros comerciais
     t.appendChild(el("p", "hub-rot", "Cadastros"));
     const lcad = el("div", "hub-lista"), nCc = centrosCad().filter(x => x.ativo !== false).length, nPa = parceiros().filter(x => x.ativo !== false).length;
@@ -22251,8 +22246,8 @@ function desenharFin() {
     card.appendChild(el("small", "", cache ? `Compras R$ ${moedaBR(soma("compra"))} · Reembolsos R$ ${moedaBR(soma("reembolso"))}` : "Toque para ver o histórico"));
     card.onclick = abrirCompHist;
     t.appendChild(card);
-    const g = el("div", "hub-grade"); g.style.gridTemplateColumns = "1fr 1fr";
-    g.append(tile("recibo", "Enviar comprovante", () => abrirTrabalho("comp")), tile("historico", "Histórico", abrirCompHist));
+    const g = el("div", "hub-lista");
+    g.append(linha("recibo", "Enviar comprovante", "", () => abrirTrabalho("comp")), linha("historico", "Histórico de comprovantes", "", abrirCompHist));
     t.appendChild(g);
     if (navigator.onLine && conta && (!cache || Date.now() - cache.quando > 5 * 60000) && !desenharFin.buscando) {
       desenharFin.buscando = true;
