@@ -3111,20 +3111,23 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 @media (max-width:400px){#tela-agenda.como-secao .avcb-topo{padding-left:12px;padding-right:12px;gap:8px}#tela-agenda.como-secao .avcb-topo strong{font-size:22px}}
 @media (max-width:350px){#tela-agenda.como-secao .avcb-topo{gap:6px}#tela-agenda.como-secao .avcb-topo strong{font-size:18px}#tela-agenda.como-secao .avcb-topo button{padding-left:9px;padding-right:9px}}
 @media (min-width:900px) and (hover:hover) and (pointer:fine){.cl-tit{display:contents}}
-/* ---------- Números e gráficos da página Comercial (pedido do Gustavo em 02/01/2027) ---------- */
+/* ---------- Números e gráficos das páginas Comercial e Operacional (pedidos do Gustavo em 02/01/2027) ---------- */
 :root{--co-barra:#2F6DB5;--co-trilho:rgba(47,109,181,.14)}
-@media (prefers-color-scheme:dark){:root{--co-barra:#5B93D8;--co-trilho:rgba(111,163,224,.18)}#tela-comer .tr-card.fx-saldo b{color:#8DB8F0}.tr-card.rec b{color:#6FCF97}}
+@media (prefers-color-scheme:dark){:root{--co-barra:#5B93D8;--co-trilho:rgba(111,163,224,.18)}:is(#tela-comer,#tela-reg) .tr-card.fx-saldo b{color:#8DB8F0}.tr-card.rec b{color:#6FCF97}}
 .co-cards{margin:0 0 14px}
 .co-cards > .tr-card:nth-child(3){grid-column:auto}
-.co-cards > .tr-card:nth-child(5){grid-column:1 / -1}
+.co-cards > .tr-card:last-child:nth-child(odd){grid-column:1 / -1}
 .co-nota{margin:8px 2px 0;font-size:14px;color:var(--suave)}
-#tela-comer > .co-nota{margin:0 2px 14px}
+:is(#tela-comer,#tela-reg) > .co-nota{margin:0 2px 14px}
 .co-graf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;margin-top:14px}
 .co-caixa{min-width:0;padding:12px 14px 14px;border-radius:var(--r-l,14px);border:1px solid var(--vt-contorno,var(--linha-cartao));background:var(--vt,var(--papel))}
-#tela-comer .co-caixa .hub-rot{margin:0 0 6px}
+:is(#tela-comer,#tela-reg) .co-caixa .hub-rot{margin:0 0 6px}
 .co-et{display:block;width:100%;min-height:44px;padding:6px 0;border:0;background:none;color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
 .co-et-tx{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
 .co-et-n{font-weight:var(--p7);font-variant-numeric:tabular-nums;white-space:nowrap}
+.co-et-n.crit{color:var(--crit-tx)}
+.co-et-rot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-mais{display:block;min-height:44px;padding:0;margin-top:4px;border:0;background:none;color:var(--tinta);font:inherit;font-size:14.5px;font-weight:var(--p7);text-align:left;cursor:pointer}
 .co-trilho{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--co-trilho)}
 .co-trilho i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--co-barra)}
 .co-cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:4px}
@@ -3135,7 +3138,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 .co-col small{display:block;margin-top:4px;font-size:11px}
 .co-col.ativa small{color:var(--tinta);font-weight:var(--p7)}
 .co-col.ativa .co-area{background:var(--co-trilho)}
-@media (min-width:700px){.co-cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.co-cards > .tr-card:nth-child(5){grid-column:auto}.co-cards .tr-card b{font-size:20px}}
+@media (min-width:700px){.co-cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.co-cards > .tr-card:last-child:nth-child(odd){grid-column:auto}.co-cards .tr-card b{font-size:20px}}
 /* ---------- Sugestões e bugs do app (pedido do Gustavo em 02/01/2027) ---------- */
 #tela-sug{--larg:760px}
 #sug-novo[hidden]{display:none}
@@ -9922,6 +9925,7 @@ async function sincronizarEq() {
   if (eq && !eq.editando) desenharEq();
   if (!$("tela-eqv").hidden) desenharEqv();
   if (!$("tela-avcb").hidden) desenharAvcb();
+  redesenharReg();
   if (secao === "inicio" && !$("tela-inicio").hidden) redesenharInicio();
 }
 // grava a lista do cliente (precisa de internet); 412 = outra pessoa mudou antes: recarrega e pede para refazer
@@ -10451,6 +10455,7 @@ async function sincronizarOS() {
   } catch (e) { console.error(e); }
   finally { sincronizarOS.rodando = false; }
   if (osTela) desenharOS();
+  redesenharReg();
   if (!$("tela-inicio").hidden) redesenharInicio();
   if (!$("tela-cliente").hidden) redesenharCliente();
 }
@@ -13570,6 +13575,8 @@ function atualizarBadgeAvcb() {
 function abrirAvcb(op) {                           // op.sit: abre já filtrado (crit / warn); op.eq: só extintores e mangueiras — o número deles no Início
   avcbSoEq = !!(op && op.eq === true);
   if (avcbSoEq) filtroAvcb = "todos";
+  if (op?.cat) { filtroAvcb = op.cat; abrirAvcb.cat = true; }   // op.cat: só os clientes (número da página Operacional); na próxima abertura sem ele, volta a mostrar todos
+  else if (abrirAvcb.cat) { filtroAvcb = "todos"; abrirAvcb.cat = false; }
   $("avcb-busca").value = ""; $("avcb-sit").value = op && ["crit", "warn", "ok"].includes(op.sit) ? op.sit : ""; $("avcb-cat").value = filtroAvcb;
   avcbAberto = null;
   avcbDe = TELA_SECAO[secao] ? secao : "inicio";   // a seção que fica embaixo (para voltar da página do cliente)
@@ -13625,6 +13632,7 @@ async function sincronizarAvcb() {
       : "Não foi possível atualizar os AVCBs fotografados. Mostrando a última lista guardada.";
   } finally { sincronizarAvcb.rodando = false; }
   if (!$("tela-avcb").hidden) desenharAvcb();
+  redesenharReg();
   atualizarBadgeAvcb();
   atualizar();
 }
@@ -15078,7 +15086,7 @@ function irPara(s, deMenu) {                       // deMenu: tocado na barra de
   mostrar(TELA_SECAO[s]);
   if (temPasso(s) && !history.state?.sub) history.pushState({ sub: true }, "");
   if (s === "inicio") desenharInicio();
-  if (s === "reg") desenharReg();
+  if (s === "reg") { desenharReg(); sincronizarOper(); }
   if (s === "clientes") { $("cl-busca").value = ""; desenharClientesHub(); if (computador.matches) $("cl-busca").focus(); }   // no computador já dá para digitar o nome
   if (s === "cliente") desenharPaginaCliente();
   if (s === "mod") desenharModulo();
@@ -17673,7 +17681,7 @@ function aoMudarTar() {
   atualizarNav();
   if (secao === "inicio" && !$("tela-inicio").hidden) redesenharInicio();
   if (secao === "cliente" && !$("tela-cliente").hidden) redesenharCliente();
-  if (secao === "reg" && !$("tela-reg").hidden) desenharReg();
+  redesenharReg();
   if (secao === "mais" && !$("tela-mais").hidden) desenharMais();
 }
 const colTar = colecao({ chave: "vpx_tar", pasta: CONFIG.pastaTarefas, prefixo: "tarefas", n: 8, pode: () => liberado(), aoMudar: aoMudarTar });
@@ -22052,11 +22060,64 @@ function resumoOp() {                              // linha "Andamento dos clien
   const ab = tarefasOp().filter(x => abertaTar(x) && veTar(x)), nCli = new Set(ab.map(x => x.cliente)).size, minhas = ab.filter(minhaTar), atr = minhas.filter(atrasadaTar).length, hj = minhas.filter(hojeTar).length;
   return { txt: nCli ? `${nCli} cliente${nCli > 1 ? "s" : ""} em andamento` + (minhas.length ? ` · ${minhas.length} com você` : "") + (atr ? ` · ${atr} atrasada${atr > 1 ? "s" : ""}` : hj ? ` · ${hj} para hoje` : "") : "Tarefas de cada cliente", n: atr + hj };
 }
+/* Números do Operacional (pedido do Gustavo em 02/01/2027, como no Comercial): tarefas dos clientes, ordens de serviço e validades, cada um só para
+   quem tem a função. Os números são os mesmos das telas que abrem; validades = só clientes (sem as prospecções). */
+function painelOper() {
+  const g = el("div", "tr-cards co-cards"), pl = (n, um, mais) => `${n} ${n === 1 ? um : mais}`, mesAtual = MESES[new Date().getMonth()];
+  const card = (rot, n, cls, sub, fn) => { const c = el("button", "tr-card " + cls); c.type = "button"; c.append(el("small", "", rot), el("b", "", String(n)), el("span", "", sub)); c.onclick = fn; g.appendChild(c); };
+  const lidoTar = !!colTar.dados.lido || Object.keys(colTar.dados.baldes).length > 0;
+  let graf = null, feitas = null;
+  if (podeVerOp() && lidoTar) {
+    const ts = tarefasOp().filter(veTar), ab = ts.filter(abertaTar), atr = ab.filter(atrasadaTar).length, sem = ab.filter(t => !t.prazo).length, por = new Map();
+    ts.forEach(t => { const c = t.cliente || "(sem cliente)"; if (!por.has(c)) por.set(c, { c, n: 0, f: 0, atr: 0 }); const x = por.get(c); x.n++; if (!abertaTar(t)) x.f++; if (atrasadaTar(t)) x.atr++; });
+    const and = [...por.values()].filter(x => x.f < x.n).sort((a, b) => b.atr - a.atr || b.f / b.n - a.f / a.n || a.c.localeCompare(b.c, "pt-BR"));
+    const meses = ultimos12().map(m => ({ ...m, n: 0 })), doMes = new Map(meses.map(m => [m.k, m]));
+    ts.forEach(t => { const m = !abertaTar(t) && t.feitoEm && doMes.get(dataISO(new Date(t.feitoEm)).slice(0, 7)); if (m) m.n++; });
+    const ano = meses.reduce((s, m) => s + m.n, 0);
+    card("Clientes em andamento", and.length, and.length ? "fx-saldo" : "zero", pl(ab.length, "tarefa aberta", "tarefas abertas"), () => abrirOp());
+    card("Tarefas atrasadas", atr, atr ? "crit" : "zero", sem ? pl(sem, "aberta sem prazo", "abertas sem prazo") : atr ? `de ${pl(ab.length, "aberta", "abertas")}` : "prazos em dia", () => abrirOp({ filtro: "atrasadas" }));
+    feitas = () => card("Concluídas em " + mesAtual, meses[11].n, meses[11].n ? "rec" : "zero", `12 meses: ${pl(ano, "tarefa", "tarefas")}`, () => abrirOp());
+    if (ts.length) {
+      graf = el("div", "co-graf");
+      if (and.length) {                            // quanto já foi feito em cada cliente; os com atraso primeiro, depois os mais perto de terminar
+        const c = caixaBarras("Andamento por cliente", and.slice(0, 6).map(x => ({ rot: x.c, txt: `${x.f} de ${x.n}` + (x.atr ? ` · ${pl(x.atr, "atrasada", "atrasadas")}` : ""), crit: !!x.atr, pct: 100 * x.f / x.n, fn: () => abrirOp({ proj: x.c }) })));
+        if (and.length > 6) { const b = el("button", "co-mais", `Ver os ${and.length} clientes ›`); b.type = "button"; b.onclick = () => abrirOp(); c.appendChild(b); }
+        graf.appendChild(c);
+      }
+      graf.appendChild(caixaMeses("Tarefas concluídas por mês", meses, `${pl(ano, "tarefa concluída", "tarefas concluídas")} em 12 meses`, m => m.n ? pl(m.n, "tarefa concluída", "tarefas concluídas") : "nenhuma tarefa concluída"));
+    }
+  }
+  if (pode("os") && lerLS("vpx_os", null)) {       // OS nunca lidas neste aparelho: sem cartão (em vez de zero)
+    const fila = listaOS().filter(filtroOS("fila")), and = listaOS().filter(filtroOS("andamento")), tudo = [...fila, ...and];
+    const urg = tudo.filter(o => o.prioridade === "urgente" || atrasadaOS(o)).length;   // vermelho só com atraso; urgente no prazo = âmbar
+    card("Ordens de serviço", tudo.length, tudo.some(atrasadaOS) ? "crit" : urg ? "warn" : tudo.length ? "fx-saldo" : "zero", tudo.length ? [`${fila.length} na fila`, and.length && `${and.length} em andamento`, urg && pl(urg, "urgente ou atrasada", "urgentes ou atrasadas")].filter(Boolean).join(" · ") : "nenhuma aberta",
+      () => abrirOS({ filtro: fila.length || !and.length ? "fila" : "andamento" }));
+  }
+  feitas?.();
+  if (pode("avcb") || pode("equip")) {
+    const ls = linhasValidades().filter(x => x.v.categoria === "cliente"), venc = ls.filter(x => x.cls === "crit").length, logo = ls.filter(x => x.cls === "warn").length;
+    card(pode("equip") ? "Clientes com validade vencida" : "AVCB vencidos", venc, venc ? "crit" : logo ? "warn" : "zero", [pode("equip") && "AVCB, extintor ou mangueira", logo ? `${logo} a vencer` : venc ? "" : "tudo em dia"].filter(Boolean).join(" · "), () => abrirAvcb({ sit: venc ? "crit" : logo ? "warn" : "", cat: "cliente" }));
+  }
+  const nota = podeVerOp() && !lidoTar ? el("p", "co-nota", navigator.onLine ? "Carregando os números das tarefas…" : "Sem internet para carregar os números das tarefas.") : null;
+  return { cards: g.children.length ? g : null, nota, graf };
+}
+// traz os dados dos números ao abrir a página (não no desenho: cada leitura redesenha)
+function sincronizarOper() {
+  sincronizarCol(colTar);
+  if (Date.now() - (sincronizarOper.quando || 0) < 120000) return;
+  sincronizarOper.quando = Date.now();
+  sincronizarOS();
+  if (pode("avcb") || pode("equip")) { sincronizarAvcb(); sincronizarEq(); }
+}
+const redesenharReg = () => { if (conta && secao === "reg" && !$("tela-reg").hidden) (redesenharReg.fn ||= redesenhoSeguro("tela-reg", desenharReg))(); };
 function desenharReg() {
   const t = $("tela-reg"); t.innerHTML = "";
   t.appendChild(el("h1", "hub-tit", "Operacional"));
   const modos = MODOS_APP.filter(([m]) => m !== "com" && pode(m));   // a Visita comercial fica no Comercial
   if (!modos.length && !podeSol() && !pode("os") && !pode("avcb") && !pode("equip") && !pode("orc") && !pode("nf") && !podeVerTarefas() && !pode("funil") && !podeVerOp() && !podeVerAv()) { t.appendChild(el("p", "sem-acesso-msg", "Você ainda não tem acesso às funções do app. Peça ao administrador para liberar.")); return; }
+  const pn = painelOper();                         // números no alto e gráficos depois das opções, como no Comercial (pedido do Gustavo em 02/01/2027)
+  if (pn.cards) t.appendChild(pn.cards);
+  if (pn.nota) t.appendChild(pn.nota);
   if (podeVerOp()) {                               // as tarefas de cada cliente (área Operacional do monday), no topo
     const r = resumoOp(), l = el("div", "hub-lista");
     l.appendChild(linha("operacional", "Andamento dos clientes", r.txt, () => abrirOp(), r.n));   // o mesmo nome do submenu do computador
@@ -22078,6 +22139,7 @@ function desenharReg() {
   // Orçamentos: saíram daqui e foram para o Comercial (pedido do Gustavo em 13/11/2026); na página do cliente continuam
   // Notas fiscais: saíram daqui e foram para o Financeiro (pedido do Gustavo em 13/11/2026); na página do cliente continuam
   grupo("Consultas e controles");
+  if (pn.graf) t.appendChild(pn.graf);
 }
 
 // Financeiro (dentro de Mais, ou pelo quadrado Comprovante em Registros): comprovantes (total do mês) e pedidos
@@ -22215,9 +22277,37 @@ function numerosComer(ops = oportunidades(), hoje = new Date()) {
     perdidas: pe.length, conv: fe.length + pe.length ? Math.round(100 * fe.length / (fe.length + pe.length)) : null,
     frias: ab.filter(o => frioFu(o) === "crit").length,
     etapas: ABERTAS_FU.map(e => { const l = ab.filter(o => o.etapa === e); return { e, n: l.length, v: soma(l) }; }),
-    meses: Array.from({ length: 12 }, (_, i) => { const d = new Date(hoje.getFullYear(), hoje.getMonth() - 11 + i, 1), k = dataISO(d).slice(0, 7), l = fe.filter(o => diaDe(o).startsWith(k)); return { k, m: d.getMonth(), a: d.getFullYear(), n: l.length, v: soma(l) }; })
+    meses: ultimos12(hoje).map(x => { const l = fe.filter(o => diaDe(o).startsWith(x.k)); return { ...x, n: l.length, v: soma(l) }; })
   };
 }
+/* Partes comuns dos painéis do Comercial e do Operacional (sem biblioteca).
+   caixaBarras: linhas { rot, txt, pct, fn, crit } com a barra embaixo; caixaMeses: 12 colunas { m, a, n } com a quantidade em cima (o texto de cada mês ao passar o mouse ou tocar). */
+function caixaBarras(titulo, linhas) {
+  const c = el("div", "co-caixa"); c.appendChild(el("p", "hub-rot", titulo));
+  for (const l of linhas) {
+    const b = el("button", "co-et"); b.type = "button"; b.onclick = l.fn;
+    const tx = el("span", "co-et-tx"); tx.append(el("span", "co-et-rot", l.rot), el("span", "co-et-n" + (l.crit ? " crit" : ""), l.txt));
+    const tr = el("span", "co-trilho"), ba = el("i"); ba.style.width = l.pct + "%"; tr.appendChild(ba);
+    b.append(tx, tr); c.appendChild(b);
+  }
+  return c;
+}
+function caixaMeses(titulo, meses, resumo, txtDe) {
+  const c = el("div", "co-caixa"), mx = Math.max(1, ...meses.map(m => m.n)), info = el("p", "co-nota", resumo), cols = el("div", "co-cols");
+  info.setAttribute("aria-live", "polite"); c.appendChild(el("p", "hub-rot", titulo));
+  for (const m of meses) {
+    const b = el("button", "co-col"); b.type = "button";
+    const txt = `${MESES[m.m]} de ${m.a}: ${txtDe(m)}`;
+    b.title = txt; b.setAttribute("aria-label", txt);
+    b.onclick = b.onmouseenter = () => { cols.querySelector(".ativa")?.classList.remove("ativa"); b.classList.add("ativa"); info.textContent = txt.charAt(0).toUpperCase() + txt.slice(1); };
+    const ar = el("span", "co-area"), ba = el("i"); ba.style.height = 84 * m.n / mx + "%"; ar.append(el("span", "co-n", m.n ? String(m.n) : ""), ba);
+    b.append(ar, el("small", "", MESES[m.m].slice(0, 3))); cols.appendChild(b);
+  }
+  cols.onmouseleave = () => { cols.querySelector(".ativa")?.classList.remove("ativa"); info.textContent = resumo; };
+  c.append(cols, info); return c;
+}
+// os últimos 12 meses contando o atual: [{ k: "2027-01", m, a }]
+const ultimos12 = (hoje = new Date()) => Array.from({ length: 12 }, (_, i) => { const d = new Date(hoje.getFullYear(), hoje.getMonth() - 11 + i, 1); return { k: dataISO(d).slice(0, 7), m: d.getMonth(), a: d.getFullYear() }; });
 function painelComer() {
   sincronizarCol(colFu);
   const g = el("div", "tr-cards co-cards");
@@ -22233,31 +22323,11 @@ function painelComer() {
   card("Fechado em " + MESES[new Date().getMonth()], reais(x.mes.v), x.mes.v ? "rec" : "zero", `12 meses: ${reais(x.ano.v)} (${x.ano.n})`, { grupo: "fim", etapa: "08" });
   card("Conversão em 12 meses", x.conv == null ? "–" : x.conv + "%", x.conv == null ? "zero" : "fx-saldo", `${pl(x.ano.n, "fechada", "fechadas")} · ${pl(x.perdidas, "perdida", "perdidas")}`, { grupo: "fim" });
   card("Sem contato há mais de 15 dias", String(x.frias), x.frias ? "crit" : "zero", x.frias ? `de ${pl(x.ab.n, "oportunidade em aberto", "oportunidades em aberto")}` : "contatos em dia", { grupo: "neg", contato: x.frias ? "crit" : "" });
-  // gráfico 1: quantas oportunidades em cada etapa (barra = quantidade; o valor vai escrito)
-  const gr = el("div", "co-graf"), c1 = el("div", "co-caixa"), max = Math.max(1, ...x.etapas.map(e => e.n));
-  c1.appendChild(el("p", "hub-rot", "Em aberto, por etapa"));
-  for (const e of x.etapas) {
-    const b = el("button", "co-et"); b.type = "button"; b.onclick = () => abrirFunil({ filtro: { grupo: "neg", etapa: e.e } });
-    const tx = el("span", "co-et-tx"); tx.append(el("span", "", NOME_ETAPA[e.e]), el("span", "co-et-n", `${e.n}${e.v ? " · " + reais(e.v) : ""}`));
-    const tr = el("span", "co-trilho"), ba = el("i"); ba.style.width = 100 * e.n / max + "%"; tr.appendChild(ba);
-    b.append(tx, tr); c1.appendChild(b);
-  }
-  // gráfico 2: vendas fechadas por mês, nos últimos 12 meses (quantidade em cima da coluna; o valor ao passar o mouse ou tocar)
-  const c2 = el("div", "co-caixa"), mx = Math.max(1, ...x.meses.map(m => m.n)), info = el("p", "co-nota");
-  const resumo = `${pl(x.ano.n, "venda fechada", "vendas fechadas")} em 12 meses · ${reais(x.ano.v)}`;
-  info.textContent = resumo; info.setAttribute("aria-live", "polite");
-  c2.appendChild(el("p", "hub-rot", "Vendas fechadas por mês"));
-  const cols = el("div", "co-cols");
-  for (const m of x.meses) {
-    const b = el("button", "co-col"); b.type = "button";
-    const txt = `${MESES[m.m]} de ${m.a}: ${m.n ? pl(m.n, "venda", "vendas") + " · " + reais(m.v) : "nenhuma venda"}`;
-    b.title = txt; b.setAttribute("aria-label", txt);
-    b.onclick = b.onmouseenter = () => { cols.querySelector(".ativa")?.classList.remove("ativa"); b.classList.add("ativa"); info.textContent = txt.charAt(0).toUpperCase() + txt.slice(1); };
-    const ar = el("span", "co-area"), ba = el("i"); ba.style.height = 84 * m.n / mx + "%"; ar.append(el("span", "co-n", m.n ? String(m.n) : ""), ba);
-    b.append(ar, el("small", "", MESES[m.m].slice(0, 3))); cols.appendChild(b);
-  }
-  cols.onmouseleave = () => { cols.querySelector(".ativa")?.classList.remove("ativa"); info.textContent = resumo; };
-  c2.append(cols, info); gr.append(c1, c2);
+  // gráfico 1: quantas oportunidades em cada etapa (barra = quantidade; o valor vai escrito); gráfico 2: vendas fechadas por mês, nos últimos 12 meses
+  const gr = el("div", "co-graf"), max = Math.max(1, ...x.etapas.map(e => e.n));
+  gr.append(
+    caixaBarras("Em aberto, por etapa", x.etapas.map(e => ({ rot: NOME_ETAPA[e.e], txt: `${e.n}${e.v ? " · " + reais(e.v) : ""}`, pct: 100 * e.n / max, fn: () => abrirFunil({ filtro: { grupo: "neg", etapa: e.e } }) }))),
+    caixaMeses("Vendas fechadas por mês", x.meses, `${pl(x.ano.n, "venda fechada", "vendas fechadas")} em 12 meses · ${reais(x.ano.v)}`, m => m.n ? pl(m.n, "venda", "vendas") + " · " + reais(m.v) : "nenhuma venda"));
   return { cards: g, graf: gr };
 }
 function desenharMais() {
@@ -28299,6 +28369,7 @@ if ($("tela-tr")) new MutationObserver(() => { if (conta) atualizarNav(); }).obs
    Item sem nenhuma opção liberada fica sem setinha. O que fica aberto é lembrado no aparelho (vpx_nav_sub). */
 const SUBMENUS_NAV = {
   op: [                                            // as opções que eram de Registros (pedido do Gustavo em 13/11/2026: "Registros não vai existir mais")
+    ["resumo", "Visão geral", () => podeVerOp() || pode("os") || pode("avcb") || pode("equip"), () => irPara("reg", true)],   // números do Operacional (02/01/2027)
     ["clientes", "Andamento dos clientes", () => podeVerOp(), () => abrirOp()],   // a lista dos clientes do Operacional (antes abria pelo nome do item)
     ["os", "Ordens de serviço", () => pode("os"), () => abrirOS(), "reg"],
     [null, "Novo registro"],                       // títulos de grupo (pedido do Gustavo em 13/11/2026, item 3 da análise do menu)
@@ -28423,6 +28494,7 @@ function opcaoNavAtual() {
   if (secao === "trabalho" && modo === "comp" && trabDe === "fin") return ["fin", "comp"];
   if (secao === "fin") return ["fin", "resumo"];
   if (secao === "comer") return ["funil", "resumo"];
+  if (secao === "reg") return ["op", "resumo"];
   return null;
 }
 function pintarMenuSub() { if (conta && computador.matches) pintarSubmenusNav(); }   // para as telas que mudam a opção sem passar pelo atualizarNav
