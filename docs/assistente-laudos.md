@@ -355,6 +355,10 @@ Câmera do app dentro da conversa (várias fotos seguidas); resposta em voz alta
 - Por 0,7 s depois do Enviar o botão ignora Parar e microfone. Com a tela aberta não aparece o aviso "Guardada no celular" (o balão já diz).
 - Passos do histórico: `{ trab: true, dup: true }` ao fechar por outra tela; `voltarInicio` usa `history.go(-2)` nesse caso.
 
+### Conversa (02/01/2027)
+
+Só as mensagens do técnico têm balão; o texto do assistente (`.ast-ia`, também o que está chegando) vai direto no fundo, na largura toda, e as linhas do que ele gravou (`.ast-ac`) ficam em caixas brancas (escuras no modo noturno). Vale por cima do "assistente à esquerda" em balão.
+
 ### Voz (01/01/2027)
 
 **Segurar para falar (02/01/2027, vale por cima do "um botão só à direita"):** `#assist-mic` sempre à vista e `#assist-acao` só Enviar/Parar. Encostar o dedo já começa a gravar; soltar depois de 0,35 s transcreve e envia (com o que houver no campo e as fotos escolhidas); soltar antes = toque comum (texto no campo); arrastar 70 px = apaga; `pointercancel` = texto no campo, sem enviar; dedo saiu para responder à permissão do aparelho = avisa "Microfone pronto"; 1 minuto = para e deixa no campo. Erro na transcrição: "Tentar de novo" também envia.
