@@ -665,18 +665,8 @@ small .ic.in,.pt-doc .ic.in,.li-foto .ic.in{width:17px;height:17px;margin:-2px 5
 .pc-card.warn .pc-st{color:var(--warn-tx)}.pc-card.ok .pc-st{color:var(--okv-tx)}.pc-card.crit .pc-st{color:var(--crit-tx)}
 .pc-l2{font-size:14px;margin-top:3px}
 .pc-l3{font-size:12.5px;color:var(--suave);margin-top:2px}
-.pc-dados{margin:8px 0}
-.pc-dl{display:flex;gap:10px;padding:5px 2px;border-bottom:1px solid var(--linha);font-size:14.5px}
-.pc-dl span{flex:none;width:38%;color:var(--suave)}
-.pc-item{padding:8px 10px;border:1.5px solid var(--linha);border-radius:10px;background:var(--papel);margin-bottom:6px;font-size:15px}
-.pc-item-ed{display:flex;align-items:center;gap:8px}
-.pc-item-ed span{flex:1}
-.pc-hist{font-size:13px;color:var(--suave);padding:3px 2px}
 .pc-acoes{display:grid;gap:8px;margin-top:14px}
 .pc-acoes .btn{width:100%}
-.pc-add{display:grid;gap:6px;padding:10px;border:1.5px dashed var(--linha);border-radius:12px;margin:6px 0 12px}
-.pc-add input{width:100%;min-height:48px;border-radius:10px;border:1.5px solid var(--linha);background:var(--papel);color:var(--tinta);padding:0 12px;font-size:16px;min-width:0}
-.pc-add-l{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #pc-novo select{width:100%}
 .its-res{background:var(--papel);border:1.5px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .its-res > strong{display:block;font-size:15px;margin-bottom:4px}
@@ -3168,9 +3158,8 @@ button.sug-foto{cursor:pointer}
 #sug-enviar{width:100%;margin-top:6px}
 @media (prefers-color-scheme:dark){.sug-tipo[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:#13253B}}
 @media (min-width:640px){.sug-tipos{grid-template-columns:repeat(3,1fr)}}
-/* ---------- Solicitação de pagamento, desenho novo (02/01/2027; prévia aprovada pelo Gustavo) ----------
-   .pg-l = lista em cartões (celular, Duo e iPad; no computador continua a tabela) · .pg-f = solicitação nova ou aberta (todos os tamanhos).
-   Compra e reembolso continuam com o formulário e o detalhe antigos; só os botões Compra / Pagamento / Reembolso são os mesmos. */
+/* ---------- Solicitações de compra, pagamento e reembolso, desenho novo (02/01/2027; prévia aprovada pelo Gustavo) ----------
+   .pg-l = lista em cartões (celular, Duo e iPad; no computador continua a tabela) · .pg-f = solicitação nova ou aberta (todos os tamanhos). */
 .abas.pc-tipos:not([hidden]){padding:4px;border:0;border-radius:14px;background:rgba(127,140,160,.18);gap:2px;overflow:visible}
 .abas.pc-tipos button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 6px;border:0;border-radius:11px;background:none;color:var(--tinta);font-size:15px;font-weight:var(--p6);white-space:nowrap}
 .abas.pc-tipos button[hidden]{display:none}
@@ -3273,16 +3262,43 @@ html.duo-col .pg-pes{margin-right:0}
 .pg-arq{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
 .pg-arq span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pg-f .pg-li.campo{margin:0}
-.pg-f #pc-centro,.pg-f .pg-desc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;align-content:center}
-.pg-f #pc-centro > .pg-ico,.pg-f .pg-desc > .pg-ico{display:grid;grid-row:1/3;align-self:center;margin:0}
-.pg-f #pc-centro > span:not(.pg-ico),.pg-f .pg-desc > span:not(.pg-ico){grid-column:2;align-self:end;margin:0;color:var(--suave);font-size:13.5px;font-weight:400;line-height:1.35}
-.pg-f #pc-centro select,.pg-f .pg-desc textarea{grid-column:2;align-self:start;width:100%;height:auto;min-height:0;margin:0;padding:1px 0 2px;border:0;border-radius:0;background-color:transparent;box-shadow:none;color:var(--tinta);font-size:16px;font-weight:var(--p6);line-height:1.3;outline:0;resize:none;overflow:hidden}
-.pg-f #pc-centro select{padding-right:26px;background-position:right 2px center;text-overflow:ellipsis;cursor:pointer}
-.pg-f #pc-centro select.vz{color:var(--suave);font-weight:400}
-.pg-f #pc-centro input{grid-column:2}
-.pg-f #pc-centro select option{color:#13253B;background:#fff;font-weight:400}
-.pg-f .pg-desc textarea::placeholder{color:var(--suave);font-weight:400;opacity:1}
-.pg-f #pc-centro:focus-within,.pg-f .pg-desc:focus-within{background:rgba(235,157,43,.12)}
+#tela-pc .pg-sel,.pg-f .pg-desc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;align-content:center}
+#tela-pc .pg-sel > .pg-ico,.pg-f .pg-desc > .pg-ico{display:grid;grid-row:1/3;align-self:center;margin:0}
+#tela-pc .pg-sel > span:not(.pg-ico),.pg-f .pg-desc > span:not(.pg-ico){grid-column:2;align-self:end;margin:0;color:var(--suave);font-size:13.5px;font-weight:400;line-height:1.35}
+#tela-pc .pg-sel select,#tela-pc .pg-desc :is(textarea,input){grid-column:2;align-self:start;width:100%;height:auto;min-height:0;margin:0;padding:1px 0 2px;border:0;border-radius:0;background-color:transparent;box-shadow:none;color:var(--tinta);font-size:16px;font-weight:var(--p6);line-height:1.3;outline:0;resize:none;overflow:hidden}
+#tela-pc .pg-sel select{padding-right:26px;background-position:right 2px center;text-overflow:ellipsis;cursor:pointer}
+#tela-pc .pg-sel select.vz{color:var(--suave);font-weight:400}
+#tela-pc .pg-sel input{grid-column:2}
+#tela-pc .pg-sel select option{color:#13253B;background:#fff;font-weight:400}
+#tela-pc .pg-desc :is(textarea,input)::placeholder{color:var(--suave);font-weight:400;opacity:1}
+#tela-pc .pg-sel:focus-within,.pg-f .pg-desc:focus-within{background:rgba(235,157,43,.12)}
+.pg-li.campo[hidden]{display:none!important}
+.pg-h{margin:2px 2px 12px;color:var(--tinta);font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;font-weight:var(--pt7);line-height:1.2}
+.pg-nota{margin:-8px 4px 16px;max-width:none;color:var(--suave);font-size:14px;line-height:1.4}
+/* compra: escrever o item, com sugestões, quantidade e detalhe; embaixo, a lista */
+#pg-itens{margin:0 0 20px;scroll-margin-top:60px}
+.pg-add{border-radius:16px}
+.pg-add input{box-sizing:border-box;width:100%;min-width:0;height:50px;margin:0;padding:0 14px;border:1.5px solid var(--borda-campo);border-radius:14px;background:var(--papel);color:var(--tinta);font:inherit;font-size:16px}
+#pg-item{height:54px;border-radius:16px}
+.pg-sugs{display:flex;flex-direction:column;margin:6px 0 0;border:1px solid var(--vt-contorno);border-radius:14px;background:var(--papel);overflow:hidden}
+.pg-sugs[hidden],.pg-add-m[hidden]{display:none}
+.pg-sugs button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:6px 14px;border:0;background:none;color:var(--tinta);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.pg-sugs button + button{border-top:1px solid var(--linha)}
+.pg-sugs small{color:var(--suave);font-size:13.5px}
+.pg-add-m{display:grid;grid-template-columns:auto 64px minmax(0,1fr);gap:8px;margin:8px 0 0}
+.pg-add-m .btn{min-height:50px;margin:0;padding:0 10px;border-radius:14px}
+.pg-add-m .pg-ob{grid-column:1/-1}
+.pg-add .pg-un{padding:0 6px;text-align:center}
+.pg-qt{display:flex;border:1.5px solid var(--borda-campo);border-radius:14px;background:var(--papel);overflow:hidden}
+.pg-qt button{flex:none;width:44px;border:0;background:none;color:var(--marinho);font-size:24px;line-height:1;cursor:pointer}
+.pg-add .pg-qt input{width:50px;height:47px;padding:0;border:0;border-radius:0;background:none;text-align:center;font-weight:var(--p7)}
+@media (prefers-color-scheme:dark){.pg-qt button{color:var(--laranja)}}
+#pg-itens .pg-card{margin:12px 0 0}
+.pg-it-tx{align-items:flex-start;min-height:46px;padding:0;justify-content:center;border:0;background:none;color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.pg-li.ed{background:rgba(235,157,43,.14)}
+.pg-ico.x{width:68px;height:68px}.pg-ico.x .ic{width:34px;height:34px}
+.pg-passos.q4{grid-template-columns:repeat(4,1fr);margin-left:-8px;margin-right:-8px}
+.pg-passos.q4 small{max-width:78px}
 .pg-sw{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:rgba(127,140,160,.42);transition:background .15s}
 .pg-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .15s}
 [aria-checked="true"] > .pg-sw{background:#B3261E}[aria-checked="true"] > .pg-sw::after{transform:translateX(20px)}
@@ -12271,7 +12287,7 @@ function desenharPedidos() {
   $("pc-novo").hidden = true;
   if (pcAberto && !pedidos[pcAberto]) pcAberto = null;
   topoPC();
-  if (pcAberto && pedidos[pcAberto]) { lista.hidden = true; $("pc-topo-lista").hidden = true; $("pc-exp").hidden = true; det.hidden = false; (tipoDe(pedidos[pcAberto]) === "pag" ? desenharDetalhePag : desenharDetalhePC)(pedidos[pcAberto]); return; }
+  if (pcAberto && pedidos[pcAberto]) { lista.hidden = true; $("pc-topo-lista").hidden = true; $("pc-exp").hidden = true; det.hidden = false; desenharDetalhePC(pedidos[pcAberto]); return; }
   pcAberto = null; lista.hidden = false; $("pc-topo-lista").hidden = false; det.hidden = true;
   // abas Compra / Pagamento (só aparecem se a pessoa tiver as duas)
   const abas = $("pc-tipos"), tipos = Object.keys(TIPOS_PED).filter(podeTipo);
@@ -12279,8 +12295,8 @@ function desenharPedidos() {
   abas.querySelectorAll("button").forEach(b => { b.hidden = !tipos.includes(b.dataset.t); b.setAttribute("aria-selected", String(b.dataset.t === pcTipo));
     const n = esperandoMim(b.dataset.t);
     b.textContent = TIPOS_PED[b.dataset.t].aba; if (n) b.appendChild(el("i", "pc-aba-n", n)); });
-  const cartoes = pagNovo(); if (!cartoes) pcSelModo = false;   // lista em cartões (pagamento no celular)
-  $("pc-novo-btn").textContent = cartoes ? "+ Novo" : pcTipo === "pag" ? "+ Nova solicitação de pagamento" : pcTipo === "reemb" ? "+ Nova solicitação de reembolso" : "+ Nova solicitação de compra";
+  const cartoes = cartoesPC(); if (!cartoes) pcSelModo = false;   // lista em cartões (celular, Duo e iPad)
+  $("pc-novo-btn").textContent = cartoes ? pcTipo === "compra" ? "+ Nova" : "+ Novo" : pcTipo === "pag" ? "+ Nova solicitação de pagamento" : pcTipo === "reemb" ? "+ Nova solicitação de reembolso" : "+ Nova solicitação de compra";
   const daAba = meusPedidos().filter(p => tipoDe(p) === pcTipo);
   const q = semAcento($("pc-busca").value.trim());
   const todos = q ? daAba.filter(p => buscaPC(p).includes(q)) : daAba;   // os números dos filtros contam depois da busca
@@ -12333,10 +12349,10 @@ function desenharPedidos() {
   $("pc-estado").textContent = !navigator.onLine ? "Sem internet: mostrando a última consulta." : (sincronizarPedidos.erros || []).join(" ");
 }
 
-/* ---------- solicitação de pagamento, desenho novo (02/01/2027; prévia aprovada pelo Gustavo: "parecido com fazer um PIX no aplicativo do banco") ----------
+/* ---------- solicitações, desenho novo (02/01/2027; prévia aprovada pelo Gustavo: "parecido com fazer um PIX no aplicativo do banco"; primeiro o pagamento e, no mesmo dia, compra e reembolso) ----------
    Lista em cartões por etapa (celular, Duo e iPad; no computador continua a tabela), solicitação nova em poucos toques e solicitação aberta
-   com a etapa em que está. Compra e reembolso não mudaram. CSS no bloco de mesmo nome (classes pg-). */
-const pagNovo = () => pcTipo === "pag" && !computador.matches;   // lista em cartões
+   com a etapa em que está. CSS no bloco de mesmo nome (classes pg-). */
+const cartoesPC = () => !computador.matches;       // lista em cartões
 let pcSelModo = false, pgTrocando = false, pgFormaAberta = false;
 const INI_FORA = new Set(["de", "da", "do", "das", "dos", "e", "ltda", "me", "eireli", "sa"]);
 const iniciaisPP = n => { const p = String(n || "").split(/[^0-9A-Za-zÀ-ú]+/).filter(x => x && !INI_FORA.has(x.toLowerCase())); return ((p[0]?.[0] || "?") + (p.length > 1 ? p[1][0] : p[0]?.[1] || "")).toUpperCase(); };
@@ -12345,51 +12361,60 @@ const avatarPP = (n, cls = "") => { const a = el("span", `pg-av c${hashId(chaveF
 const moedaPP = v => { const n = lerValor(v); return n != null ? "R$ " + moedaBR(n) : valorBR(v); };
 const DIAS_PG = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const ddmm = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+// "vence amanhã", "para sexta", "chega 08/01"…: [texto, cor]; passou = como dizer quando a data já foi
+function diaFaladoPg(iso, antes, passou) {
+  const d = diasAte(iso);
+  return d < 0 ? [passou + " " + ddmm(iso), "crit"] : d === 0 ? [antes + " hoje", "crit"] : d === 1 ? [antes + " amanhã", "crit"]
+    : d < 7 ? [antes + " " + DIAS_PG[new Date(iso + "T12:00:00").getDay()], d < 4 ? "warn" : ""] : [antes + " " + ddmm(iso), ""];
+}
+const dataLimitePg = p => tipoDe(p) === "pag" ? p.vencimento : tipoDe(p) === "compra" ? (p.status === "comprado" && p.compra?.previsao) || p.precisaAte : "";   // a data que aperta, enquanto está em aberto
 function prazoPg(p) {                              // [texto, cor] do que vem embaixo do valor
   if (p.pendente) return ["na fila do celular", "warn"];
+  const t = tipoDe(p), lim = dataLimitePg(p), em = s => { const x = p.historico?.find(y => y.status === s); return x?.em ? " em " + ddmm(dataISO(new Date(x.em))) : ""; };
   if (p.status === "pago") return ["paga" + (p.pagamento?.data ? " em " + ddmm(p.pagamento.data) : ""), "ok"];
+  if (p.status === "entregue") return ["entregue" + em("entregue"), "ok"];
   if (p.status === "recusado" || p.status === "cancelado") return [ST_PC_CURTO[p.status].toLowerCase(), "crit"];
-  if (!p.vencimento) return ["sem vencimento", ""];
-  const d = diasAte(p.vencimento);
-  return d < 0 ? ["venceu em " + ddmm(p.vencimento), "crit"] : d === 0 ? ["vence hoje", "crit"] : d === 1 ? ["vence amanhã", "crit"]
-    : d < 7 ? ["vence " + DIAS_PG[new Date(p.vencimento + "T12:00:00").getDay()], d < 4 ? "warn" : ""] : ["vence " + ddmm(p.vencimento), ""];
+  if (t === "reemb") return [p.dataGasto ? "gasto em " + ddmm(p.dataGasto) : "", ""];
+  if (t === "compra") return !lim ? [p.status === "comprado" ? "comprada" + em("comprado") : "sem data marcada", ""] : p.status === "comprado" && p.compra?.previsao ? (x => [x[0], x[1] === "crit" && diasAte(lim) < 0 ? "crit" : ""])(diaFaladoPg(lim, "chega", "era para chegar em")) : diaFaladoPg(lim, "para", "era para");
+  return lim ? diaFaladoPg(lim, "vence", "venceu em") : ["sem vencimento", ""];
 }
 const maiusc = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const linkPg = (txt, fn, cls = "") => { const b = el("button", "pg-link " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
 
-// título, "‹ Voltar" e classes da tela: na solicitação nova ou aberta (pagamento) o "‹ Voltar" do alto volta um passo só
+// título, "‹ Voltar" e classes da tela: na solicitação nova ou aberta o "‹ Voltar" do alto volta um passo só
+const TITULOS_PC = { pag: ["Novo pagamento", "Pagamento"], compra: ["Nova compra", "Compra"], reemb: ["Novo reembolso", "Reembolso"] };
 function topoPC() {
-  const t = $("tela-pc"), novo = !$("pc-novo").hidden, sub = pcTipo === "pag" && (novo || !!pcAberto);
-  t.classList.toggle("pg-f", sub); t.classList.toggle("pg-l", !sub && pagNovo());
-  t.querySelector(".avcb-topo strong").textContent = !sub ? "Solicitações" : novo ? "Novo pagamento" : "Pagamento";
+  const t = $("tela-pc"), novo = !$("pc-novo").hidden, sub = novo || !!pcAberto;
+  t.classList.toggle("pg-f", sub); t.classList.toggle("pg-l", !sub && cartoesPC());
+  t.querySelector(".avcb-topo strong").textContent = !sub ? "Solicitações" : TITULOS_PC[pcTipo][novo ? 0 : 1];
   $("pc-voltar").classList.toggle("voltar-lista", !sub);
 }
 function voltarPC() {
-  if (pcTipo === "pag" && !$("pc-novo").hidden) { fecharNovoPC(); reporRol("tela-pc"); }
-  else if (pcTipo === "pag" && pcAberto) { pcAberto = null; desenharPedidos(); reporRol("tela-pc"); }
+  if (!$("pc-novo").hidden) { fecharNovoPC(); reporRol("tela-pc"); }
+  else if (pcAberto) { pcAberto = null; desenharPedidos(); reporRol("tela-pc"); }
   else fecharPedidos();
 }
 
 // ---- lista ----
-const GRUPOS_PG = [["aguardando", () => ehAdmin() ? "Esperando sua aprovação" : "Aguardando aprovação"], ["aprovado", () => "Aprovadas, para pagar"], ["pago", () => "Pagas"], ["recusado", () => "Recusadas"], ["cancelado", () => "Canceladas"]];
+const GRUPOS_PG = () => [["aguardando", ehAdmin() ? "Esperando sua aprovação" : "Aguardando aprovação"], ["aprovado", pcTipo === "compra" ? "Aprovadas, para comprar" : "Aprovadas, para pagar"], ["comprado", "Compradas, falta chegar"], ["entregue", "Entregues"], ["pago", "Pagas"], ["recusado", "Recusadas"], ["cancelado", "Canceladas"]];
 // na ordem da tela: por etapa; em aberto, o que vence antes vem primeiro; resolvidas, as mais novas
 function ordemPg(a, b) {
-  const g = p => GRUPOS_PG.findIndex(x => x[0] === p.status), ab = p => p.status === "aguardando" || p.status === "aprovado";
-  return g(a) - g(b) || (ab(a) ? (a.vencimento || "9").localeCompare(b.vencimento || "9") : 0) || (b.pagamento?.data || b.criadoEm || "").localeCompare(a.pagamento?.data || a.criadoEm || "");
+  const g = p => ["aguardando", "aprovado", "comprado", "entregue", "pago", "recusado", "cancelado"].indexOf(p.status), ab = p => TIPOS_PED[tipoDe(p)].abertos.includes(p.status), fim = p => p.pagamento?.data || p.historico?.at(-1)?.em || p.criadoEm || "";
+  return g(a) - g(b) || (ab(a) ? (dataLimitePg(a) || "9").localeCompare(dataLimitePg(b) || "9") || (a.criadoEm || "").localeCompare(b.criadoEm || "") : fim(b).localeCompare(fim(a)));
 }
 function resumoPg(res, vis, rot, q) {
-  const fora = vis.filter(p => ["recusado", "cancelado"].includes(p.status)).length, n = esperandoMim("pag");
+  const fora = vis.filter(p => ["recusado", "cancelado"].includes(p.status)).length, n = esperandoMim(pcTipo), pag = ehPagT(pcTipo);
   const vals = vis.filter(p => !["recusado", "cancelado"].includes(p.status)).map(valorPC).filter(v => v != null);
-  res.append(el("span", "", q ? "Encontradas" : rot), el("b", "", "R$ " + moedaBR(vals.reduce((s, v) => s + v, 0))),
-    el("span", "", [qtdPC(vis.length), n && !q && pcFiltro === "abertos" && `${n} esperando você`, fora && `${fora} fora do total`].filter(Boolean).join(" · ")));
+  res.append(el("span", "", q ? "Encontradas" : rot), el("b", "", pag ? "R$ " + moedaBR(vals.reduce((s, v) => s + v, 0)) : vis.length ? qtdPC(vis.length) : "Nenhuma solicitação"),
+    el("span", "", [pag && qtdPC(vis.length), n && !q && pcFiltro === "abertos" && `${n} esperando você`, pag && fora && `${fora} fora do total`].filter(Boolean).join(" · ")));
 }
 function listaPg(vis, marcaveis) {
   const f = document.createDocumentFragment();
   if (!marcaveis.size) pcSelModo = false;
   let primeiro = true;
-  for (const [st, rot] of GRUPOS_PG) {
+  for (const [st, rot] of GRUPOS_PG()) {
     const ps = vis.filter(p => p.status === st); if (!ps.length) continue;
-    const cab = el("div", "pg-cab"), dir = el("div"); cab.append(el("h3", "", rot()), dir);
+    const cab = el("div", "pg-cab"), dir = el("div"); cab.append(el("h3", "", rot), dir);
     const ids = ps.map(p => p.id).filter(id => marcaveis.has(id));
     if (pcSelModo && ids.length) dir.append(linkPg("Todas", () => { const todas = ids.every(id => pcSel.has(id)); ids.forEach(id => todas ? pcSel.delete(id) : pcSel.add(id)); pintarLotePC(); }));
     if (primeiro && marcaveis.size && !pcLote) dir.append(linkPg(pcSelModo ? "Concluir" : "Selecionar", () => { pcSelModo = !pcSelModo; pcSel.clear(); pcSelUlt = null; desenharPedidos(); }));
@@ -12402,15 +12427,16 @@ function listaPg(vis, marcaveis) {
 function linhaPg(p, marcavel) {
   const sel = pcSelModo, r = el(sel ? "label" : "button", "pg-row" + (["recusado", "cancelado"].includes(p.status) ? " fora" : ""));
   const tx = el("span", "tx"), sub = el("small"), v = el("span", "pg-v"), [pr, cor] = prazoPg(p);
-  if (p.urgencia === "Urgente" && ["aguardando", "aprovado"].includes(p.status)) sub.append(el("span", "urg", "Urgente"), " · ");
-  sub.append([p.centroDesc || centroPC(p), p.solicitante?.email === emailDe() ? "você" : (p.solicitante?.nome || "").split(" ")[0]].filter(Boolean).join(" · "));
-  tx.append(el("b", "", p.favorecido || "—"), sub);
-  v.append(el("b", "", moedaPP(p.valor) || "—"), el("small", cor, pr));
+  const compra = pcTipo === "compra", reemb = pcTipo === "reemb", n = p.itens?.length || 0, gente = p.solicitante?.email === emailDe() ? "você" : (p.solicitante?.nome || "").split(" ")[0], centro = p.centroDesc || centroPC(p);
+  if (p.urgencia === "Urgente" && TIPOS_PED[pcTipo].abertos.includes(p.status)) sub.append(el("span", "urg", "Urgente"), " · ");
+  sub.append((reemb ? [maiusc(gente), centro] : [centro, gente]).filter(Boolean).join(" · "));
+  tx.append(el("b", "", nomePC(p) + (compra && n > 1 ? ` e mais ${n - 1}` : "")), sub);
+  v.append(el("b", "", compra ? p.compra?.valor ? moedaPP(p.compra.valor) : n === 1 ? qtdItemPg(p.itens[0]) : n + " itens" : moedaPP(p.valor) || "—"), el("small", cor, pr));
   if (sel) {
     const cb = document.createElement("input"); cb.type = "checkbox"; cb.dataset.id = p.id; cb.disabled = !marcavel; cb.checked = pcSel.has(p.id);
     cb.onchange = () => { cb.checked ? pcSel.add(p.id) : pcSel.delete(p.id); pintarLotePC(); };
     r.append(cb);
-  } else { r.type = "button"; r.onclick = () => { guardarRol("tela-pc"); pcAberto = p.id; desenharPedidos(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0; }; r.append(avatarPP(p.favorecido)); }
+  } else { r.type = "button"; r.onclick = () => { guardarRol("tela-pc"); pcAberto = p.id; desenharPedidos(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0; }; r.append(compra ? bolhaPg("carrinho") : avatarPP(reemb ? p.solicitante?.nome : p.favorecido)); }
   r.append(tx, v);
   return r;
 }
@@ -12423,29 +12449,6 @@ function liPg(tag, icone, rot, val, op = {}) {     // linha com o ícone na bolh
   return l;
 }
 const resumoFormaPg = p => p.forma === "PIX" ? ["PIX", p.pix].filter(Boolean).join(" · ") : p.forma === "Transferência" ? ["Transferência", p.banco, p.agencia && "ag. " + p.agencia, p.contaBanco && "conta " + p.contaBanco].filter(Boolean).join(" · ") : p.forma || "";
-function faltaPag() {                              // [campo, o que dizer no botão], na ordem da tela
-  const p = pcNovo, v = k => (p[k] || "").trim();
-  return !v("favorecido") ? ["favorecido", "Escolha quem recebe"] : lerValor(p.valor) == null ? ["valor", "Informe o valor"] : !p.vencimento ? ["vencimento", "Escolha o vencimento"]
-    : !p.forma ? ["forma", "Escolha a forma de pagamento"] : p.forma === "PIX" && !v("pix") ? ["pix", "Informe a chave PIX"]
-    : p.forma === "Transferência" && !(v("banco") && v("agencia") && v("contaBanco")) ? [!v("banco") ? "banco" : !v("agencia") ? "agencia" : "contaBanco", "Informe banco, agência e conta"]
-    : !p.centro ? ["centro", "Escolha o centro de custo"] : !v("descricao") ? ["descricao", "Escreva o que está sendo pago"] : null;
-}
-function atualizarEnvioPag() {
-  pintarGuardarPC();
-  const b = $("pc-enviar"), f = faltaPag(), r = $("pg-forma-r"), c = $("pc-centro")?.querySelector("select");
-  if (r) { const t = resumoFormaPg(pcNovo); r.textContent = t || "Escolher"; r.classList.toggle("fal", !t); }
-  c?.classList.toggle("vz", !c.value);
-  b.classList.toggle("falta", !!f); b.textContent = f ? f[1] : `Enviar ${moedaPP(pcNovo.valor)}`;
-}
-function irFaltaPag(k) {
-  const q = s => $("pc-novo").querySelector(s);
-  if (["forma", "pix", "banco", "agencia", "contaBanco"].includes(k)) { pgFormaAberta = true; pintarFormaPg(); }
-  const campo = k === "favorecido" ? $("pc-fav-in") : k === "centro" ? q("#pc-centro select").value === OUTRO ? q("#pc-centro input") : q("#pc-centro select") : k === "forma" || k === "vencimento" ? null : q(`[data-k="${k}"]`);
-  const cx = k === "forma" ? $("pg-forma") : k === "vencimento" ? q(".pg-dias") : k === "centro" ? $("pc-centro") : campo?.closest(".pg-li, .campo, .pg-val") || campo;
-  cx?.scrollIntoView({ block: "center" });
-  campo?.focus({ preventScroll: true });
-  cx?.classList.remove("pg-pisca"); void cx?.offsetWidth; cx?.classList.add("pg-pisca"); setTimeout(() => cx?.classList.remove("pg-pisca"), 1100);
-}
 const DADOS_PAGAR = ["docFav", "linha", "pix", "banco", "agencia", "contaBanco"];
 function pintarQuemPg() {
   const cx = $("pg-quem"); if (!cx || !pcNovo) return;
@@ -12463,14 +12466,14 @@ function pintarQuemPg() {
   const antes = chaveFavPP(nome); let limpou = false;
   $("pc-fav-in").addEventListener("input", () => {   // outro nome: os dados para pagar da pessoa anterior saem na hora (nunca vão com o nome novo)
     if (limpou || !antes || chaveFavPP(pcNovo.favorecido) === antes) return;
-    limpou = true; DADOS_PAGAR.forEach(k => { pcNovo[k] = ""; }); gravarRascPC(); pintarFormaPg(); atualizarEnvioPag();
+    limpou = true; DADOS_PAGAR.forEach(k => { pcNovo[k] = ""; }); gravarRascPC(); pintarFormaPg(); atualizarEnvioPC();
   });
   $("pc-fav-in").addEventListener("blur", () => setTimeout(() => {   // nome escrito à mão: vira o cartão quando a pessoa sai do campo
     const n = (pcNovo?.favorecido || "").trim();
     if (!n || !cx.isConnected || !$("pc-fav-in") || cx.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
     pgTrocando = false;
     if (!DADOS_PAGAR.some(k => pcNovo[k])) dadosPessoaPP({ nome: n, par: parceiroPP(n) });
-    pintarQuemPg(); pintarFormaPg(); atualizarEnvioPag();
+    pintarQuemPg(); pintarFormaPg(); atualizarEnvioPC();
   }, 260));
   const fil = el("div", "pg-pes"), por = (o, fav) => { const b = el("button"); b.type = "button"; b.append(avatarPP(o.favorecido, "g"), el("small", "", nomeCurtoPP(o.favorecido))); if (fav) b.append(el("span", "est", "★"));
     b.title = o.favorecido; b.setAttribute("aria-label", o.favorecido + (fav ? " (favorito)" : "")); b.onclick = () => preencherFavoritoPP(o); fil.appendChild(b); };
@@ -12484,100 +12487,237 @@ function pintarFormaPg() {
   const b = cx.querySelector(".pg-li"), s = cx.querySelector(".pg-sub"), p = pcNovo;
   b.setAttribute("aria-expanded", String(pgFormaAberta)); s.hidden = !pgFormaAberta; s.innerHTML = "";
   if (!pgFormaAberta) return;
-  s.appendChild(chipsPC("Forma", "forma", FORMAS_PAG, () => { pintarFormaPg(); atualizarEnvioPag(); }));
+  s.appendChild(chipsPC("Forma", "forma", FORMAS_PAG, () => { pintarFormaPg(); atualizarEnvioPC(); }));
   if (p.forma === "Boleto") textoPC(s, "Código de barras (ou anexe o boleto)", "linha", { num: true });
   if (p.forma === "PIX") textoPC(s, "Chave PIX *", "pix");
   if (p.forma === "Transferência") { textoPC(s, "Banco *", "banco"); textoPC(s, "Agência *", "agencia", { num: true }); textoPC(s, "Conta *", "contaBanco", { num: true }); }
   textoPC(s, "CPF/CNPJ de quem recebe (opcional)", "docFav", { num: true });
 }
-function pintarDiasPg() {
-  const w = $("pc-novo").querySelector(".pg-dias"), v = pcNovo.vencimento; let achou = false;
+function pintarDiasPg() {                          // marca o dia escolhido; data fora dos atalhos aparece no "Outra"
+  const w = $("pc-novo").querySelector(".pg-dias"), v = pcNovo[w.dataset.k]; let achou = false;
   w.querySelectorAll("button").forEach(b => { const on = b.dataset.d === v; achou ||= on; b.setAttribute("aria-pressed", String(on)); });
   const o = w.querySelector(".outra"), on = !!v && !achou; o.classList.toggle("on", on);
   o.querySelector("span").textContent = on ? maiusc(DIAS_PG[new Date(v + "T12:00:00").getDay()].slice(0, 3)) + " " + ddmm(v) : "Outra";
 }
+// ---- partes usadas pelos três formulários ----
+const bolhaPg = n => { const s = el("span", "pg-ico"); s.appendChild(ic(n)); return s; };
+const mudouPg = () => { gravarRascPC(); atualizarEnvioPC(); };
+const diaPg = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return dataISO(d); };
+function valorPg(f, rot) {
+  const lv = el("label", "pg-val"), cx = el("span", "cx"), nu = el("span", "nu"), iv = document.createElement("input");
+  iv.inputMode = "decimal"; iv.autocomplete = "off"; iv.placeholder = "0,00"; iv.maxLength = 14; iv.size = 1; iv.dataset.k = "valor"; iv.value = pcNovo.valor || "";
+  const medir = () => { nu.dataset.v = iv.value || "0,00"; lv.classList.toggle("vz", !iv.value); };
+  iv.oninput = () => { const t = iv.value.replace(/[^\d.,]/g, ""); if (t !== iv.value) iv.value = t; pcNovo.valor = t; medir(); mudouPg(); };
+  iv.onblur = () => { const n = lerValor(iv.value); if (n == null || !pcNovo) return; iv.value = pcNovo.valor = moedaBR(n); medir(); mudouPg(); };   // 1250 vira 1.250,00
+  iv.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); iv.blur(); } };
+  nu.appendChild(iv); cx.append(el("i", "", "R$"), nu); lv.append(el("span", "", rot), cx); f.appendChild(lv); medir();
+}
+function diasPg(f, rot, chave, atalhos, op = {}) { // atalhos: [[rótulo, data]]; op.livre: tocar de novo tira a data; op.max
+  const w = el("div", "pg-dias"); w.dataset.k = chave; w.setAttribute("role", "group"); w.setAttribute("aria-label", rot);
+  const id = document.createElement("input"), por = v => { pcNovo[chave] = v; id.value = v; gravarRascPC(); pintarDiasPg(); atualizarEnvioPC(); };
+  for (const [r, d] of atalhos) { const b = el("button", "", r); b.type = "button"; b.dataset.d = d; b.onclick = () => por(op.livre && pcNovo[chave] === d ? "" : d); w.appendChild(b); }
+  const ou = el("label", "outra"); id.type = "date"; id.dataset.k = chave; id.value = pcNovo[chave] || ""; if (op.max) id.max = op.max; id.setAttribute("aria-label", rot + ": outra data");
+  id.onclick = () => { if (computador.matches) try { id.showPicker(); } catch {} };
+  id.oninput = () => { pcNovo[chave] = id.value; gravarRascPC(); pintarDiasPg(); atualizarEnvioPC(); };
+  ou.append(ic("calendario"), el("span", "", "Outra"), id); w.appendChild(ou);
+  f.append(el("div", "pg-rot", rot), w);
+}
+function atalhosPg() { let s = (5 - new Date().getDay() + 7) % 7; if (s < 2) s += 7; return [["Hoje", diaPg(0)], ["Amanhã", diaPg(1)], ["Sex " + ddmm(diaPg(s)), diaPg(s)]]; }   // hoje, amanhã e a próxima sexta
+function centroPg(card) {
+  campoCentroPC(card);
+  const c = card.querySelector("#pc-centro"); c.classList.add("pg-li", "pg-sel"); c.prepend(bolhaPg("predio"));
+  c.querySelector("span:not(.pg-ico)").textContent = "Centro de custo"; c.querySelector("option").textContent = "Escolher";
+}
+function textoPg(card, icone, rot, chave, dica, umaLinha) {   // escreve direto na linha; o texto comprido faz a linha crescer
+  const l = el("label", "pg-li campo pg-desc"), t = document.createElement(umaLinha ? "input" : "textarea"); if (!umaLinha) t.rows = 1;
+  t.dataset.k = chave; t.value = pcNovo[chave] || ""; t.placeholder = dica; t.autocomplete = "off";
+  t._crescer = () => { if (umaLinha) return; t.style.height = "auto"; if (t.scrollHeight) t.style.height = t.scrollHeight + "px"; };
+  t.oninput = () => { pcNovo[chave] = t.value; t._crescer(); mudouPg(); };
+  l.append(bolhaPg(icone), el("span", "", rot), t); card.appendChild(l); return l;
+}
+function anexosPg(card, icone, rot, dica) {
+  const n = pcNovo.anexos.length, la = liPg("label", icone, rot, n ? `${n} arquivo${n > 1 ? "s" : ""}` : dica, { fal: !n, dir: el("span", "pg-link", n ? "Anexar outro" : "Anexar") }); la.id = "pg-anexos";
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.multiple = true; inp.className = "oculto"; inp.onchange = () => { pcNovo.anexos.push(...inp.files); inp.value = ""; desenharNovoPC(); };
+  la.appendChild(inp); card.appendChild(la);
+  if (!n) return;
+  const s = el("div", "pg-sub");
+  pcNovo.anexos.forEach((a, i) => { const d = el("div", "pg-arq"), x = el("button", "trein-rm", "×"); x.type = "button"; x.setAttribute("aria-label", "Tirar " + a.name); x.onclick = () => { pcNovo.anexos.splice(i, 1); desenharNovoPC(); }; d.append(el("span", "", a.name), x); s.appendChild(d); });
+  card.appendChild(s);
+}
+function urgentePg(card) {
+  const u = liPg("button", "megafone", "", "Urgente", { dir: el("span", "pg-sw") }), pintar = () => u.setAttribute("aria-checked", String(pcNovo.urgencia === "Urgente")); u.setAttribute("role", "switch"); pintar();
+  u.onclick = () => { pcNovo.urgencia = pcNovo.urgencia === "Urgente" ? "Normal" : "Urgente"; pintar(); gravarRascPC(); };
+  card.appendChild(u);
+}
+function fimPg(f, temAlgo) {                       // "Limpar tudo" (com Desfazer) e o botão de enviar, fixo no pé: diz o que falta e leva até lá
+  if (temAlgo) { const fim = el("div", "pg-fim"); fim.append(linkPg("Limpar tudo", () => {
+    const era = pcNovo, t = era.tipo; try { localStorage.removeItem(TIPOS_PED[t].rasc); } catch {} abrirNovoPC();
+    aviso("Solicitação limpa.", false, { rotulo: "Desfazer", fn: () => { if (pcNovo?.tipo !== t) return; pcNovo = era; gravarRascPC(); desenharNovoPC(); } });
+  })); f.appendChild(fim); }
+  const pe = el("div", "pg-pe"), env = el("button", "btn prim"); env.id = "pc-enviar"; env.type = "button";
+  env.onclick = () => { const x = faltaPC(); if (x) irFaltaPg(x[0]); else enviarNovoPC(); };
+  pe.appendChild(env); f.appendChild(pe);
+  f.querySelectorAll("textarea").forEach(t => t._crescer?.()); pintarDiasPg(); atualizarEnvioPC();
+}
+// ---- pagamento ----
 function desenharNovoPag(f) {
   pgTrocando = false;
   const quem = el("div"); quem.id = "pg-quem"; f.appendChild(quem);
   { const g = el("label", "pc-cad-guardar"), i = document.createElement("input"); g.id = "pc-cad-guardar"; g.hidden = true; i.type = "checkbox"; i.onchange = () => { pcGuardar.on = i.checked; }; g.append(i, el("span")); f.appendChild(g); }   // pintado por pintarGuardarPC
-  // valor
-  const lv = el("label", "pg-val"), cx = el("span", "cx"), nu = el("span", "nu"), iv = document.createElement("input");
-  iv.inputMode = "decimal"; iv.autocomplete = "off"; iv.placeholder = "0,00"; iv.maxLength = 14; iv.size = 1; iv.dataset.k = "valor"; iv.value = pcNovo.valor || "";
-  const medir = () => { nu.dataset.v = iv.value || "0,00"; lv.classList.toggle("vz", !iv.value); };
-  iv.oninput = () => { const t = iv.value.replace(/[^\d.,]/g, ""); if (t !== iv.value) iv.value = t; pcNovo.valor = t; medir(); gravarRascPC(); atualizarEnvioPag(); };
-  iv.onblur = () => { const n = lerValor(iv.value); if (n == null || !pcNovo) return; iv.value = pcNovo.valor = moedaBR(n); medir(); gravarRascPC(); atualizarEnvioPag(); };   // 1250 vira 1.250,00
-  iv.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); iv.blur(); } };
-  nu.appendChild(iv); cx.append(el("i", "", "R$"), nu); lv.append(el("span", "", "Valor"), cx); f.appendChild(lv); medir();
-  // vencimento: hoje, amanhã, a próxima sexta ou outra data
-  const dias = el("div", "pg-dias"), dia = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
-  dias.setAttribute("role", "group"); dias.setAttribute("aria-label", "Vencimento");
-  let sx = (5 - new Date().getDay() + 7) % 7; if (sx < 2) sx += 7;
-  for (const [rot, d] of [["Hoje", dia(0)], ["Amanhã", dia(1)], ["Sex " + ddmm(dataISO(dia(sx))), dia(sx)]]) { const b = el("button", "", rot); b.type = "button"; b.dataset.d = dataISO(d); b.onclick = () => { pcNovo.vencimento = b.dataset.d; gravarRascPC(); pintarDiasPg(); atualizarEnvioPag(); }; dias.appendChild(b); }
-  const ou = el("label", "outra"), id = document.createElement("input"); id.type = "date"; id.dataset.k = "vencimento"; id.value = pcNovo.vencimento || ""; id.setAttribute("aria-label", "Outra data de vencimento");
-  id.onclick = () => { if (computador.matches) try { id.showPicker(); } catch {} };
-  id.oninput = () => { pcNovo.vencimento = id.value; gravarRascPC(); pintarDiasPg(); atualizarEnvioPag(); };
-  ou.append(ic("calendario"), el("span", "", "Outra"), id); dias.appendChild(ou);
-  f.append(el("div", "pg-rot", "Vencimento"), dias);
-  // o resto: uma lista curta
+  valorPg(f, "Valor");
+  diasPg(f, "Vencimento", "vencimento", atalhosPg());
   const card = el("div", "pg-card"), forma = el("div"); forma.id = "pg-forma"; forma.style.position = "relative";
   const bf = liPg("button", "cartao", "Forma de pagamento", "Escolher", { fal: true, dir: "›" }); bf.querySelector("b").id = "pg-forma-r"; bf.onclick = () => { pgFormaAberta = !pgFormaAberta; pintarFormaPg(); };
-  forma.append(bf, el("div", "pg-sub")); card.appendChild(forma);
-  campoCentroPC(card);
-  const cc = card.querySelector("#pc-centro"), bolha = n => { const s = el("span", "pg-ico"); s.appendChild(ic(n)); return s; };
-  cc.classList.add("pg-li"); cc.prepend(bolha("predio")); cc.querySelector("span:not(.pg-ico)").textContent = "Centro de custo"; cc.querySelector("option").textContent = "Escolher";
-  const ld = el("label", "pg-li campo pg-desc"), td = document.createElement("textarea"); td.rows = 1; td.dataset.k = "descricao"; td.value = pcNovo.descricao || ""; td.placeholder = "Ex.: Recarga de 10 extintores"; td.autocomplete = "off";
-  const crescer = () => { td.style.height = "auto"; if (td.scrollHeight) td.style.height = td.scrollHeight + "px"; };
-  td.oninput = () => { pcNovo.descricao = td.value; crescer(); gravarRascPC(); atualizarEnvioPag(); };
-  ld.append(bolha("comentario"), el("span", "", "O que está sendo pago"), td); card.appendChild(ld);
-  const n = pcNovo.anexos.length, la = liPg("label", "clipe", "Anexos", n ? `${n} arquivo${n > 1 ? "s" : ""}` : "Boleto, nota ou recibo", { fal: !n, dir: el("span", "pg-link", n ? "Anexar outro" : "Anexar") });
-  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.multiple = true; inp.className = "oculto"; inp.onchange = () => { pcNovo.anexos.push(...inp.files); inp.value = ""; desenharNovoPC(); };
-  la.appendChild(inp); card.appendChild(la);
-  if (n) { const s = el("div", "pg-sub"); pcNovo.anexos.forEach((a, i) => { const d = el("div", "pg-arq"), x = el("button", "trein-rm", "×"); x.type = "button"; x.setAttribute("aria-label", "Tirar " + a.name); x.onclick = () => { pcNovo.anexos.splice(i, 1); desenharNovoPC(); }; d.append(el("span", "", a.name), x); s.appendChild(d); }); card.appendChild(s); }
-  const ur = liPg("button", "megafone", "", "Urgente", { dir: el("span", "pg-sw") }); ur.setAttribute("role", "switch"); ur.setAttribute("aria-checked", String(pcNovo.urgencia === "Urgente"));
-  ur.onclick = () => { pcNovo.urgencia = pcNovo.urgencia === "Urgente" ? "Normal" : "Urgente"; ur.setAttribute("aria-checked", String(pcNovo.urgencia === "Urgente")); gravarRascPC(); };
-  card.appendChild(ur); f.appendChild(card);
-  if (["favorecido", "valor", "centro", "descricao"].some(k => pcNovo[k])) { const fim = el("div", "pg-fim"); fim.append(linkPg("Limpar tudo", () => {
-    const era = pcNovo; try { localStorage.removeItem(TIPOS_PED.pag.rasc); } catch {} abrirNovoPC(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0;
-    aviso("Solicitação limpa.", false, { rotulo: "Desfazer", fn: () => { if (pcNovo?.tipo !== "pag") return; pcNovo = era; gravarRascPC(); desenharNovoPC(); } });
-  })); f.appendChild(fim); }
-  const pe = el("div", "pg-pe"), env = el("button", "btn prim"); env.id = "pc-enviar"; env.type = "button";
-  env.onclick = () => { const x = faltaPag(); if (x) irFaltaPag(x[0]); else enviarNovoPC(); };
-  pe.appendChild(env); f.appendChild(pe);
-  pintarQuemPg(); pintarFormaPg(); pintarDiasPg(); crescer(); atualizarEnvioPag();
+  forma.append(bf, el("div", "pg-sub")); card.appendChild(forma); f.appendChild(card);
+  centroPg(card);
+  textoPg(card, "comentario", "O que está sendo pago", "descricao", "Ex.: Recarga de 10 extintores");
+  anexosPg(card, "clipe", "Anexos", "Boleto, nota ou recibo");
+  urgentePg(card);
+  pintarQuemPg(); pintarFormaPg();
+  fimPg(f, ["favorecido", "valor", "centro", "descricao"].some(k => pcNovo[k]));
+}
+// ---- reembolso: gasto pago do próprio bolso; quem recebe é quem pede ----
+function desenharNovoReemb(f) {
+  pcNovo.favorecido = nomeColaborador();
+  valorPg(f, "Quanto você gastou");
+  diasPg(f, "Quando foi", "dataGasto", [["Hoje", diaPg(0)], ["Ontem", diaPg(-1)]], { max: diaPg(0) });
+  const card = el("div", "pg-card"); f.appendChild(card);
+  textoPg(card, "comentario", "O que foi gasto", "descricao", "Ex.: Almoço da equipe na obra");
+  anexosPg(card, "camera", "Comprovante do gasto", "Foto ou PDF");
+  centroPg(card);
+  textoPg(card, "cartao", "Sua chave PIX, para receber", "pix", "CPF, celular ou e-mail", true);
+  urgentePg(card);
+  f.appendChild(el("p", "pg-nota", "Para um gasto da empresa que você pagou do seu bolso. Depois de aprovado, quem paga faz o PIX para você."));
+  fimPg(f, ["valor", "centro", "descricao"].some(k => pcNovo[k]));
+}
+// ---- compra ----
+let pgItem = null;                                 // item que está sendo escrito: { desc, qtd, un, obs, i } — i = posição, quando é a correção de um item da lista
+const itemVazioPg = () => ({ desc: "", qtd: "1", un: "un", obs: "", i: -1 });
+const qtdItemPg = it => `${it.qtd} ${it.un}`;
+function materiaisPg(txt) {                        // sugestões: a lista de materiais e o que já foi pedido
+  const pals = semAcento(txt).split(/\s+/).filter(Boolean), vistos = new Set(), out = [];
+  if (!pals.length) return out;
+  for (const [d, un] of [...MATERIAIS, ...meusPedidos().filter(p => tipoDe(p) === "compra").flatMap(p => (p.itens || []).map(i => [i.desc, i.un]))]) {
+    const k = semAcento(d || "").trim(); if (!k || vistos.has(k) || !pals.every(w => (" " + k).includes(" " + w))) continue;
+    vistos.add(k); out.push([d, un || "un"]); if (out.length >= 5) break;
+  }
+  return out;
+}
+function juntarItemPg() {                          // põe na lista o item escrito
+  const it = { desc: pgItem.desc.trim(), qtd: pgItem.qtd.trim(), un: pgItem.un.trim() || "un", obs: pgItem.obs.trim() };
+  if (!it.desc) { $("pg-item").focus(); return; }
+  if (!(numBR(it.qtd) > 0)) { aviso("Informe a quantidade.", true); $("pg-qtd").focus(); return; }
+  if (pgItem.i >= 0) pcNovo.itens[pgItem.i] = it; else pcNovo.itens.push(it);
+  pgItem = itemVazioPg(); gravarRascPC(); pintarItensPg(); atualizarEnvioPC(); $("pg-item").focus({ preventScroll: true });
+}
+function pintarItensPg() {
+  const cx = $("pg-itens"); cx.innerHTML = "";
+  const add = el("div", "pg-add"), inp = document.createElement("input"), sug = el("div", "pg-sugs"), mais = el("div", "pg-add-m");
+  inp.id = "pg-item"; inp.value = pgItem.desc; inp.placeholder = pcNovo.itens.length ? "Outro item" : "Ex.: Cabo elétrico"; inp.autocomplete = "off"; inp.maxLength = 120; inp.setAttribute("aria-labelledby", "pg-itens-rot");
+  const qt = document.createElement("input"), un = document.createElement("input"), ob = document.createElement("input"), q = el("div", "pg-qt");
+  qt.id = "pg-qtd"; qt.inputMode = "decimal"; qt.value = pgItem.qtd; qt.autocomplete = "off"; qt.setAttribute("aria-label", "Quantidade"); qt.oninput = () => { pgItem.qtd = qt.value; };
+  const passo = (s, r, d) => { const b = el("button", "", s); b.type = "button"; b.setAttribute("aria-label", r); b.onclick = () => { qt.value = pgItem.qtd = Math.max(1, (numBR(qt.value) || 0) + d).toLocaleString("pt-BR", { useGrouping: false }); }; return b; };
+  q.append(passo("−", "Menos um", -1), qt, passo("+", "Mais um", 1));
+  un.className = "pg-un"; un.value = pgItem.un; un.maxLength = 6; un.autocomplete = "off"; un.setAttribute("aria-label", "Unidade"); un.oninput = () => { pgItem.un = un.value; }; un.onfocus = () => un.select();
+  ob.className = "pg-ob"; ob.value = pgItem.obs; ob.placeholder = "Detalhe (opcional): marca, medida…"; ob.autocomplete = "off"; ob.setAttribute("aria-label", "Detalhe do item"); ob.oninput = () => { pgItem.obs = ob.value; };
+  const bt = el("button", "btn sec", pgItem.i >= 0 ? "Salvar item" : "Adicionar"); bt.type = "button"; bt.id = "pg-item-ok"; bt.onclick = juntarItemPg;
+  mais.append(q, un, bt, ob);
+  const pintar = () => {
+    const t = pgItem.desc.trim(), ms = pgItem.ok ? [] : materiaisPg(t).filter(([d]) => semAcento(d) !== semAcento(t));
+    mais.hidden = !t; sug.hidden = !ms.length; sug.innerHTML = "";
+    ms.forEach(([d, u]) => { const b = el("button", "", d); b.type = "button"; b.append(el("small", "", u)); b.onclick = () => { Object.assign(pgItem, { desc: d, un: u, ok: true }); inp.value = d; un.value = u; pintar(); atualizarEnvioPC(); qt.focus({ preventScroll: true }); qt.select(); }; sug.appendChild(b); });
+  };
+  inp.oninput = () => { pgItem.desc = inp.value; pgItem.ok = false; const m = MATERIAIS.find(([d]) => semAcento(d) === semAcento(inp.value.trim())); if (m) un.value = pgItem.un = m[1]; pintar(); atualizarEnvioPC(); };
+  for (const e of [inp, qt, un, ob]) e.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); juntarItemPg(); } };
+  add.append(inp, sug, mais); pintar();
+  cx.append(add);
+  if (!pcNovo.itens.length) return;
+  const card = el("div", "pg-card pg-card-it");
+  pcNovo.itens.forEach((it, i) => {
+    const l = el("div", "pg-li" + (pgItem.i === i ? " ed" : "")), b = el("button", "pg-it-tx tx"), x = el("button", "trein-rm", "×"); b.type = x.type = "button";
+    b.append(el("b", "", it.desc), el("small", "", [qtdItemPg(it), it.obs].filter(Boolean).join(" · "))); b.setAttribute("aria-label", `Mudar o item ${it.desc}, ${qtdItemPg(it)}`);
+    b.onclick = () => { pgItem = { ...it, obs: it.obs || "", i, ok: true }; pintarItensPg(); atualizarEnvioPC(); $("pg-itens").scrollIntoView({ block: "start" }); $("pg-qtd").focus({ preventScroll: true }); $("pg-qtd").select(); };
+    x.setAttribute("aria-label", "Tirar " + it.desc);
+    x.onclick = () => { const p = pcNovo, fora = p.itens.splice(i, 1)[0]; if (pgItem.i === i) pgItem = itemVazioPg(); else if (pgItem.i > i) pgItem.i--; gravarRascPC(); pintarItensPg(); atualizarEnvioPC();
+      aviso("Item tirado.", false, { rotulo: "Desfazer", fn: () => { if (pcNovo !== p) return; p.itens.splice(i, 0, fora); if (pgItem.i >= i) pgItem.i++; gravarRascPC(); pintarItensPg(); atualizarEnvioPC(); } }); };
+    l.append(bolhaPg("carrinho"), b, x); card.appendChild(l);
+  });
+  cx.append(card);
+}
+function desenharNovoCompra(f) {
+  pgItem ||= itemVazioPg();
+  const h = el("h2", "pg-h", "O que precisa comprar?"), its = el("div"); h.id = "pg-itens-rot"; its.id = "pg-itens"; f.append(h, its);
+  pintarItensPg();
+  diasPg(f, "Precisa para quando (opcional)", "precisaAte", atalhosPg(), { livre: true });
+  const card = el("div", "pg-card"); f.appendChild(card);
+  centroPg(card);
+  // onde entregar (Casa do William e "Outro" com o local escrito: pedido do Gustavo em 04/12/2026)
+  const le = el("label", "pg-li campo pg-sel"), se = document.createElement("select"); se.id = "pg-entrega"; le.append(bolhaPg("pin"), el("span", "", "Onde entregar"), se);
+  ENTREGAS_PC.forEach(o => { const x = document.createElement("option"); x.value = x.textContent = o; se.appendChild(x); }); se.value = pcNovo.entrega || ENTREGAS_PC[0];
+  card.appendChild(le);
+  const lo = textoPg(card, "pin", "Qual o local de entrega?", "entregaOutro", "Endereço ou nome do local", true), io = lo.querySelector("input"); io.id = "pc-entrega-outro"; lo.hidden = pcNovo.entrega !== "Outro";
+  se.onchange = () => { pcNovo.entrega = se.value; lo.hidden = se.value !== "Outro"; mudouPg(); if (!lo.hidden) io.focus(); };
+  textoPg(card, "comentario", "Observação (opcional)", "obs", "Escrever");
+  urgentePg(card);
+  fimPg(f, pcNovo.itens.length || ["centro", "obs", "precisaAte"].some(k => pcNovo[k]));
 }
 
-// ---- solicitação aberta ----
-function desenharDetalhePag(p) {
-  const det = $("pc-detalhe"), adm = ehAdmin(), meu = meuPC(p), livre = !p.pendente && !pcExcluindo.has(p.id), [pr, cor] = prazoPg(p), aberta = ["aguardando", "aprovado"].includes(p.status);
+// ---- solicitação aberta (os três tipos) ----
+function desenharDetalhePC(p) {
+  const tp = tipoDe(p), compra = tp === "compra", reemb = tp === "reemb", det = $("pc-detalhe"), adm = ehAdmin(), meu = meuPC(p), livre = !p.pendente && !pcExcluindo.has(p.id), [pr, cor] = prazoPg(p), aberta = TIPOS_PED[tp].abertos.includes(p.status), its = p.itens || [];
   det.innerHTML = "";
-  const topo = el("div", "pg-topo");
-  topo.append(avatarPP(p.favorecido, "x"), el("b", "", p.favorecido || "—"), el("strong", "", moedaPP(p.valor)),
-    el("span", "pg-st " + cor, p.pendente ? "Guardada no celular, aguardando envio" : maiusc(pr) + (aberta && p.urgencia === "Urgente" ? " · Urgente" : "")));
+  const topo = el("div", "pg-topo"), quem0 = reemb ? p.solicitante?.nome : p.favorecido;
+  if (compra) { const c = bolhaPg("carrinho"); c.classList.add("x"); topo.append(c, el("b", "", its.length > 1 ? `${its[0].desc} e mais ${its.length - 1}` : nomePC(p)), el("strong", "", its.length === 1 ? qtdItemPg(its[0]) : `${its.length} itens`)); }
+  else topo.append(avatarPP(quem0, "x"), el("b", "", quem0 || "—"), el("strong", "", moedaPP(p.valor)));
+  topo.append(el("span", "pg-st " + cor, p.pendente ? "Guardada no celular, aguardando envio" : maiusc(pr) + (aberta && p.urgencia === "Urgente" ? " · Urgente" : "")));
   det.appendChild(topo);
   // etapas, com quem fez, o dia e a hora de cada uma (pedido do Gustavo em 02/01/2027); o ano só quando não é o atual
   const h = s => p.historico?.find(x => x.status === s), ano = a => String(a) === String(new Date().getFullYear()) ? "" : "/" + String(a).slice(-2);
-  const dh = x => { if (!x?.em) return ""; const d = new Date(x.em); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}${ano(d.getFullYear())} às ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const dh = x => { if (!x?.em) return ""; const d = new Date(x.em); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}${ano(d.getFullYear())} às\u00a0${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const quem = n => { const a = (n || "").trim().split(/\s+/); return a.length > 1 ? a[0] + " " + a.at(-1) : a[0]; };
-  const neg = ["recusado", "cancelado"].includes(p.status), ol = el("ol", "pg-passos");
+  const neg = ["recusado", "cancelado"].includes(p.status), ol = el("ol", "pg-passos" + (compra ? " q4" : ""));
   const passo = (n, rot, st, nome, quando, obs) => { const l = el("li", st), i = el("i", "", st === "ok" ? "✓" : st === "crit" ? "×" : n); i.setAttribute("aria-hidden", "true"); l.append(i, el("span", "", rot)); if (nome) l.append(el("b", "", quem(nome))); [quando, obs].filter(Boolean).forEach(x => l.append(el("small", "", x))); if (st === "ag") l.setAttribute("aria-current", "step"); ol.appendChild(l); };
+  const dec = h(neg ? p.status : "aprovado");
   passo(1, "Solicitada", "ok", p.solicitante?.nome, dh({ em: p.criadoEm }));
-  const dec = h(neg ? p.status : "aprovado"), pg = h("pago"), dp = p.pagamento?.data || "";
   passo(2, neg ? ST_PC_CURTO[p.status] : p.status === "aguardando" ? "Aprovação" : "Aprovada", neg ? "crit" : p.status === "aguardando" ? "ag" : "ok", dec?.por, dh(dec));
-  passo(3, p.status === "pago" ? "Paga" : "Pagamento", p.status === "pago" ? "ok" : p.status === "aprovado" ? "ag" : "", ...(p.status !== "pago" ? [] : [pg?.por || p.pagamento?.por, ...(!dp || (pg && dataISO(new Date(pg.em)) === dp) ? [dh(pg)] : [ddmm(dp) + ano(dp.slice(0, 4)), pg && "registrado em " + dh(pg)])]));   // pago noutro dia: a data do pagamento e, embaixo, quando foi registrado
+  if (compra) {
+    const c = h("comprado"), e = h("entregue"), comprou = p.status === "comprado" || p.status === "entregue", chegou = p.status === "entregue";
+    passo(3, comprou ? "Comprada" : "Compra", comprou ? "ok" : p.status === "aprovado" ? "ag" : "", comprou && c?.por, comprou && dh(c));
+    passo(4, chegou ? "Entregue" : "Entrega", chegou ? "ok" : p.status === "comprado" ? "ag" : "", chegou && e?.por, chegou && dh(e));
+  } else {
+    const pg = h("pago"), dp = p.pagamento?.data || "";
+    passo(3, p.status === "pago" ? "Paga" : "Pagamento", p.status === "pago" ? "ok" : p.status === "aprovado" ? "ag" : "", ...(p.status !== "pago" ? [] : [pg?.por || p.pagamento?.por, ...(!dp || (pg && dataISO(new Date(pg.em)) === dp) ? [dh(pg)] : [ddmm(dp) + ano(dp.slice(0, 4)), pg && "registrado em " + dh(pg)])]));   // pago noutro dia: a data do pagamento e, embaixo, quando foi registrado
+  }
   det.appendChild(ol);
+  if (compra && (its.length > 1 || its[0]?.obs)) {   // itens: o nome e, à direita, a quantidade (um item só, sem detalhe, já está no alto)
+    const c = el("div", "pg-card pg-card-it");
+    its.forEach(it => { const q = el("span", "pg-v"); q.append(el("b", "", qtdItemPg(it))); const l = liPg("div", "carrinho", "", it.desc, { dir: q }); if (it.obs) l.querySelector(".tx").append(el("small", "", it.obs)); c.appendChild(l); });
+    det.appendChild(c);
+  }
   const card = el("div", "pg-card"), por = (i, r, v, dir) => { if (v) card.appendChild(liPg("div", i, r, v, { dir })); };
   const copiar = v => { const b = linkPg("", async () => { try { await navigator.clipboard.writeText(v); b.lastChild.textContent = "Copiado"; setTimeout(() => { b.lastChild.textContent = "Copiar"; }, 1800); } catch { aviso("Não foi possível copiar. Segure o dedo no texto para copiar.", true); } }); b.append(ic("copiar"), el("span", "", "Copiar")); return b; };
   const motivo = neg && h(p.status)?.obs; if (motivo) por("comentario", "Motivo", motivo);
-  if (p.forma === "PIX") por("cartao", "Chave PIX", p.pix || "Não informada", p.pix && copiar(p.pix));
-  else if (p.forma === "Boleto") por("cartao", "Boleto", p.linha || "Veja o anexo", p.linha && copiar(p.linha));
-  else por("cartao", p.forma || "Forma de pagamento", p.forma === "Transferência" ? dadosPag(p) : "Em dinheiro", p.contaBanco && copiar(`Banco ${p.banco}, agência ${p.agencia}, conta ${p.contaBanco}`));
-  por("pessoa", "CPF/CNPJ", p.docFav, p.docFav && copiar(p.docFav));
-  por("comentario", "O que está sendo pago", p.descricao);
-  por("predio", "Centro de custo", centroPC(p));
-  por("calendario", "Vencimento", p.vencimento && dataBRde(p.vencimento));
+  if (compra) {
+    por("predio", "Centro de custo", centroPC(p));
+    por("pin", "Onde entregar", p.entrega);
+    por("calendario", "Precisa até", p.precisaAte && dataBRde(p.precisaAte));
+    por("comentario", "Observação", p.obs);
+    por("maleta", "Fornecedor", p.compra?.fornecedor);
+    por("dinheiro", "Valor da compra", p.compra?.valor && moedaPP(p.compra.valor));
+    por("calendario", "Previsão de entrega", p.compra?.previsao && dataBRde(p.compra.previsao));
+  } else {
+    if (p.forma === "PIX" || reemb) por("cartao", "Chave PIX", p.pix || "Não informada", p.pix && copiar(p.pix));
+    else if (p.forma === "Boleto") por("cartao", "Boleto", p.linha || "Veja o anexo", p.linha && copiar(p.linha));
+    else por("cartao", p.forma || "Forma de pagamento", p.forma === "Transferência" ? dadosPag(p) : "Em dinheiro", p.contaBanco && copiar(`Banco ${p.banco}, agência ${p.agencia}, conta ${p.contaBanco}`));
+    por("pessoa", "CPF/CNPJ", p.docFav, p.docFav && copiar(p.docFav));
+    por("comentario", reemb ? "O que foi gasto" : "O que está sendo pago", p.descricao);
+    if (reemb) por("calendario", "Data do gasto", p.dataGasto && dataBRde(p.dataGasto));
+    por("predio", "Centro de custo", centroPC(p));
+    por("calendario", "Vencimento", p.vencimento && dataBRde(p.vencimento));
+  }
   const ax = p.historico?.findLast(x => x.obs === "comprovante anexado");   // anexado depois do pagamento: quem e quando
   const link = (i, r, v, url) => { const a = liPg("a", i, r, v, { dir: "›" }); a.href = url; a.target = "_blank"; a.rel = "noopener"; card.appendChild(a); };
-  if (p.anexosWeb?.length) p.anexosWeb.forEach(a => /^comprovante/i.test(a.nome) ? link("recibo", "Comprovante" + (ax ? ` · ${quem(ax.por)}, ${dh(ax)}` : " do pagamento"), a.nome, a.web) : link("clipe", "Anexo", a.nome, a.web));
+  if (p.anexosWeb?.length) p.anexosWeb.forEach(a => /^comprovante/i.test(a.nome) ? link("recibo", "Comprovante" + (ax ? ` · ${quem(ax.por)}, ${dh(ax)}` : " do pagamento"), a.nome, a.web) : link(reemb ? "recibo" : "clipe", reemb ? "Comprovante do gasto" : "Anexo", a.nome, a.web));
   else if (p.anexos?.length) por("clipe", "Anexos", `${p.anexos.length} arquivo${p.anexos.length > 1 ? "s" : ""}${p.pendente ? ", aguardando envio" : ""}`);
   det.appendChild(card);
   const fim = el("div", "pg-fim");
@@ -12588,64 +12728,11 @@ function desenharDetalhePag(p) {
   if (livre) {
     if (adm && p.status === "aguardando") { botao("Recusar", "sec", () => mudarStatusPC(p, "recusado", true)); botao("Aprovar", "prim", () => mudarStatusPC(p, "aprovado")); }
     else if (meu && p.status === "aguardando") botao("Cancelar solicitação", "sec", () => mudarStatusPC(p, "cancelado", true));
-    if (p.status === "aprovado" && (adm || resolveTipo("pag"))) botao("Marcar como paga", "prim", () => marcarPago(p));
-    if (p.status === "pago" && (adm || ehPagador()) && !p.pagamento?.comprovante) botao("Anexar comprovante", "sec", () => anexarComprovantePago(p));
+    if (p.status === "aprovado" && (adm || resolveTipo(tp))) compra ? botao("Marcar como comprada", "prim", () => marcarComprado(p)) : botao("Marcar como paga", "prim", () => marcarPago(p));
+    if (compra && p.status === "comprado" && (adm || meu || ehComprador())) botao("Marcar como entregue", "prim", () => mudarStatusPC(p, "entregue"));
+    if (!compra && p.status === "pago" && (adm || ehPagador()) && !p.pagamento?.comprovante) botao("Anexar comprovante", "sec", () => anexarComprovantePago(p));
   }
   if (pe.children.length) det.appendChild(pe);
-}
-
-// dados para pagar, conforme a forma
-const dadosPag = p => p.forma === "PIX" ? `Chave PIX: ${p.pix || "-"}` : p.forma === "Transferência" ? `Banco ${p.banco || "-"} · Ag. ${p.agencia || "-"} · Conta ${p.contaBanco || "-"}`
-  : p.forma === "Boleto" ? (p.linha ? `Código: ${p.linha}` : "Boleto em anexo") : "Dinheiro";
-
-function desenharDetalhePC(p) {
-  const det = $("pc-detalhe"), pag = ehPagT(tipoDe(p));
-  det.innerHTML = "";
-  const voltar = el("button", "laudo-link volta-duo", "‹ Todas as solicitações"); voltar.type = "button";
-  voltar.onclick = () => { pcAberto = null; desenharPedidos(); reporRol("tela-pc"); };
-  det.appendChild(voltar);
-  const [rot, cls] = ST_PC[p.status] || [p.status, ""];
-  det.appendChild(el("h2", "secao", `${TIPOS_PED[tipoDe(p)].nome} ${p.numero}`));
-  det.appendChild(el("p", "avcb-aviso " + cls, p.pendente ? "⏳ Guardado no celular, aguardando envio" : rot));
-  const quando = new Date(p.criadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-  const linhas = tipoDe(p) === "reemb"
-    ? [["Solicitante", p.solicitante?.nome], ["Data", quando], ["Centro de custo", centroPC(p)], ["O que foi gasto", p.descricao], ["Valor", valorBR(p.valor)],
-       ["Data do gasto", p.dataGasto && dataBRde(p.dataGasto)], ["Chave PIX para o reembolso", p.pix], ["Urgência", p.urgencia], ["Pago em", p.pagamento?.data && dataBRde(p.pagamento.data)]]
-    : pag
-    ? [["Solicitante", p.solicitante?.nome], ["Data", quando], ["Centro de custo", centroPC(p)], ["Favorecido", p.favorecido], ["CPF/CNPJ", p.docFav],
-       ["Valor", valorBR(p.valor)], ["Vencimento", p.vencimento && dataBRde(p.vencimento)], ["Forma", p.forma], ["Dados para pagar", dadosPag(p)],
-       ["Urgência", p.urgencia], ["Descrição", p.descricao], ["Pago em", p.pagamento?.data && dataBRde(p.pagamento.data)]]
-    : [["Solicitante", p.solicitante?.nome], ["Data", quando], ["Centro de custo", centroPC(p)], ["Urgência", p.urgencia], ["Precisa até", p.precisaAte && dataBRde(p.precisaAte)],
-       ["Entrega", p.entrega], ["Observação", p.obs], ["Fornecedor", p.compra?.fornecedor], ["Valor", p.compra?.valor], ["Previsão de entrega", p.compra?.previsao && dataBRde(p.compra.previsao)]];
-  const tab = el("div", "pc-dados");
-  linhas.filter(([, v]) => v).forEach(([r, v]) => { const d = el("div", "pc-dl"); d.append(el("span", "", r), el("strong", "", v)); tab.appendChild(d); });
-  det.appendChild(tab);
-  if (!pag) {
-    det.appendChild(el("h3", "avcb-grupo", `Itens (${p.itens.length})`));
-    p.itens.forEach((it, i) => det.appendChild(el("div", "pc-item", `${i + 1}. ${it.desc} — ${it.qtd} ${it.un}${it.obs ? " (" + it.obs + ")" : ""}`)));
-  }
-  if (p.anexosWeb?.length) {
-    det.appendChild(el("h3", "avcb-grupo", "Anexos"));
-    p.anexosWeb.forEach(a => { const l = comIc(el("a", "pt-doc"), /^comprovante/i.test(a.nome) ? "recibo" : "clipe", a.nome); l.href = a.web; l.target = "_blank"; l.rel = "noopener"; l.style.display = "block"; det.appendChild(l); });
-  } else if (p.anexos?.length) det.appendChild(el("p", "avcb-nota", `${p.anexos.length} anexo(s) ${p.pendente ? "aguardando envio" : ""}`));
-  if (p.historico?.length) {
-    det.appendChild(el("h3", "avcb-grupo", "Histórico"));
-    p.historico.forEach(h => det.appendChild(el("div", "pc-hist", `${new Date(h.em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} · ${ST_PC[h.status]?.[0] || h.status} · ${h.por}${h.obs ? " — " + h.obs : ""}`)));
-  }
-  const ac = el("div", "pc-acoes");
-  const botao = (txt, cls, fn) => { const b = el("button", "btn " + cls, txt); b.type = "button"; b.onclick = fn; ac.appendChild(b); };
-  const adm = ehAdmin(), meu = p.solicitante?.email === emailDe();
-  const excluindo = pcExcluindo.has(p.id);         // excluindo: nada de aprovar, pagar, anexar ou excluir de novo no meio
-  if (!p.pendente && !excluindo) {
-    if (adm && p.status === "aguardando") { botao("✓ Aprovar", "prim", () => mudarStatusPC(p, "aprovado")); botao("Recusar", "sec", () => mudarStatusPC(p, "recusado", true)); }
-    if ((adm || resolveTipo(tipoDe(p))) && p.status === "aprovado") pag ? botao("Marcar como paga", "prim", () => marcarPago(p)) : botao("Marcar como comprada", "prim", () => marcarComprado(p));
-    if (pag && (adm || ehPagador()) && p.status === "pago" && !p.pagamento?.comprovante) botao("Anexar comprovante", "sec", () => anexarComprovantePago(p));   // pago sem comprovante: dá para anexar depois
-    if (!pag && (adm || meu || ehComprador()) && p.status === "comprado") botao("Marcar como entregue", "prim", () => mudarStatusPC(p, "entregue"));
-    if (meu && p.status === "aguardando") botao("Cancelar solicitação", "sec", () => mudarStatusPC(p, "cancelado", true));
-  }
-  if (p.pdfWeb) { const a = el("a", "btn sec", "Abrir PDF da solicitação"); a.href = p.pdfWeb; a.target = "_blank"; a.rel = "noopener"; ac.appendChild(a); }
-  if (adm && !p.pendente && !excluindo) botao("Excluir solicitação", "sec perigo", () => excluirPedido(p));   // só o administrador, em qualquer etapa (até pago ou entregue)
-  det.appendChild(ac);
 }
 
 // excluir um pedido (pedido do Gustavo em 11/11/2026): só o administrador, em qualquer etapa — aguardando, aprovado, comprado, entregue,
@@ -12817,7 +12904,7 @@ function abrirNovoPC() {
     : { tipo: "compra", centro: "", centroDesc: "", urgencia: "Normal", entrega: "Na obra", precisaAte: "", obs: "", itens: [] });
   pcNovo.anexos = [];                              // anexos ficam só na memória até enviar
   $("pc-novo").hidden = false; $("pc-lista").hidden = true; $("pc-topo-lista").hidden = true; $("pc-detalhe").hidden = true; $("pc-exp").hidden = true;
-  pcSel.clear(); pcSelModo = false; pgFormaAberta = false; pintarLotePC(); topoPC();
+  pcSel.clear(); pcSelModo = false; pgFormaAberta = false; pgItem = null; pintarLotePC(); topoPC();
   desenharNovoPC(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0;
 }
 function fecharNovoPC() { $("pc-novo").hidden = true; pcNovo = null; desenharPedidos(); }
@@ -12941,98 +13028,45 @@ async function carregarFavoritosPP() {
 
 function desenharNovoPC() {
   const f = $("pc-novo"); f.innerHTML = "";
-  if (pcNovo.tipo === "reemb") { desenharNovoReemb(f); return; }
-  if (pcNovo.tipo === "pag") { desenharNovoPag(f); return; }
-  const voltar = el("button", "laudo-link volta-duo", "‹ Cancelar"); voltar.type = "button"; voltar.onclick = fecharNovoPC;
-  f.append(voltar, el("h2", "secao", "Nova solicitação de compra"));
-  campoCentroPC(f);
-  f.appendChild(chipsPC("Urgência", "urgencia", ["Normal", "Urgente"]));
-  // local de entrega (Casa do William e "Outro" com o local escrito: pedido do Gustavo em 04/12/2026)
-  const outroEnt = el("label", "campo"); outroEnt.appendChild(el("span", "", "Qual o local de entrega? *"));
-  const inEnt = document.createElement("input"); inEnt.id = "pc-entrega-outro"; inEnt.autocomplete = "off"; inEnt.placeholder = "Ex.: endereço ou nome do local";
-  inEnt.value = pcNovo.entregaOutro || "";
-  inEnt.oninput = () => { pcNovo.entregaOutro = inEnt.value; gravarRascPC(); atualizarEnvioPC(); };
-  outroEnt.appendChild(inEnt); outroEnt.hidden = pcNovo.entrega !== "Outro";
-  f.appendChild(chipsPC("Entrega", "entrega", ENTREGAS_PC, () => {
-    outroEnt.hidden = pcNovo.entrega !== "Outro"; atualizarEnvioPC();
-    if (!outroEnt.hidden) inEnt.focus();
-  }));
-  f.appendChild(outroEnt);
-  textoPC(f, "Precisa até (opcional)", "precisaAte", { tipo: "date" });
-  f.appendChild(el("h3", "avcb-grupo", `Itens (${pcNovo.itens.length})`));
-  pcNovo.itens.forEach((it, i) => {
-    const d = el("div", "pc-item pc-item-ed");
-    d.appendChild(el("span", "", `${i + 1}. ${it.desc} — ${it.qtd} ${it.un}${it.obs ? " (" + it.obs + ")" : ""}`));
-    const rm = el("button", "trein-rm", "×"); rm.type = "button"; rm.setAttribute("aria-label", "Remover item");
-    rm.onclick = () => { pcNovo.itens.splice(i, 1); gravarRascPC(); desenharNovoPC(); };
-    d.appendChild(rm); f.appendChild(d);
-  });
-  const add = el("div", "pc-add");
-  const desc = document.createElement("input"); desc.placeholder = "Item (comece a digitar)"; desc.setAttribute("list", "pc-materiais"); desc.autocomplete = "off";
-  const qtd = document.createElement("input"); qtd.placeholder = "Qtd"; qtd.inputMode = "decimal";
-  const un = document.createElement("input"); un.placeholder = "Un"; un.value = "un"; un.maxLength = 6;
-  const obs = document.createElement("input"); obs.placeholder = "Detalhe (opcional: marca, medida…)";
-  desc.oninput = () => { const m = MATERIAIS.find(([d]) => d === desc.value); if (m) un.value = m[1]; };
-  const bAdd = el("button", "btn sec", "+ Adicionar item"); bAdd.type = "button";
-  bAdd.onclick = () => {
-    if (!desc.value.trim()) { aviso("Escreva o item.", true); desc.focus(); return; }
-    if (!(numBR(qtd.value) > 0)) { aviso("Informe a quantidade.", true); qtd.focus(); return; }
-    pcNovo.itens.push({ desc: desc.value.trim(), qtd: qtd.value.trim(), un: un.value.trim() || "un", obs: obs.value.trim() });
-    gravarRascPC(); desenharNovoPC(); $("pc-novo").querySelector(".pc-add input").focus();
-  };
-  const linha = el("div", "pc-add-l"); linha.append(qtd, un);
-  add.append(desc, linha, obs, bAdd);
-  f.appendChild(add);
-  textoPC(f, "Observação (opcional)", "obs", { longo: true });
-  const env = el("button", "btn prim"); env.id = "pc-enviar";
-  env.type = "button"; env.onclick = enviarNovoPC;
-  f.appendChild(env);
-  atualizarEnvioPC();
+  (pcNovo.tipo === "compra" ? desenharNovoCompra : pcNovo.tipo === "reemb" ? desenharNovoReemb : desenharNovoPag)(f);
 }
 // o que falta para enviar
 // solicitação de reembolso (13/11/2026): gasto pago do próprio bolso; quem recebe é quem pede (PIX lembrado no aparelho e pelos pedidos anteriores)
 const pixReemb = () => lerLS("vpx_reemb_pix", "") || meusPedidos().filter(p => tipoDe(p) === "reemb" && p.solicitante?.email === emailDe() && p.pix)
   .sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""))[0]?.pix || "";
 const novoReemb = () => ({ tipo: "reemb", centro: "", centroDesc: "", favorecido: nomeColaborador(), descricao: "", valor: "", dataGasto: dataISO(), forma: "PIX", pix: pixReemb(), urgencia: "Normal" });
-function desenharNovoReemb(f) {
-  pcNovo.favorecido = nomeColaborador();
-  const voltar = el("button", "laudo-link volta-duo", "‹ Cancelar"); voltar.type = "button"; voltar.onclick = fecharNovoPC;
-  f.append(voltar, el("h2", "secao", "Nova solicitação de reembolso"), el("p", "laudo-dica", "Para um gasto da empresa que você pagou do próprio bolso. Depois de aprovado, quem paga faz o PIX para você."));
-  textoPC(f, "O que foi gasto *", "descricao", { dica: "Ex.: Almoço da equipe na obra, combustível, material" });
-  textoPC(f, "Valor (R$) *", "valor", { num: true, dica: "Ex.: 150,00" });
-  textoPC(f, "Data do gasto *", "dataGasto", { tipo: "date" });
-  campoCentroPC(f);
-  textoPC(f, "Sua chave PIX (para receber) *", "pix", { dica: "CPF, celular, e-mail ou chave aleatória" });
-  f.appendChild(chipsPC("Urgência", "urgencia", ["Normal", "Urgente"]));
-  f.appendChild(el("h3", "avcb-grupo", `Comprovante do gasto (${pcNovo.anexos.length})`));
-  pcNovo.anexos.forEach((a, i) => {
-    const d = el("div", "pc-item pc-item-ed"); d.appendChild(comIc(el("span"), "clipe", a.name));
-    const rm = el("button", "trein-rm", "×"); rm.type = "button"; rm.setAttribute("aria-label", "Tirar " + a.name); rm.onclick = () => { pcNovo.anexos.splice(i, 1); desenharNovoPC(); };
-    d.appendChild(rm); f.appendChild(d);
-  });
-  const lab = comIc(el("label", "btn sec"), "camera", pcNovo.anexos.length ? "Anexar outro comprovante" : "Foto ou PDF do comprovante *");
-  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.multiple = true; inp.className = "oculto";
-  inp.onchange = () => { pcNovo.anexos.push(...inp.files); inp.value = ""; desenharNovoPC(); };
-  lab.appendChild(inp); f.appendChild(lab);
-  const env = el("button", "btn prim"); env.id = "pc-enviar"; env.type = "button"; env.onclick = enviarNovoPC;
-  f.appendChild(env);
-  atualizarEnvioPC();
-}
-function faltaPC() {
-  const p = pcNovo;
-  if (p.tipo === "pag") return faltaPag()?.[1] || "";
-  if (!p.centro) return "Escolha o centro de custo";
-  if (p.tipo === "compra") return p.entrega === "Outro" && !(p.entregaOutro || "").trim() ? "Escreva o local de entrega" : p.itens.length ? "" : "Adicione pelo menos um item";
-  if (p.tipo === "reemb") return !(p.descricao || "").trim() ? "Diga o que foi gasto" : !(numBR(p.valor) > 0) ? "Informe o valor" : !p.dataGasto ? "Informe a data do gasto"
-    : !(p.pix || "").trim() ? "Informe sua chave PIX" : !p.anexos.length ? "Anexe o comprovante do gasto" : "";
-  return "";
+function faltaPC() {                               // [campo, o que dizer no botão], na ordem da tela; nada falta = null
+  const p = pcNovo, v = k => (p[k] || "").trim();
+  const centro = !p.centro && ["centro", "Escolha o centro de custo"];
+  if (p.tipo === "compra") return (pgItem?.desc.trim() ? ["item+", pgItem.i >= 0 ? "Salvar o item" : "Adicionar o item à lista"] : !p.itens.length ? ["item", "Escreva o que precisa comprar"] : null) || centro
+    || (p.entrega === "Outro" && !v("entregaOutro") ? ["entregaOutro", "Escreva o local de entrega"] : null);
+  if (lerValor(p.valor) == null && (p.tipo === "reemb" || v("favorecido"))) return ["valor", "Informe o valor"];
+  if (p.tipo === "reemb") return !p.dataGasto ? ["dataGasto", "Escolha a data do gasto"] : !v("descricao") ? ["descricao", "Diga o que foi gasto"] : !p.anexos.length ? ["anexos", "Anexe o comprovante do gasto"]
+    : centro || (!v("pix") ? ["pix", "Informe a sua chave PIX"] : null);
+  return !v("favorecido") ? ["favorecido", "Escolha quem recebe"] : !p.vencimento ? ["vencimento", "Escolha o vencimento"]
+    : !p.forma ? ["forma", "Escolha a forma de pagamento"] : p.forma === "PIX" && !v("pix") ? ["pix", "Informe a chave PIX"]
+    : p.forma === "Transferência" && !(v("banco") && v("agencia") && v("contaBanco")) ? [!v("banco") ? "banco" : !v("agencia") ? "agencia" : "contaBanco", "Informe banco, agência e conta"]
+    : centro || (!v("descricao") ? ["descricao", "Escreva o que está sendo pago"] : null);
 }
 function atualizarEnvioPC() {
   const b = $("pc-enviar"); if (!b || !pcNovo) return;
-  if (pcNovo.tipo === "pag") { atualizarEnvioPag(); return; }
-  const falta = faltaPC();
-  b.disabled = !!falta;
-  b.textContent = falta || (pcNovo.tipo === "reemb" ? `Enviar reembolso (${valorBR(pcNovo.valor)})` : `Enviar solicitação (${pcNovo.itens.length} ite${pcNovo.itens.length > 1 ? "ns" : "m"})`);
+  if (pcNovo.tipo === "pag") pintarGuardarPC();
+  const f = faltaPC(), r = $("pg-forma-r"), c = $("pc-centro")?.querySelector("select");
+  if (r) { const t = resumoFormaPg(pcNovo); r.textContent = t || "Escolher"; r.classList.toggle("fal", !t); }
+  c?.classList.toggle("vz", !c.value);
+  b.classList.toggle("falta", !!f); b.textContent = f ? f[1] : "Enviar " + (pcNovo.tipo === "compra" ? `${pcNovo.itens.length} ite${pcNovo.itens.length > 1 ? "ns" : "m"}` : moedaPP(pcNovo.valor));
+}
+function irFaltaPg(k) {
+  const q = s => $("pc-novo").querySelector(s), pag = pcNovo.tipo === "pag";
+  if (k === "item+") { juntarItemPg(); return; }
+  if (pag && ["forma", "pix", "banco", "agencia", "contaBanco"].includes(k)) { pgFormaAberta = true; pintarFormaPg(); }
+  const dia = k === "vencimento" || k === "dataGasto";
+  const campo = k === "favorecido" ? $("pc-fav-in") : k === "item" ? $("pg-item") : k === "centro" ? q("#pc-centro select").value === OUTRO ? q("#pc-centro input") : q("#pc-centro select") : k === "forma" || k === "anexos" || dia ? null : q(`[data-k="${k}"]`);
+  const cx = k === "forma" ? $("pg-forma") : k === "anexos" ? $("pg-anexos") : dia ? q(".pg-dias") : k === "centro" ? $("pc-centro") : campo?.closest(".pg-li, .campo, .pg-val, .pg-add") || campo;
+  cx?.scrollIntoView({ block: "center" });
+  campo?.focus({ preventScroll: true });
+  cx?.classList.remove("pg-pisca"); void cx?.offsetWidth; cx?.classList.add("pg-pisca"); setTimeout(() => cx?.classList.remove("pg-pisca"), 1100);
+  if (k === "anexos") cx.querySelector("input").click();   // já abre a escolha da foto ou do PDF
 }
 const centroPC = p => p.centro ? `${p.centro}${p.centroDesc ? " · " + p.centroDesc : ""}` : p.cliente || "Escritório/estoque";   // pedidos antigos tinham cliente
 
@@ -13041,7 +13075,7 @@ const nomeAnexoPC = (a, i) => `anexo ${i + 1} - ${limparNome(a.name.replace(/\.[
 async function enviarNovoPC() {
   if (!pcNovo || faltaPC()) return;
   const tipo = pcNovo.tipo, t = TIPOS_PED[tipo];
-  if (tipo === "pag") pcNovo.valor = moedaBR(lerValor(pcNovo.valor));
+  if (ehPagT(tipo)) pcNovo.valor = moedaBR(lerValor(pcNovo.valor));
   const agora = new Date();
   const ini = nomeColaborador().split(/\s+/).map(p => p[0]).join("").slice(0, 3).toUpperCase();
   const numero = `${dataISO(agora).replace(/-/g, "")}-${pad(agora.getHours())}${pad(agora.getMinutes())}${pad(agora.getSeconds())}-${ini}`;
