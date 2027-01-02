@@ -3084,6 +3084,35 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 .foto-extra{display:flex;gap:8px;width:min(100%,300px);margin:4px auto 14px}
 .foto-extra .btn{flex:1;min-height:46px;padding:0 10px}
 @media (min-width:560px){html.duo-col .dlg-enviar{padding-right:20px}}   /* Duo deitado: a janelinha do meio não chega na coluna de botões */
+/* ---------- Sugestões e problemas do app (pedido do Gustavo em 02/01/2027) ---------- */
+#tela-sug{--larg:760px}
+#sug-novo[hidden]{display:none}
+#sug-corpo .hub-lista{margin-top:12px}
+.sug-lista .hub-linha{min-height:64px;font-weight:var(--p6)}
+.sug-lista .hub-linha:last-child{border-bottom:0}
+.sug-tit{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3;overflow-wrap:anywhere}
+.sug-lista .tx small{font-weight:400;margin-top:3px}
+.sug-lista .os-st{flex:none;margin:0;white-space:nowrap}
+.sug-ponto{flex:none;width:10px;height:10px;border-radius:50%;background:var(--laranja)}
+.sug-tipos{display:grid;gap:8px}
+.sug-tipo{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;border:1.5px solid var(--borda-campo);border-radius:var(--r-m);background:var(--papel);color:var(--tinta);font:inherit;font-size:16px;font-weight:var(--p6);text-align:left;cursor:pointer}
+.sug-tipo svg{width:26px;height:26px;flex:none}
+#tela-sug .sug-tipo > span{margin:0;color:inherit;font-size:16px;font-weight:var(--p6)}
+.sug-tipo small{display:block;font-size:13.5px;font-weight:400;color:var(--suave)}
+.sug-tipo[aria-pressed="true"]{background:var(--marinho);border-color:var(--marinho);color:#fff}
+.sug-tipo[aria-pressed="true"] small{color:inherit;opacity:.85}
+.sug-fotos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 6px}
+.sug-foto{position:relative;width:84px;height:84px;padding:0;border:1px solid var(--linha-cartao);border-radius:var(--r-m);background:var(--papel);color:var(--suave);font:inherit;font-size:14px}
+button.sug-foto{cursor:pointer}
+.sug-foto img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.sug-foto > button{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border:2px solid var(--papel);border-radius:50%;background:#13253B;color:#fff;font-size:18px;line-height:1;padding:0;cursor:pointer}
+.sug-foto > button::after{content:"";position:absolute;inset:-8px}
+.sug-fotos .btn{width:auto;padding:0 18px}
+.sug-card{border-left-color:var(--laranja)}
+.sug-texto{margin:8px 0;max-width:none;font-size:16.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#sug-enviar{width:100%;margin-top:6px}
+@media (prefers-color-scheme:dark){.sug-tipo[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:#13253B}}
+@media (min-width:640px){.sug-tipos{grid-template-columns:repeat(3,1fr)}}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -3184,6 +3213,9 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   <symbol id="i-operacional" viewBox="0 0 24 24"><path d="M5 15.5V13a7 7 0 0 1 5-6.7M19 15.5V13a7 7 0 0 0-5-6.7"/><path d="M4.3 15.5h15.4a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 18.2v-1.4a1.3 1.3 0 0 1 1.3-1.3z"/><path style="stroke:var(--ic-ac)" d="M10 11.2V5.3A1.3 1.3 0 0 1 11.3 4h1.4A1.3 1.3 0 0 1 14 5.3v5.9"/></symbol>
   <symbol id="i-solicitacao" viewBox="1 .3 24 24"><path d="M12 20.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5h6.5l5 5V13"/><path d="M13.5 3.5v5h5M8.5 12h6M8.5 15.5h3.5"/><path style="stroke:var(--ic-ac)" d="M14.5 18.5h6M18 16l2.5 2.5L18 21"/></symbol>
   <symbol id="i-funil" viewBox="0 .6 24 24"><path d="M3.8 5h16.4l-6.2 7.6v5.6l-4 2v-7.6z"/><path style="stroke:var(--ic-ac)" d="M7.6 9.2h8.8"/></symbol>
+  <symbol id="i-sugestao" viewBox="0 0 24 24"><path d="M9.2 17.4h5.6v-1.5c0-.9.4-1.6 1-2.2a5.9 5.9 0 1 0-7.6 0c.6.6 1 1.3 1 2.2z"/><path d="M10 20.6h4"/><path style="stroke:var(--ic-ac)" d="M12 14v-3.4M10.3 9.4l1.7 1.2 1.7-1.2"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M7.6 11.4a4.4 4.4 0 0 1 8.8 0v4a4.4 4.4 0 0 1-8.8 0z"/><path d="M9.6 7.6 8 5M14.4 7.6 16 5M7.6 13H4M20 13h-3.6M8.2 17l-3.2 2.2M15.8 17l3.2 2.2M7.8 9.8 5 8M16.2 9.8 19 8"/><path style="stroke:var(--ic-ac)" d="M12 10.6v6.6"/></symbol>
+  <symbol id="i-nova" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path style="stroke:var(--ic-ac)" d="M12 8.4v7.2M8.4 12h7.2"/></symbol>
   <symbol id="i-avaliacao" viewBox="0 0 24 24"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="3" width="6" height="3" rx="1"/><path style="stroke:var(--ic-ac)" d="m12 9.4 1.25 2.55 2.8.4-2.03 1.98.48 2.8L12 15.8l-2.5 1.33.48-2.8-2.03-1.98 2.8-.4z"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path style="stroke:var(--ic-ac)" d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.01M14 20v.01"/></symbol>
   <symbol id="i-assistente" viewBox="0 0 24 24"><path d="M10.5 3.5c.7 4.2 2.8 6.3 7 7-4.2.7-6.3 2.8-7 7-.7-4.2-2.8-6.3-7-7 4.2-.7 6.3-2.8 7-7z"/><path style="stroke:var(--ic-ac)" d="M18 14.5c.3 1.8 1.2 2.7 3 3-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3z"/></symbol>
@@ -3397,6 +3429,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   <div class="nav-conta so-pc">
     <!-- nome e e-mail: abrem "Meu perfil" (pedido do Gustavo em 14/11/2026) -->
     <button class="nc-quem" data-acao="perfil" title="Meu perfil: foto, dados e preferências"><span class="avatar" id="nav-av" aria-hidden="true"></span><span class="nc-tx"><b id="nav-conta-nome"></b><small id="nav-conta-email"></small></span><svg class="nc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button data-acao="sug" title="Sugestões e problemas do app"><svg class="ic" aria-hidden="true"><use href="#i-sugestao"/></svg>Sugestões<span class="avcb-qtd" id="nav-sug-qtd" hidden></span></button>
     <button data-acao="teclas"><svg class="ic" aria-hidden="true"><use href="#i-teclado"/></svg>Atalhos do teclado</button>
     <button data-acao="tema"><svg class="ic" aria-hidden="true"><use id="nav-tema-ic" href="#i-lua"/></svg><span id="nav-tema-rot">Modo noturno</span></button>
     <button data-acao="sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 3.8H18a1.7 1.7 0 0 1 1.7 1.7v13a1.7 1.7 0 0 1-1.7 1.7h-4.5M8.8 7.5 4.3 12l4.5 4.5M4.3 12h10.2"/></svg>Sair da conta</button>
@@ -3516,6 +3549,13 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   <div class="avcb-corpo" id="perfil-corpo"></div>
   <input type="file" id="in-perfil-foto" accept="image/*" hidden>
   <input type="file" id="in-perfil-cam" accept="image/*" capture="user" hidden>
+</div>
+
+<!-- sugestões e problemas do app (pedido do Gustavo em 02/01/2027): Mais (celular) e pé do menu lateral (computador) -->
+<div class="tela-avcb com-nav" id="tela-sug" hidden role="dialog" aria-label="Sugestões e problemas do app">
+  <div class="avcb-topo"><button class="avcb-voltar" id="sug-voltar">‹ Voltar</button><strong id="sug-titulo">Sugestões e problemas</strong><button class="ag-novo" id="sug-novo" type="button">+ Nova</button></div>
+  <div class="avcb-corpo" id="sug-corpo"></div>
+  <input type="file" id="in-sug-foto" accept="image/*" multiple hidden>
 </div>
 
 <!-- contratos com assinatura eletrônica (pedido do Gustavo em 24/11/2026; plano em docs/assinatura-contratos.md); antes da tela de assinar, que abre por cima dela -->
@@ -4056,7 +4096,7 @@ const CONFIG = {
   responsaveis: [["Eng. Gustavo Ponchio", "CREA-BA 0518099830"], ["Eng. William Reis", "CREA-BA 0519955552"]],
   subpasta: "06 - Fotos e Visitas Técnicas",                         // onde as fotos ficam dentro do cliente ({data} = AAAA-MM-DD, se quiser)
   pastaArquivado: "01 - Arquivado",            // dentro de 02 - Clientes: pastas dos clientes arquivados (aparecem na aba Clientes com o filtro Arquivados)
-  ignorar: [/^01 - Arquivado$/i, /^Nova pasta/i,/-DESKTOP-/i, /^00 - Validade AVCB$/i, /^00 - Usuários do app$/i, /^00 - Extintores e Mangueiras$/i, /^00 - Ordens de Serviço$/i, /^00 - Fichas dos Clientes$/i, /^00 - Tarefas$/i, /^00 - Funil Comercial$/i, /^00 - Centros de Custo$/i, /^00 - Contratos Assinados$/i, /^00 - Agenda da Equipe$/i],
+  ignorar: [/^01 - Arquivado$/i, /^Nova pasta/i,/-DESKTOP-/i, /^00 - Validade AVCB$/i, /^00 - Usuários do app$/i, /^00 - Extintores e Mangueiras$/i, /^00 - Ordens de Serviço$/i, /^00 - Fichas dos Clientes$/i, /^00 - Tarefas$/i, /^00 - Funil Comercial$/i, /^00 - Centros de Custo$/i, /^00 - Contratos Assinados$/i, /^00 - Agenda da Equipe$/i, /^00 - Sugestões do App$/i],
   // contratos com assinatura eletrônica (24/11/2026; plano em docs/assinatura-contratos.md): endereço do servidor de assinatura
   // (Cloudflare Worker, sem barra no fim); vazio = ainda não configurado (a tela Contratos avisa e não deixa criar)
   assinaturaUrl: "https://vpx-assinatura.vpx-assinatura.workers.dev",   // publicado em 25/11/2026 na conta Cloudflare da VPX
@@ -4066,6 +4106,7 @@ const CONFIG = {
   pastaEquip: "00 - Extintores e Mangueiras",  // dentro de 02 - Clientes: um .json por cliente com os grupos de extintores e mangueiras
   pastaFichas: "00 - Fichas dos Clientes",     // dentro de 02 - Clientes: um .json por cliente com os dados e os contatos (ficha do cliente)
   pastaAgendaEquipe: "00 - Agenda da Equipe",   // dentro de 02 - Clientes: cópias dos compromissos com gente da equipe de campo (e-mail pessoal), para eles verem na Agenda do app
+  pastaSugestoes: "00 - Sugestões do App",      // dentro de 02 - Clientes: sugestões e problemas do app mandados pela equipe, com as fotos
   pastaTarefas: "00 - Tarefas",                // dentro de 02 - Clientes: tarefas da equipe, em 8 arquivos (tarefas-00.json … tarefas-07.json)
   pastaCentros: "00 - Centros de Custo",       // dentro de 02 - Clientes: cadastro de centros de custo (centros-00/01.json; 13/11/2026)
   pastaFunil: "00 - Funil Comercial",          // dentro de 02 - Clientes: oportunidades do funil comercial, em 32 arquivos (funil-00.json …)
@@ -5631,9 +5672,9 @@ const novaChaveFoto = () => "laudo:" + Date.now().toString(36) + Math.random().t
 const gravarFotoLaudo = (k, blob) => bdTx("readwrite", (i, a) => a.put(blob, k));
 const lerFotoLaudo = k => bdTx("readonly", (i, a) => a.get(k));
 const apagarFotoLaudo = k => { bdTx("readwrite", (i, a) => a.delete(k)).catch(() => {}); const u = urlsFotoLaudo.get(k); if (u) URL.revokeObjectURL(u); urlsFotoLaudo.delete(k); };
-async function reduzirFotoLaudo(arquivo) {
+async function reduzirFotoLaudo(arquivo, lado = 1400) {
   const bmp = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
-  const esc = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const esc = Math.min(1, lado / Math.max(bmp.width, bmp.height));
   const cv = document.createElement("canvas");
   cv.width = Math.round(bmp.width * esc); cv.height = Math.round(bmp.height * esc);
   cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
@@ -11754,7 +11795,7 @@ function atualizarContadores() {
   const n = esperandoMim();
   $("menu-qtd").hidden = !n; $("menu-qtd").textContent = n;
   $("mn-pc-qtd").hidden = !n; $("mn-pc-qtd").textContent = n;
-  { const m = n + nParaMimCt(); $("nav-fin-qtd").hidden = !m; $("nav-fin-qtd").textContent = m; }   // barra de baixo: Mais (o Financeiro e os contratos ficam lá dentro)
+  { const m = n + nParaMimCt() + novasSug().length; $("nav-fin-qtd").hidden = !m; $("nav-fin-qtd").textContent = m; }   // barra de baixo: Mais (o Financeiro e os contratos ficam lá dentro)
   $("nav-sol-qtd").hidden = !n; $("nav-sol-qtd").textContent = n;   // menu lateral do computador: Solicitações
   if (secao === "fin") desenharFin();
   if (secao === "inicio" && computador.matches && !$("tela-inicio").hidden) redesenharInicio();   // "Aguardando você" no painel do computador
@@ -14444,7 +14485,7 @@ function fecharVisor(voltar = true) {
   visor?.obs?.disconnect();
   visor = null;
   travarVertical(true);
-  document.body.style.overflow = $("tela-arq").hidden && $("tela-hist").hidden && $("tela-pt").hidden && $("tela-its").hidden && $("tela-ch").hidden && $("tela-eq").hidden && $("tela-eqv").hidden && $("tela-avcb").hidden && $("tela-orc").hidden && $("tela-nf").hidden && $("tela-ct").hidden && $("tela-av").hidden && $("tela-assist").hidden ? "" : "hidden";   // aberto a partir dos arquivos/histórico/ITs/comprovantes/AVCB/orçamentos/notas/assistente do laudo: a lista continua
+  document.body.style.overflow = $("tela-arq").hidden && $("tela-hist").hidden && $("tela-pt").hidden && $("tela-its").hidden && $("tela-ch").hidden && $("tela-eq").hidden && $("tela-eqv").hidden && $("tela-avcb").hidden && $("tela-orc").hidden && $("tela-nf").hidden && $("tela-ct").hidden && $("tela-av").hidden && $("tela-assist").hidden && $("tela-sug").hidden ? "" : "hidden";   // aberto a partir dos arquivos/histórico/ITs/comprovantes/AVCB/orçamentos/notas/assistente do laudo: a lista continua
   if (voltar && history.state?.visor) history.back();
 }
 
@@ -14566,6 +14607,8 @@ function atualizarNav() {
   } else if (atual === "fin") atual = "mais";      // celular: o Financeiro fica dentro do Mais
   if (conta && computador.matches) { const o = opcaoNavAtual(); if (o) atual = o[0]; }   // a tela à vista é de um submenu: marca o item dele (e não o Início ou Clientes embaixo)
   if (computador.matches && !$("tela-perfil").hidden) atual = "perfil";   // Meu perfil por cima: marca o nome no pé do menu
+  if (computador.matches && !$("tela-sug").hidden) atual = "sug";
+  { const n = novasSug().length; $("nav-sug-qtd").hidden = !n; $("nav-sug-qtd").textContent = n; }
   nav.querySelectorAll("button").forEach(b => { if ((b.dataset.s || b.dataset.acao) === atual) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   // celular: posição da pílula que marca a aba (barra em cápsula flutuante), só entre as abas que a pessoa vê
   const abas = [...nav.querySelectorAll("button[data-s]:not(.so-pc)")].filter(b => !b.hidden), iAba = abas.findIndex(b => b.dataset.s === atual);
@@ -14642,7 +14685,7 @@ function fecharTelasPorCima() {
   if (adm) adm.mudou = false;
   fecharAssist(false);                             // assistente do laudo: fechar = Parar (a fila e o que estava no campo ficam guardados)
   fecharAssinar(false); fecharNovoAvcb(false); fecharAdmin(false); fecharArquivos(false); fecharHistorico(false); fecharPastaTec(false);
-  fecharFicha(false); fecharTar(false); fecharFunil(false); fecharTr(false); fecharPerfil(false); if (ctTela) descartarRascunhoCt(); fecharCt(false); fecharAv(false);
+  fecharFicha(false); fecharTar(false); fecharFunil(false); fecharTr(false); fecharPerfil(false); if (ctTela) descartarRascunhoCt(); fecharCt(false); fecharAv(false); fecharSug(false);
   fecharNormas(false); fecharPedidos(false); fecharCompHist(false); fecharEq(false); fecharEqv(false); fecharOrc(false); fecharNf(false); fecharOS(false); fecharAvcb(false);
   // por cima de um formulário, o passo dele continua (com null, fechar a tela aberta em seguida pelo menu lateral tiraria o formulário da tela)
   if (havia && secao === "trabalho") { document.body.style.overflow = ""; if (!history.state?.trab) history.replaceState({ trab: true, dup: !!history.state }, ""); }
@@ -17985,7 +18028,7 @@ function conversa(op) {
     bt.appendChild(ic("enviar"));
     const ajustar = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 140) + "px"; manterFimChat(lista, op.chave); };   // cresce até ~5 linhas (a lista fica mais baixa: quem estava no fim continua no fim)
     ta.addEventListener("input", ajustar);
-    const men = ligarMencoes(ta, nc, ajustar, op.campo.funcao);       // @ abre a lista de pessoas (pedido do Gustavo em 14/11/2026)
+    const men = op.campo.semMencao ? { fechar() {} } : ligarMencoes(ta, nc, ajustar, op.campo.funcao);       // @ abre a lista de pessoas (pedido do Gustavo em 14/11/2026)
     bt.onclick = () => {
       const v = ta.value.trim(); if (!v) { ta.focus(); return; }
       men.fechar();
@@ -20906,6 +20949,16 @@ function desenharInicio() {
       esq.appendChild(b);
     }
   }
+  // sugestões e problemas do app com novidade: para o administrador, o que a equipe mandou; para quem mandou, a resposta
+  { const ns = novasSug();
+    if (ns.length) {
+      const r = ns[0], so = ns.length === 1, b = el("button", "hub-card"); b.type = "button";
+      b.appendChild(comIc(el("small", "os-tipo"), "sugestao", "Sugestões e problemas do app"));
+      b.appendChild(el("b", "", ehAdmin() ? (so ? `${primeiroNome(r.criadoPor || "") || "Alguém"}: ${TIPOS_SUG[r.tipo]?.[1].toLowerCase() || "mensagem"}` : `${ns.length} com novidade`) : so ? `Sua mensagem: ${stSug(r).toLowerCase()}` : `${ns.length} respostas para você`));
+      b.appendChild(el("small", "", so ? (r.texto.length > 90 ? r.texto.slice(0, 90) + "…" : r.texto) : "Toque para ver"));
+      b.onclick = () => abrirSug(so ? { det: r.id } : {});
+      esq.appendChild(b);
+    } }
   if (!pc) {                                         // celular: OS e tarefas juntas (os totais estão nos números de cima)
     const l = listaResolver();
     if (l) esq.append(el("p", "hub-rot", "Para resolver"), l);
@@ -21609,6 +21662,9 @@ function desenharMais() {
   if (pode("normas")) l.appendChild(linha("livro", "ITs do CBM-BA", "Busca por palavra, funciona sem internet", abrirNormas));
   if (ehAdmin()) { const n = pedidosAcesso.length; l.appendChild(linha("ajustes", "Administração", n ? `${n} pedido${n > 1 ? "s" : ""} de acesso esperando você` : "Permissões da equipe", abrirAdmin, n)); }
   grupo("Consultas e equipe", l);
+  const sg = el("div", "hub-lista");               // para todo mundo (02/01/2027)
+  if (liberado()) sg.appendChild(linha("sugestao", "Sugestões e problemas", resumoSug(), () => abrirSug(), novasSug().length));
+  grupo("Ajude a melhorar o app", sg);
   const c = el("div", "hub-lista");
   { const b = linha("pessoa", conta?.name || "Conta", "Meu perfil: foto, dados e preferências", abrirPerfil);   // abre Meu perfil (pedido do Gustavo em 14/11/2026)
     b.classList.add("pf-linha"); b.querySelector(".ico").replaceChildren(avatar(32)); c.appendChild(b); }
@@ -21616,6 +21672,276 @@ function desenharMais() {
   c.appendChild(linha("sair", "Sair da conta", "", sairConta));
   grupo("Sua conta", c);
 }
+/* ---------- Sugestões e problemas do app (pedido do Gustavo em 02/01/2027: "uma opção para meus usuários sugerirem melhorias, novas
+   funções ou relatar bugs") ----------
+   No Mais (celular) e no pé do menu lateral (computador), para todo mundo que usa o app. Cada pessoa vê as que mandou, com a situação e a
+   conversa; o administrador vê todas, muda a situação e responde. Mesmo sistema de arquivos das tarefas (colecao), na pasta
+   02 - Clientes › 00 - Sugestões do App (CONFIG.pastaSugestoes); as fotos ficam na mesma pasta ("<id>-1.jpg"). O texto que está sendo escrito
+   fica guardado no aparelho (vpx_sug_rasc); enviar precisa de internet. mov = { em, email }: o último movimento (criou, respondeu, mudou a
+   situação); "novo" para quem não fez esse movimento até abrir (vpx_sug_vistas_<email>). */
+const TIPOS_SUG = { bug: ["bug", "Problema ou erro", "Algo não funciona"], melhoria: ["sugestao", "Melhoria", "Algo pode ficar melhor"], nova: ["nova", "Função nova", "Algo que o app não faz"] };
+const ST_SUG = { nova: ["Recebida", "aberta"], analise: ["Em análise", "andamento"], feita: ["Feita", "concluida"], nao: ["Não será feita", "cancelada"] };
+const ONDE_SUG = ["Início", "Clientes", "Agenda", "Tarefas", "Operacional", "Ordens de serviço", "Visitas e fotos", "Laudos e inspeções", "Brigada", "Validades e extintores", "Solicitações", "Comercial e contratos", "Financeiro", "Outra parte"];
+const MAX_FOTOS_SUG = 4;
+const stSug = r => r.tipo === "bug" && r.st === "feita" ? "Corrigido" : r.tipo === "bug" && r.st === "nao" ? "Não será corrigido" : (ST_SUG[r.st] || ST_SUG.nova)[0];
+const abertaSug = r => r.st !== "feita" && r.st !== "nao";
+const colSug = colecao({ chave: "vpx_sug", pasta: CONFIG.pastaSugestoes, prefixo: "sugestoes", n: 2, pode: () => liberado(), aoMudar: () => aoMudarSug() });
+let sugTela = null, sugEnviando = false, redesSug = null;   // sugTela = { filtro, det, novo, direto }
+const sugVazia = () => ({ tipo: "", texto: "", onde: "", fotos: [] });
+let sugRasc = null;                                // o que está sendo escrito (as fotos só na memória)
+const rascSug = () => sugRasc ||= { ...sugVazia(), ...(lerLS("vpx_sug_rasc", null) || {}), fotos: [] };
+const guardarRascSug = () => { const r = rascSug(); gravarLS("vpx_sug_rasc", r.tipo || r.texto.trim() || r.onde ? { id: r.id, tipo: r.tipo, texto: r.texto, onde: r.onde } : null); };
+const meuSug = r => (r.email || "").toLowerCase() === emailDe();
+const listaSug = () => Object.values(regsDe(colSug)).filter(r => ehAdmin() || meuSug(r)).sort((a, b) => (b.mov?.em || b.criado || "").localeCompare(a.mov?.em || a.criado || ""));
+const chaveVistasSug = () => "vpx_sug_vistas_" + emailDe();
+function novasSug() {                              // com novidade para a pessoa: o último movimento foi de outra e ela ainda não abriu
+  if (!conta || !liberado()) return [];
+  const v = lerLS(chaveVistasSug(), {});
+  return listaSug().filter(r => r.mov && r.mov.email !== emailDe() && v[r.id] !== r.mov.em);
+}
+function marcarVistaSug(r) {
+  const v = lerLS(chaveVistasSug(), {});
+  if (!r.mov || v[r.id] === r.mov.em) return;
+  const todas = regsDe(colSug);
+  for (const id of Object.keys(v)) if (!todas[id]) delete v[id];
+  v[r.id] = r.mov.em; gravarLS(chaveVistasSug(), v);
+  pintarNumSug();
+}
+function pintarNumSug() {
+  const n = novasSug().length;
+  $("nav-sug-qtd").hidden = !n; $("nav-sug-qtd").textContent = n;
+  pintarQtdCt();                                   // celular: o número da aba Mais soma as sugestões
+  if (secao === "mais" && !$("tela-mais").hidden) desenharMais();
+  if (secao === "inicio" && !$("tela-inicio").hidden) redesenharInicio();
+}
+function aoMudarSug() {
+  if (sugTela) (redesSug ||= redesenhoSeguro("tela-sug", () => desenharSug()))();
+  if (conta && document.body.classList.contains("logado")) pintarNumSug();
+}
+function resumoSug() {
+  const n = novasSug().length, a = listaSug().filter(abertaSug).length;
+  if (ehAdmin()) return n ? `${n} com novidade para você` : a ? `${a} em aberto` : "O que a equipe pediu ou relatou";
+  return n ? (n > 1 ? `${n} respostas novas` : "1 resposta nova") : "Sugira uma melhoria ou avise de um erro";
+}
+function abrirSug(op = {}) {
+  if (!conta) return;
+  if (!liberado()) { aviso("Seu acesso ainda não foi liberado.", true); return; }
+  if (!$("tela-sug").hidden) return;
+  sugTela = { filtro: "abertas", det: null, novo: false, direto: !!op.det };
+  $("tela-sug").hidden = false;
+  delete rolLista["tela-sug"]; $("sug-corpo").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  history.pushState({ sug: true }, "");            // o "voltar" do celular fecha a tela
+  if (op.det) abrirDetSug(op.det); else desenharSug(true);
+  sincronizarCol(colSug, true).then(() => { if (sugTela) aoMudarSug(); });   // mesmo sem mudança: tira o "Carregando…"
+}
+function fecharSug(voltar = true) {
+  if ($("tela-sug").hidden) return;
+  const passos = ["sug", "sugSub"].filter(k => history.state?.[k]).length;
+  $("tela-sug").hidden = true; sugTela = null;
+  if ($("menu-op")) $("menu-op").hidden = true;
+  document.body.style.overflow = [...document.querySelectorAll(".tela-avcb")].some(t => !t.hidden && !t.classList.contains("como-secao")) ? "hidden" : "";
+  if (voltar && passos) history.go(-passos);
+}
+function listaDeNovoSug() { sugTela.det = null; sugTela.novo = false; desenharSug(true); reporRol("tela-sug"); }   // também pelo popstate
+function voltarListaSug() {
+  if (!sugTela) return;
+  if (sugTela.direto) { fecharSug(); return; }
+  if (history.state?.sugSub) history.back(); else listaDeNovoSug();
+}
+function abrirSubSug(muda) {
+  if (!sugTela.det && !sugTela.novo && !sugTela.direto) guardarRol("tela-sug");
+  Object.assign(sugTela, { det: null, novo: false }, muda);
+  if (!sugTela.direto && !history.state?.sugSub) history.pushState({ sug: true, sugSub: true }, "");
+  desenharSug(true); $("sug-corpo").scrollTop = 0;
+}
+function abrirDetSug(id) { chatRol.delete("det:sug:" + id); abrirSubSug({ det: id }); }
+function desenharSug(forcar) {
+  if ($("tela-sug").hidden || !sugTela) return;
+  const sub = !!(sugTela.det || sugTela.novo);
+  $("tela-sug").classList.toggle("com-nav", !sub);
+  $("sug-novo").hidden = sub;
+  $("sug-titulo").textContent = sugTela.novo ? "Nova mensagem" : sugTela.det ? TIPOS_SUG[regsDe(colSug)[sugTela.det]?.tipo]?.[1] || "Mensagem" : "Sugestões e problemas";
+  $("sug-voltar").textContent = sub && !sugTela.direto ? "‹ Sugestões" : "‹ Voltar";
+  $("sug-voltar").classList.toggle("voltar-lista", !sub);   // aberta pelo menu lateral do computador: a lista fica sem "‹ Voltar"
+  if (sugTela.novo) { if (forcar) desenharNovoSug(); return; }   // as sincronizações não refazem o formulário
+  if (sugTela.det) { desenharDetSug(); return; }
+  const c = $("sug-corpo"), todas = listaSug(), adm = ehAdmin(), novas = new Set(novasSug().map(r => r.id));
+  c.innerHTML = "";
+  c.appendChild(el("p", "laudo-dica", adm ? "O que a equipe sugeriu ou relatou sobre o aplicativo." : "Teve uma ideia ou algo não funcionou? Conte aqui. Você acompanha a resposta nesta tela."));
+  if (todas.length) {
+    const grupos = { abertas: ["Em aberto", abertaSug], fim: ["Encerradas", r => !abertaSug(r)], todas: ["Todas", () => true] };
+    const ch = el("div", "chips avcb-filtro"); ch.setAttribute("role", "group"); ch.setAttribute("aria-label", "Situação");
+    for (const [k, [rot, f]] of Object.entries(grupos)) {
+      const b = el("button", "", `${rot} (${todas.filter(f).length})`); b.type = "button"; b.setAttribute("aria-pressed", String(sugTela.filtro === k));
+      b.onclick = () => { sugTela.filtro = k; desenharSug(); };
+      ch.appendChild(b);
+    }
+    c.appendChild(ch);
+    const vis = todas.filter(grupos[sugTela.filtro][1]), l = el("div", "hub-lista sug-lista");
+    for (const r of vis) {
+      const b = linha(TIPOS_SUG[r.tipo]?.[0] || "sugestao", r.texto, [adm && !meuSug(r) && (r.criadoPor || r.email), dataCurta(dataISO(new Date(r.criado))), (r.coment || []).length && `${r.coment.length} mensage${r.coment.length > 1 ? "ns" : "m"}`].filter(Boolean).join(" · "), () => abrirDetSug(r.id));
+      { const tx = b.querySelector(".tx"); tx.replaceChild(el("span", "sug-tit", r.texto), tx.firstChild); }   // até 2 linhas; a data fica sempre à vista
+      if (novas.has(r.id)) { b.classList.add("sug-novidade"); b.appendChild(el("span", "sug-ponto")).setAttribute("aria-label", "novidade"); }
+      b.appendChild(el("span", "os-st " + (ST_SUG[r.st] || ST_SUG.nova)[1], stSug(r)));
+      l.appendChild(b);
+    }
+    c.appendChild(vis.length ? l : el("p", "avcb-nota", sugTela.filtro === "fim" ? "Nenhuma encerrada ainda." : "Nada em aberto."));
+  } else if (!colSug.dados.lido && navigator.onLine && !colSug.erro) c.appendChild(el("p", "avcb-nota", "Carregando…"));
+  else c.appendChild(vazio("sugestao", adm ? "Nenhuma sugestão ainda" : "Você ainda não mandou nada", "Toque em \"+ Nova\" para sugerir uma melhoria, pedir uma função ou avisar de um erro."));
+  const est = [colSug.erro && "Não foi possível atualizar a lista agora.", !navigator.onLine && "Sem internet: mostrando a última cópia."].filter(Boolean).join(" ");
+  if (est) c.appendChild(el("p", "avcb-nota", est));
+}
+function faltaSug() { const r = rascSug(); return !r.tipo ? "Escolha o assunto" : r.texto.trim().length < 5 ? "Escreva a mensagem" : ""; }
+function pintarBotaoSug() {
+  const b = $("sug-enviar"); if (!b) return;
+  const f = faltaSug(); b.textContent = sugEnviando ? "Enviando…" : f || "Enviar"; b.disabled = sugEnviando; b.classList.toggle("falta", !!f && !sugEnviando);
+}
+function desenharNovoSug() {
+  const r = rascSug(), c = $("sug-corpo"); c.innerHTML = "";
+  const campo = (rot, e) => { const w = el("label", "campo"); w.append(el("span", "", rot), e); return w; };
+  const w = el("div", "campo"); w.appendChild(el("span", "", "O que você quer contar? *"));
+  const tp = el("div", "sug-tipos"); tp.setAttribute("role", "group"); tp.setAttribute("aria-label", "Assunto");
+  const ta = document.createElement("textarea"); ta.id = "sug-texto"; ta.rows = 6; ta.maxLength = 3000; ta.value = r.texto;
+  const dica = () => { ta.placeholder = r.tipo === "bug" ? "O que você estava fazendo e o que aconteceu?" : r.tipo === "nova" ? "O que o app deveria fazer? Em que situação você usaria?" : "O que pode ficar melhor, e como?"; };
+  for (const [k, [ico, nome, ex]] of Object.entries(TIPOS_SUG)) {
+    const b = el("button", "sug-tipo"); b.type = "button"; b.setAttribute("aria-pressed", String(r.tipo === k));
+    const tx = el("span", "", nome); tx.appendChild(el("small", "", ex)); b.append(ic(ico), tx);
+    b.onclick = () => { r.tipo = k; guardarRascSug(); tp.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); dica(); pintarBotaoSug(); };
+    tp.appendChild(b);
+  }
+  w.appendChild(tp); c.appendChild(w); dica();
+  ta.oninput = () => { r.texto = ta.value; guardarRascSug(); pintarBotaoSug(); };
+  c.appendChild(campo("Conte com suas palavras *", ta));
+  const s = document.createElement("select");
+  for (const o of ["", ...ONDE_SUG]) { const x = document.createElement("option"); x.value = o; x.textContent = o || "Não sei / o app todo"; s.appendChild(x); }
+  s.value = r.onde; s.onchange = () => { r.onde = s.value; guardarRascSug(); };
+  c.appendChild(campo("Em qual parte do app? (opcional)", s));
+  const wf = el("div", "campo"); wf.append(el("span", "", "Fotos ou prints da tela (opcional)"), el("div", "sug-fotos")); wf.lastChild.id = "sug-fotos"; c.appendChild(wf);
+  pintarFotosSug();
+  c.appendChild(el("p", "laudo-dica", "Vão junto o seu nome, a versão do app e o tipo do aparelho, para ajudar a achar o problema."));
+  const b = el("button", "btn prim"); b.type = "button"; b.id = "sug-enviar"; b.onclick = enviarSug; c.appendChild(b);
+  pintarBotaoSug();
+}
+function pintarFotosSug() {
+  const cx = $("sug-fotos"); if (!cx) return;
+  const r = rascSug(); cx.innerHTML = "";
+  r.fotos.forEach((f, i) => {
+    const q = el("div", "sug-foto"), im = document.createElement("img"); im.src = f.url; im.alt = `Foto ${i + 1}`;
+    const x = el("button", "", "×"); x.type = "button"; x.setAttribute("aria-label", `Tirar a foto ${i + 1}`);
+    x.onclick = () => { if (sugEnviando) return; URL.revokeObjectURL(f.url); r.fotos.splice(r.fotos.indexOf(f), 1); pintarFotosSug(); };
+    q.append(im, x); cx.appendChild(q);
+  });
+  if (r.fotos.length < MAX_FOTOS_SUG) { const b = comIc(el("button", "btn sec"), "imagem", r.fotos.length ? "Mais uma" : "Anexar"); b.type = "button"; b.onclick = () => { if (!sugEnviando) $("in-sug-foto").click(); }; cx.appendChild(b); }
+}
+async function fotosEscolhidasSug(arqs) {
+  const r = rascSug(), cabem = MAX_FOTOS_SUG - r.fotos.length;
+  if (arqs.length > cabem) aviso(`Até ${MAX_FOTOS_SUG} fotos por mensagem.`);
+  for (const a of arqs.slice(0, cabem)) {
+    let blob = null;
+    try { blob = await reduzirFotoLaudo(a, 2000); } catch (e) { console.error(e); }   // 2000 px: o texto de um print continua legível
+    if (!blob) { aviso("Não foi possível abrir uma das fotos.", true); continue; }
+    r.fotos.push({ blob, url: URL.createObjectURL(blob) }); pintarFotosSug();
+  }
+}
+function aparelhoSug() {
+  const u = navigator.userAgent, so = EH_IOS ? (/iPad|Macintosh/.test(u) ? "iPad" : document.documentElement.classList.contains("duo") ? "iPhone Duo" : "iPhone") + (/OS (\d+)[_.](\d+)/.test(u) ? " · iOS " + RegExp.$1 + "." + RegExp.$2 : "")
+    : /Android ([\d.]+)/.test(u) ? "Android " + RegExp.$1 : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Outro aparelho";
+  return `${so} · tela ${innerWidth}×${innerHeight}` + (navigator.standalone || matchMedia("(display-mode: standalone)").matches ? " · instalado" : " · no navegador");
+}
+async function enviarSug() {
+  if (sugEnviando) return;
+  const r = rascSug(), f = faltaSug();
+  if (f) { aviso(f + ".", true); if (r.tipo) $("sug-texto").focus(); return; }
+  if (!navigator.onLine) { aviso("Sem internet. O texto fica guardado aqui: envie quando o sinal voltar.", "espera"); return; }
+  sugEnviando = true; pintarBotaoSug();
+  let ok = false;
+  try {
+    await comGravacao(async () => {
+      r.id ||= novoIdReg(); guardarRascSug();       // o mesmo id numa nova tentativa: não duplica
+      const pasta = await pastaCol(colSug);
+      for (const [i, x] of r.fotos.entries()) if (!x.env) { const it = await enviarArquivo(pasta, `${r.id}-${Date.now().toString(36)}${i + 1}.jpg`, x.blob); x.env = { id: it.id, nome: it.name }; }
+      const em = new Date().toISOString();
+      ok = !!(await criarReg(colSug, { id: r.id, tipo: r.tipo, texto: r.texto.trim(), onde: r.onde, st: "nova", email: emailDe(), fotos: r.fotos.map(x => x.env), coment: [], mov: { em, email: emailDe() },
+        versao: versaoApp.aberta ? dataHoraCt(new Date(versaoApp.aberta).toISOString()) : "", aparelho: aparelhoSug() }));
+    });
+  } catch (e) { console.error(e); aviso("Não foi possível enviar: " + e.message + " O texto continua guardado.", true); }
+  sugEnviando = false;
+  if (!ok) { pintarBotaoSug(); return; }            // o criarReg já avisou o motivo
+  r.fotos.forEach(x => URL.revokeObjectURL(x.url));
+  sugRasc = null; gravarLS("vpx_sug_rasc", null);
+  aviso("Enviado. Obrigado por ajudar a melhorar o app!");
+  if (sugTela?.novo) voltarListaSug();
+}
+const fotosSug = new Map();                        // id do arquivo → blob (só enquanto o app está aberto)
+async function blobFotoSug(f) {
+  if (!fotosSug.has(f.id)) {
+    const it = await graph(`/drives/${CONFIG.driveId}/items/${f.id}`), r = await fetch(it["@microsoft.graph.downloadUrl"]);
+    if (!r.ok) throw new Error("Erro " + r.status);
+    fotosSug.set(f.id, await r.blob());
+  }
+  return fotosSug.get(f.id);
+}
+// toda mudança que a outra pessoa precisa ver passa por aqui (marca o movimento)
+function mudarSug(id, fn, acao) {
+  const em = new Date().toISOString(), email = emailDe();
+  return mudarReg(colSug, id, r => { const e = fn(r); if (e) return e; r.mov = { em, email }; }, acao);
+}
+function desenharDetSug() {
+  const r = regsDe(colSug)[sugTela.det], c = $("sug-corpo"), adm = ehAdmin();
+  if (!r || (!adm && !meuSug(r))) { c.replaceChildren(el("p", "avcb-nota", colSug.rodando ? "Carregando…" : "Esta mensagem não existe mais.")); return; }
+  marcarVistaSug(r);
+  const rol = c.scrollTop; c.innerHTML = "";
+  const k = el("div", "nf-card sug-card"), l1 = el("span", "os-num", r.onde || "Aplicativo"); l1.appendChild(el("span", "os-st " + (ST_SUG[r.st] || ST_SUG.nova)[1], stSug(r)));
+  k.append(l1, el("p", "sug-texto", r.texto), el("small", "", `${r.criadoPor || r.email} · ${dataHoraCt(r.criado)}`));
+  if (adm) k.appendChild(el("small", "", [r.aparelho, r.versao && "versão de " + r.versao].filter(Boolean).join(" · ")));
+  c.appendChild(k);
+  if (r.fotos?.length) {
+    const g = el("div", "sug-fotos");
+    r.fotos.forEach((f, i) => {
+      const b = el("button", "sug-foto"); b.type = "button"; b.setAttribute("aria-label", `Ver a foto ${i + 1}`);
+      const im = document.createElement("img"); im.alt = ""; b.appendChild(im);
+      blobFotoSug(f).then(x => { const u = URL.createObjectURL(x); im.onload = () => URL.revokeObjectURL(u); im.src = u; }, () => { b.textContent = "Foto"; });
+      b.onclick = async () => { try { abrirVisor(new File([await blobFotoSug(f)], f.nome || "foto.jpg", { type: "image/jpeg" }), `Foto ${i + 1}`, ""); } catch (e) { aviso("Não foi possível abrir a foto: " + e.message, true); } };
+      g.appendChild(b);
+    });
+    c.appendChild(g);
+  }
+  if (adm) {
+    c.appendChild(el("h2", "secao", "Situação"));
+    const ch = el("div", "chips");
+    for (const st of Object.keys(ST_SUG)) {
+      const rot = stSug({ tipo: r.tipo, st }), b = el("button", "", rot); b.type = "button"; b.setAttribute("aria-pressed", String(r.st === st));
+      b.onclick = () => { if (r.st !== st) mudarSug(r.id, x => { x.st = st; }, "Situação: " + rot); };
+      ch.appendChild(b);
+    }
+    c.appendChild(ch);
+  }
+  c.appendChild(el("h2", "secao", "Conversa"));
+  c.appendChild(conversa({
+    chave: "det:sug:" + r.id, itens: r.coment, vazio: adm && !meuSug(r) ? "Responda ou peça mais detalhes aqui. A pessoa vê no app." : "As respostas aparecem aqui. Você também pode acrescentar algo.",
+    meu: m => m.email === emailDe(),
+    aoApagar: async m => { if (await confirmarApagar("Apagar esta mensagem?", "", "Apagar", "Manter")) mudarReg(colSug, r.id, x => { x.coment = (x.coment || []).filter(y => y.id !== m.id); }); },
+    campo: { ph: "Escreva…", rotulo: "Enviar", semMencao: true, aoEnviar: t => { const m = { id: novoIdReg(), em: new Date().toISOString(), por: nomeColaborador(), email: emailDe(), t }; mudarSug(r.id, x => { (x.coment ||= []).push(m); }); } }
+  }));
+  if (adm || (meuSug(r) && r.st === "nova")) {
+    const x = comIc(el("button", "btn sec perigo tar-excluir"), "lixeira", "Excluir"); x.type = "button"; x.onclick = () => excluirSug(r); c.appendChild(x);
+  }
+  c.scrollTop = rol;
+}
+async function excluirSug(r) {
+  if (!(await confirmarApagar("Excluir esta mensagem?", "Sai da lista de todos, com a conversa e as fotos.", "Excluir", "Manter"))) return;
+  if (!(await apagarReg(colSug, r.id))) return;
+  if (sugTela?.det === r.id) voltarListaSug();
+  aviso("Excluída.");
+  for (const f of r.fotos || []) graph(`/drives/${CONFIG.driveId}/items/${f.id}`, { method: "DELETE" }).catch(e => console.error(e));   // vão para a lixeira do OneDrive
+}
+$("sug-voltar").onclick = () => { if (sugTela?.det || sugTela?.novo) voltarListaSug(); else fecharSug(); };
+$("sug-novo").onclick = () => abrirSubSug({ novo: true });
+$("in-sug-foto").onchange = e => { const a = [...e.target.files]; e.target.value = ""; if (a.length) fotosEscolhidasSug(a); };
+setInterval(() => { if (!document.hidden && conta && !$("tela-sug").hidden) sincronizarCol(colSug, true); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && conta) sincronizarCol(colSug); });
+
 /* Modo noturno / modo dia (pedido do Gustavo em 11/11/2026). Sem escolha, o app segue o aparelho; o botão troca para o outro modo
    e guarda a escolha neste aparelho (vpx_tema). Escolher o mesmo modo do aparelho apaga a escolha (volta a seguir o aparelho).
    Quem aplica é o aplicarTema() do <script id="tema-app">, lá em cima. */
@@ -22169,7 +22495,7 @@ function resumoCt() {
 function pintarQtdCt() {
   const n = nParaMimCt(), q = $("nav-ct-qtd");
   if (q) { q.hidden = !n; q.textContent = n; }
-  const m = (typeof esperandoMim === "function" ? esperandoMim() : 0) + n;   // barra de baixo do celular: o número do Mais soma os contratos para assinar
+  const m = (typeof esperandoMim === "function" ? esperandoMim() : 0) + n + novasSug().length;   // barra de baixo do celular: o número do Mais soma os contratos para assinar
   $("nav-fin-qtd").hidden = !m; $("nav-fin-qtd").textContent = m;
 }
 
@@ -27264,6 +27590,7 @@ async function iniciarApp() {
   sincronizarFichas(true);                        // fichas dos clientes (contatos), para ver sem internet
   sincronizarOS();                                // ordens de serviço (fila no Início) e baixas que ficaram sem internet
   sincronizarCol(colTar, true);                   // tarefas (cartão no Início e número no menu lateral); o funil só ao abrir (no celular)
+  sincronizarCol(colSug, true);                   // sugestões e problemas do app (número no Mais e cartão no Início)
   sincronizarCol(colCc, true);                    // centros de custo (listas do comprovante, das solicitações e das transações)
   permOk.then(() => sincronizarCol(colFu, true), () => {});
   permOk.then(() => sincronizarContratos(true), () => {});
@@ -27324,9 +27651,10 @@ $("nav").querySelectorAll("button").forEach(b => b.onclick = () => {
     else if (b.dataset.acao === "op") { if (podeVerOp()) abrirOp(); else irPara("reg", true); }   // sem as tarefas dos clientes: a página com os quadrados
     else if (b.dataset.acao === "sol") abrirSolicitacoes();
     else if (b.dataset.acao === "perfil") abrirPerfil();
+    else if (b.dataset.acao === "sug") abrirSug();
     else irPara(b.dataset.s, true);
     // computador: tela aberta pelo menu lateral é uma seção como as outras — sem o "‹ Voltar" (pedido do Gustavo em 13/11/2026); sai ao fechar
-    const tela = { its: "tela-its", admin: "tela-admin", tar: "tela-tar", op: "tela-tar", funil: "tela-funil", sol: "tela-pc" }[b.dataset.acao];
+    const tela = { its: "tela-its", admin: "tela-admin", tar: "tela-tar", op: "tela-tar", funil: "tela-funil", sol: "tela-pc", sug: "tela-sug" }[b.dataset.acao];
     if (tela && computador.matches && !$(tela).hidden) $(tela).classList.add("pela-lateral");
     if (depois) depois();
   };
@@ -27340,7 +27668,7 @@ $("nav").querySelectorAll("button").forEach(b => b.onclick = () => {
 });
 // no computador o menu lateral marca as ITs e a Administração enquanto estão abertas
 for (const id of ["tela-os", "tela-avcb", "tela-eqv", "tela-nf", "tela-ch", "tela-orc"]) if ($(id)) new MutationObserver(() => { if (conta) atualizarNav(); }).observe($(id), { attributes: true, attributeFilter: ["hidden"] });   // a opção marcada no submenu acompanha
-for (const id of ["tela-its", "tela-admin", "tela-tar", "tela-funil", "tela-pc", "tela-perfil", "tela-ct", "tela-av"]) new MutationObserver(() => { if ($(id).hidden) $(id).classList.remove("pela-lateral"); if (conta) atualizarNav(); }).observe($(id), { attributes: true, attributeFilter: ["hidden"] });
+for (const id of ["tela-its", "tela-admin", "tela-tar", "tela-funil", "tela-pc", "tela-perfil", "tela-ct", "tela-av", "tela-sug"]) new MutationObserver(() => { if ($(id).hidden) $(id).classList.remove("pela-lateral"); if (conta) atualizarNav(); }).observe($(id), { attributes: true, attributeFilter: ["hidden"] });
 if ($("tela-tr")) new MutationObserver(() => { if (conta) atualizarNav(); }).observe($("tela-tr"), { attributes: true, attributeFilter: ["hidden"] });
 /* submenus do menu lateral do computador (pedido do Gustavo em 13/11/2026, como no Fin365): a setinha à direita do item e também o nome
    do item mostram ou escondem as opções embaixo (desde 13/11/2026 o nome não abre mais tela: a pessoa escolhe a opção). Cada opção: [chave, rótulo, quem vê, o que abre, seção de fundo].
@@ -27786,6 +28114,7 @@ function atalhosDaAba(s) {
     if (podeVerTarefas()) a.push(["tarefas", "Tarefas", () => abrirTar()]);
     if (pode("funil")) a.push(["funil", "Comercial", () => abrirFunil()]);
     if (podeFin()) a.push(["dinheiro", "Financeiro", () => irPara("fin")]);
+    a.push(["sugestao", "Sugestões e problemas", () => abrirSug()]);
     a.push(["pessoa", "Meu perfil", () => abrirPerfil()]);
   }
   return a;
@@ -28125,6 +28454,11 @@ window.addEventListener("popstate", () => {
     }
     if (!history.state?.ficha) { fecharFicha(false); return; }
   }
+  if (!$("tela-sug").hidden) {                     // sugestões e problemas: "voltar" numa delas ou na nova volta para a lista; na lista, fecha
+    if (!history.state?.sug) fecharSug(false);
+    else if ((sugTela.det || sugTela.novo) && !sugTela.direto && !history.state.sugSub) listaDeNovoSug();
+    return;                                        // senão: voltou do visualizador (foto)
+  }
   // contratos (podem estar por cima do Comercial): "voltar" num contrato, no novo ou na tela final volta para a lista; na lista, fecha
   if (!$("tela-ct").hidden) {
     const sub = !!(ctTela?.det || ctTela?.novo || ctTela?.fim);
@@ -28386,13 +28720,14 @@ const versaoApp = { aberta: dataDoc(document.lastModified), assin: assinaturaApp
 let ultimoToque = 0;                               // a pessoa está mexendo no app: não recarrega embaixo do dedo
 ["pointerdown", "keydown", "scroll", "wheel"].forEach(t => document.addEventListener(t, () => { ultimoToque = Date.now(); }, { capture: true, passive: true }));
 const campoComFoco = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
-const salvandoAlgo = () => enviando || enviandoFundo || gravacoes > 0 || graph.escrevendo > 0 || [colTar, colFu].some(c => Object.keys(c.pend).length > 0);
+const salvandoAlgo = () => enviando || enviandoFundo || gravacoes > 0 || graph.escrevendo > 0 || [colTar, colFu, colSug].some(c => Object.keys(c.pend).length > 0);
 // algo que a pessoa está fazendo e que a recarga atrapalharia ou perderia (o cliente escolhido e os campos do comprovante
 // ficam só na memória; os rascunhos ficam no celular, mas sem o cliente)
 function trabalhoAberto() {
   if (!$("tela-app").hidden || !$("tela-ok").hidden) return true;   // formulário ou tela de sucesso à vista
   if (secao === "trabalho" || secao === "agenda" || cam || visor || campoComFoco()) return true;
   if ([...document.querySelectorAll(".tela-avcb")].some(x => !x.hidden) || document.querySelector("dialog[open]")) return true;
+  if (sugRasc?.fotos.length) return true;          // sugestão com fotos ainda não enviadas (só na memória)
   if (tipo || pagamento || $("descricao").value.trim() || $("comp-valor").value.trim() || $("centro-sel").value || $("centro").value.trim()) return true;
   return !!conta && itensContinuar().length > 0;
 }
