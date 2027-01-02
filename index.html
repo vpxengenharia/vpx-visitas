@@ -3206,6 +3206,7 @@ button.pg-row,label.pg-row,button.pg-li,a.pg-li,label.pg-li{cursor:pointer}
 .pg-row .tx b,.pg-quem .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:var(--p6)}
 .pg-li .tx b{overflow-wrap:anywhere;font-size:16px;font-weight:var(--p6);line-height:1.3}
 .pg-row small,.pg-li small,.pg-quem small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--suave);font-size:13.5px}
+.pg-li .tx small{white-space:normal}
 .pg-li .tx b.fal{color:var(--suave);font-weight:400}
 .pg-v{flex:none;display:flex;flex-direction:column;align-items:flex-end}
 .pg-v b{font-size:16px;font-weight:var(--p7);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -3301,9 +3302,6 @@ html.duo-col .pg-pes{margin-right:0}
 .pg-passos .ok{color:var(--tinta)}.pg-passos .ok i{background:#24804F;border-color:#24804F;color:#fff}.pg-passos li.ok + li::before{background:#24804F}
 .pg-passos .ag{color:var(--tinta);font-weight:var(--p7)}.pg-passos .ag i{background:var(--laranja);border-color:var(--laranja);color:#13253B}
 .pg-passos .crit{color:var(--crit-tx);font-weight:var(--p7)}.pg-passos .crit i{background:#B3261E;border-color:#B3261E;color:#fff}
-.pg-hist summary{list-style:none;cursor:pointer}.pg-hist summary::-webkit-details-marker{display:none}
-.pg-hist[open] .pg-seta{transform:rotate(90deg)}
-.pg-hist p{margin:0 0 8px;font-size:14px;line-height:1.4;max-width:none;overflow-wrap:anywhere}.pg-hist p small{display:block;color:var(--suave);font-size:13px}
 .pg-fim{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;margin:-6px 0 14px;text-align:center}
 .pg-fim p{width:100%;margin:0;max-width:none;color:var(--suave);font-size:13px}
 @media (prefers-reduced-motion:reduce){.pg-pisca{animation:none;background-color:rgba(235,157,43,.35)}}
@@ -12577,17 +12575,10 @@ function desenharDetalhePag(p) {
   por("comentario", "O que está sendo pago", p.descricao);
   por("predio", "Centro de custo", centroPC(p));
   por("calendario", "Vencimento", p.vencimento && dataBRde(p.vencimento));
+  const ax = p.historico?.findLast(x => x.obs === "comprovante anexado");   // anexado depois do pagamento: quem e quando
   const link = (i, r, v, url) => { const a = liPg("a", i, r, v, { dir: "›" }); a.href = url; a.target = "_blank"; a.rel = "noopener"; card.appendChild(a); };
-  if (p.anexosWeb?.length) p.anexosWeb.forEach(a => /^comprovante/i.test(a.nome) ? link("recibo", "Comprovante do pagamento", a.nome, a.web) : link("clipe", "Anexo", a.nome, a.web));
+  if (p.anexosWeb?.length) p.anexosWeb.forEach(a => /^comprovante/i.test(a.nome) ? link("recibo", "Comprovante" + (ax ? ` · ${quem(ax.por)}, ${dh(ax)}` : " do pagamento"), a.nome, a.web) : link("clipe", "Anexo", a.nome, a.web));
   else if (p.anexos?.length) por("clipe", "Anexos", `${p.anexos.length} arquivo${p.anexos.length > 1 ? "s" : ""}${p.pendente ? ", aguardando envio" : ""}`);
-  const dt = d => new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-  por("contatos", "Quem pediu", `${p.solicitante?.nome || "-"} · ${dt(p.criadoEm)}`);
-  if (p.pdfWeb) link("doc", "", "PDF da solicitação", p.pdfWeb);
-  if (p.historico?.length) {
-    const d = el("details", "pg-hist"), s = el("summary"), c = el("div", "pg-sub"); d.style.position = "relative"; s.appendChild(liPg("div", "historico", "", "Histórico", { dir: "›" }));
-    p.historico.forEach(x => { const l = el("p", "", `${ST_PC[x.status]?.[0] || x.status}${x.obs ? ": " + x.obs : ""}`); l.append(el("small", "", `${dt(x.em)} · ${x.por}`)); c.appendChild(l); });
-    d.append(s, c); card.appendChild(d);
-  }
   det.appendChild(card);
   const fim = el("div", "pg-fim");
   if (livre && meu && adm && p.status === "aguardando") fim.append(linkPg("Cancelar solicitação", () => mudarStatusPC(p, "cancelado", true)));
