@@ -3111,6 +3111,31 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 @media (max-width:400px){#tela-agenda.como-secao .avcb-topo{padding-left:12px;padding-right:12px;gap:8px}#tela-agenda.como-secao .avcb-topo strong{font-size:22px}}
 @media (max-width:350px){#tela-agenda.como-secao .avcb-topo{gap:6px}#tela-agenda.como-secao .avcb-topo strong{font-size:18px}#tela-agenda.como-secao .avcb-topo button{padding-left:9px;padding-right:9px}}
 @media (min-width:900px) and (hover:hover) and (pointer:fine){.cl-tit{display:contents}}
+/* ---------- Números e gráficos da página Comercial (pedido do Gustavo em 02/01/2027) ---------- */
+:root{--co-barra:#2F6DB5;--co-trilho:rgba(47,109,181,.14)}
+@media (prefers-color-scheme:dark){:root{--co-barra:#5B93D8;--co-trilho:rgba(111,163,224,.18)}#tela-comer .tr-card.fx-saldo b{color:#8DB8F0}.tr-card.rec b{color:#6FCF97}}
+.co-cards{margin:0 0 14px}
+.co-cards > .tr-card:nth-child(3){grid-column:auto}
+.co-cards > .tr-card:nth-child(5){grid-column:1 / -1}
+.co-nota{margin:8px 2px 0;font-size:14px;color:var(--suave)}
+#tela-comer > .co-nota{margin:0 2px 14px}
+.co-graf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;margin-top:14px}
+.co-caixa{min-width:0;padding:12px 14px 14px;border-radius:var(--r-l,14px);border:1px solid var(--vt-contorno,var(--linha-cartao));background:var(--vt,var(--papel))}
+#tela-comer .co-caixa .hub-rot{margin:0 0 6px}
+.co-et{display:block;width:100%;min-height:44px;padding:6px 0;border:0;background:none;color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.co-et-tx{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
+.co-et-n{font-weight:var(--p7);font-variant-numeric:tabular-nums;white-space:nowrap}
+.co-trilho{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--co-trilho)}
+.co-trilho i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--co-barra)}
+.co-cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:4px}
+.co-col{min-width:0;padding:0;border:0;background:none;color:var(--suave);font:inherit;cursor:pointer}
+.co-area{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:112px;border-bottom:1px solid var(--linha)}
+.co-area i{display:block;width:min(62%,24px);border-radius:4px 4px 0 0;background:var(--co-barra)}
+.co-n{font-size:13px;font-weight:var(--p7);color:var(--tinta);line-height:17px}
+.co-col small{display:block;margin-top:4px;font-size:11px}
+.co-col.ativa small{color:var(--tinta);font-weight:var(--p7)}
+.co-col.ativa .co-area{background:var(--co-trilho)}
+@media (min-width:700px){.co-cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.co-cards > .tr-card:nth-child(5){grid-column:auto}.co-cards .tr-card b{font-size:20px}}
 /* ---------- Sugestões e bugs do app (pedido do Gustavo em 02/01/2027) ---------- */
 #tela-sug{--larg:760px}
 #sug-novo[hidden]{display:none}
@@ -20685,7 +20710,7 @@ function cartaoFu(o, op = {}) {
 function abrirFunil(op = {}) {
   if (!conta || !pode("funil")) return;
   fuTela = { grupo: lerLS("vpx_fu_grupo", "neg"), etapa: "", pessoa: "", sit: "", valor: "", orc: "", contato: "", aberta: null, nova: null,
-    direto: !!(op.aberta || op.nova), mais: {}, ordem: { col: "etapa", desc: false }, limTab: 150 };
+    direto: !!(op.aberta || op.nova), mais: {}, ordem: { col: "etapa", desc: false }, limTab: 150, ...op.filtro };   // filtro: { grupo, etapa, contato } (números da página Comercial); o grupo guardado não muda
   $("fu-busca").value = op.busca || "";
   $("tela-funil").hidden = false;
   $("tela-funil").querySelector(".avcb-corpo").scrollTop = 0; delete rolLista["tela-funil"];
@@ -22162,17 +22187,78 @@ function resumoSolicitacoes() {
 function desenharComer() {
   const t = $("tela-comer"); t.innerHTML = "";
   t.appendChild(el("h1", "hub-tit", "Comercial"));
+  const pn = pode("funil") ? painelComer() : null;   // números no alto e gráficos depois das opções (pedido do Gustavo em 02/01/2027, como no Financeiro)
+  if (pn) t.appendChild(pn.cards);
   const l = el("div", "hub-lista");
   if (pode("funil")) {
-    const lido = !!colFu.dados.lido || Object.keys(colFu.dados.baldes).length > 0;
-    const ops = oportunidades().filter(o => GRUPOS_FU[0][2].includes(o.etapa)), soma = ops.reduce((x, o) => x + valorFu(o), 0);
-    l.appendChild(linha("funil", "Vendas", lido ? `${ops.length} em negociação` + (soma ? " · " + reais(soma) : "") : "Oportunidades, propostas e ligações", () => abrirFunil()));
+    l.appendChild(linha("funil", "Vendas", "Oportunidades, propostas e ligações", () => abrirFunil()));
     l.appendChild(linha("mais", "Nova oportunidade", "", () => abrirFunil({ nova: {} })));
   }
   if (pode("com")) l.appendChild(linha("maleta", "Visita comercial", "Ficha de levantamento e relatório", () => abrirModulo("com")));
   if (pode("orc")) l.appendChild(linha("orcamento", "Orçamentos", "Propostas em PDF e próximo número", () => abrirOrcamentos()));
   if (podeVerCt()) l.appendChild(linha("contrato", "Contratos", resumoCt(), () => abrirContratos(), nParaMimCt()));
   t.appendChild(l.children.length ? l : el("p", "sem-acesso-msg", "Você não tem acesso ao Comercial. Peça ao administrador para liberar."));
+  if (pn?.graf) t.appendChild(pn.graf);
+}
+/* Números do Comercial. Em aberto = etapas Visita técnica a Fechar contrato (o grupo "Em negociação" da lista também traz as fechadas).
+   Conversão dos últimos 12 meses = fechadas ÷ (fechadas + perdidas); "Não qualificado" e "Oportunidade futura" ficam de fora. A data de quem
+   fechou é fechadoEm e a de quem perdeu é a da última mudança de etapa. Cada número abre a lista de Vendas já filtrada. */
+const ABERTAS_FU = ["04", "05", "06", "07"];
+function numerosComer(ops = oportunidades(), hoje = new Date()) {
+  const soma = l => l.reduce((x, o) => x + valorFu(o), 0), mes = dataISO(hoje).slice(0, 7);
+  const ini = dataISO(new Date(hoje.getFullYear(), hoje.getMonth() - 11, 1));   // 12 meses contando o atual: os mesmos do gráfico
+  const diaDe = o => o.etapa === "08" ? o.fechadoEm || "" : o.etapaEm ? dataISO(new Date(o.etapaEm)) : "";
+  const ab = ops.filter(o => ABERTAS_FU.includes(o.etapa)), fe = ops.filter(o => o.etapa === "08" && diaDe(o) >= ini), pe = ops.filter(o => o.etapa === "10" && diaDe(o) >= ini);
+  const feMes = fe.filter(o => diaDe(o).startsWith(mes)), fc = ab.filter(o => o.etapa === "07");
+  return {
+    ab: { n: ab.length, v: soma(ab) }, fechar: { n: fc.length, v: soma(fc) }, mes: { n: feMes.length, v: soma(feMes) }, ano: { n: fe.length, v: soma(fe) },
+    perdidas: pe.length, conv: fe.length + pe.length ? Math.round(100 * fe.length / (fe.length + pe.length)) : null,
+    frias: ab.filter(o => frioFu(o) === "crit").length,
+    etapas: ABERTAS_FU.map(e => { const l = ab.filter(o => o.etapa === e); return { e, n: l.length, v: soma(l) }; }),
+    meses: Array.from({ length: 12 }, (_, i) => { const d = new Date(hoje.getFullYear(), hoje.getMonth() - 11 + i, 1), k = dataISO(d).slice(0, 7), l = fe.filter(o => diaDe(o).startsWith(k)); return { k, m: d.getMonth(), a: d.getFullYear(), n: l.length, v: soma(l) }; })
+  };
+}
+function painelComer() {
+  sincronizarCol(colFu);
+  const g = el("div", "tr-cards co-cards");
+  if (!colFu.dados.lido && !Object.keys(colFu.dados.baldes).length)   // nunca lido neste aparelho: nada de zeros
+    return { cards: el("p", "co-nota", navigator.onLine ? "Carregando os números…" : "Sem internet para carregar os números.") };
+  const x = numerosComer(), pl = (n, um, mais) => `${n} ${n === 1 ? um : mais}`;
+  const card = (rot, valor, cls, sub, filtro) => {
+    const c = el("button", "tr-card " + cls); c.type = "button";
+    c.append(el("small", "", rot), el("b", "", valor), el("span", "", sub)); c.onclick = () => abrirFunil({ filtro }); g.appendChild(c);
+  };
+  card("Propostas em aberto", reais(x.ab.v), x.ab.v ? "fx-saldo" : "zero", pl(x.ab.n, "oportunidade", "oportunidades"), { grupo: "neg" });
+  card("Para fechar contrato", reais(x.fechar.v), x.fechar.v ? "fx-saldo" : "zero", pl(x.fechar.n, "oportunidade", "oportunidades"), { grupo: "neg", etapa: "07" });
+  card("Fechado em " + MESES[new Date().getMonth()], reais(x.mes.v), x.mes.v ? "rec" : "zero", `12 meses: ${reais(x.ano.v)} (${x.ano.n})`, { grupo: "fim", etapa: "08" });
+  card("Conversão em 12 meses", x.conv == null ? "–" : x.conv + "%", x.conv == null ? "zero" : "fx-saldo", `${pl(x.ano.n, "fechada", "fechadas")} · ${pl(x.perdidas, "perdida", "perdidas")}`, { grupo: "fim" });
+  card("Sem contato há mais de 15 dias", String(x.frias), x.frias ? "crit" : "zero", x.frias ? `de ${pl(x.ab.n, "oportunidade em aberto", "oportunidades em aberto")}` : "contatos em dia", { grupo: "neg", contato: x.frias ? "crit" : "" });
+  // gráfico 1: quantas oportunidades em cada etapa (barra = quantidade; o valor vai escrito)
+  const gr = el("div", "co-graf"), c1 = el("div", "co-caixa"), max = Math.max(1, ...x.etapas.map(e => e.n));
+  c1.appendChild(el("p", "hub-rot", "Em aberto, por etapa"));
+  for (const e of x.etapas) {
+    const b = el("button", "co-et"); b.type = "button"; b.onclick = () => abrirFunil({ filtro: { grupo: "neg", etapa: e.e } });
+    const tx = el("span", "co-et-tx"); tx.append(el("span", "", NOME_ETAPA[e.e]), el("span", "co-et-n", `${e.n}${e.v ? " · " + reais(e.v) : ""}`));
+    const tr = el("span", "co-trilho"), ba = el("i"); ba.style.width = 100 * e.n / max + "%"; tr.appendChild(ba);
+    b.append(tx, tr); c1.appendChild(b);
+  }
+  // gráfico 2: vendas fechadas por mês, nos últimos 12 meses (quantidade em cima da coluna; o valor ao passar o mouse ou tocar)
+  const c2 = el("div", "co-caixa"), mx = Math.max(1, ...x.meses.map(m => m.n)), info = el("p", "co-nota");
+  const resumo = `${pl(x.ano.n, "venda fechada", "vendas fechadas")} em 12 meses · ${reais(x.ano.v)}`;
+  info.textContent = resumo; info.setAttribute("aria-live", "polite");
+  c2.appendChild(el("p", "hub-rot", "Vendas fechadas por mês"));
+  const cols = el("div", "co-cols");
+  for (const m of x.meses) {
+    const b = el("button", "co-col"); b.type = "button";
+    const txt = `${MESES[m.m]} de ${m.a}: ${m.n ? pl(m.n, "venda", "vendas") + " · " + reais(m.v) : "nenhuma venda"}`;
+    b.title = txt; b.setAttribute("aria-label", txt);
+    b.onclick = b.onmouseenter = () => { cols.querySelector(".ativa")?.classList.remove("ativa"); b.classList.add("ativa"); info.textContent = txt.charAt(0).toUpperCase() + txt.slice(1); };
+    const ar = el("span", "co-area"), ba = el("i"); ba.style.height = 84 * m.n / mx + "%"; ar.append(el("span", "co-n", m.n ? String(m.n) : ""), ba);
+    b.append(ar, el("small", "", MESES[m.m].slice(0, 3))); cols.appendChild(b);
+  }
+  cols.onmouseleave = () => { cols.querySelector(".ativa")?.classList.remove("ativa"); info.textContent = resumo; };
+  c2.append(cols, info); gr.append(c1, c2);
+  return { cards: g, graf: gr };
 }
 function desenharMais() {
   const t = $("tela-mais"); t.innerHTML = "";
@@ -28222,6 +28308,7 @@ const SUBMENUS_NAV = {
     ["av", "Avaliações dos treinamentos", () => podeVerAv(), () => abrirAvaliacoes(), "reg"]   // pesquisa de satisfação dos treinamentos de brigada (26/11/2026)
   ],
   funil: [
+    ["resumo", "Visão geral", () => pode("funil"), () => irPara("comer", true)],   // números do Comercial (02/01/2027), como no Financeiro
     ["vendas", "Vendas", () => pode("funil"), () => abrirFunil()],   // os grupos (Em negociação, Prospecção, Encerradas, Todas) ficam na própria tela (pedido do Gustavo em 13/11/2026)
     ["orc", "Orçamentos", () => pode("orc"), () => { abrirFunil(); orcNoComercial(); }],
     ["nova", "+ Nova oportunidade", () => pode("funil"), () => abrirFunil({ nova: {} })],
@@ -28335,6 +28422,7 @@ function opcaoNavAtual() {
   if (s === "mod") return [modAtual === "com" ? "funil" : "op", "m-" + modAtual];
   if (secao === "trabalho" && modo === "comp" && trabDe === "fin") return ["fin", "comp"];
   if (secao === "fin") return ["fin", "resumo"];
+  if (secao === "comer") return ["funil", "resumo"];
   return null;
 }
 function pintarMenuSub() { if (conta && computador.matches) pintarSubmenusNav(); }   // para as telas que mudam a opção sem passar pelo atualizarNav
