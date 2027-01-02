@@ -2816,6 +2816,10 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{pad
 .df-aba-cx{position:relative;flex:none;display:block;width:40px;height:40px}
 .df-aba-cx .tique{position:absolute;left:-4px;top:-6px;z-index:2;width:48px;height:52px}
 .df-aba.apertada{transform:scale(.92)}
+/* dentro dos outros botões (SEL_TATIL): cobre o botão inteiro. !important: as regras dos campos (.campo input etc.) não podem mudar o interruptor */
+:where(button.btn.prim,.li-st button,#btn-seq,.df-btn){position:relative}
+button>.tique{position:absolute!important;inset:-2px!important;width:calc(100% + 4px)!important;height:calc(100% + 4px)!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;z-index:2}
+button:disabled>.tique{display:none!important}
 
 /* Vidro em tudo (pedido do Gustavo em 01/01/2027: "efeitos tipo liquid glass, transparência, vidro, na navegabilidade, no menu, nos ícones";
    ele viu a prévia e escolheu "em tudo"). Como funciona: a página ganha um fundo fixo com um toque de azul e laranja da marca
@@ -4139,6 +4143,7 @@ function aviso(msg, erro = false, acao = null) {
   const el = $("aviso");
   const espera = erro === "espera";               // "está guardado no celular, vai depois": não é erro (âmbar)
   if (erro && !espera) msg = erroEmPortugues(msg);
+  if (erro && !espera && navigator.userActivation?.isActive) vibrar(VIB_ERRO);   // Android: só logo depois de um toque (erro de sincronização por trás não vibra)
   el.textContent = msg;
   if (acao) {
     const b = document.createElement("button"); b.type = "button"; b.textContent = acao.rotulo;
@@ -4211,9 +4216,9 @@ function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Vo
       l.appendChild(i); cx.appendChild(l);
     }
     aplicarSePerg();
-    $("perg-sim").textContent = sim; $("perg-sim").classList.toggle("perigo", perigo); $("perg-nao").textContent = nao;
     $("perg-sim").className = "btn " + (destaqueNao ? "sec" : "prim") + (perigo ? " perigo" : "");
     $("perg-nao").className = "btn " + (destaqueNao ? "prim" : "sec");
+    $("perg-sim").textContent = sim; $("perg-nao").textContent = nao;   // depois da classe: o toque tátil olha o botão quando o texto muda
     $("perg-sim").closest(".perg-acoes").classList.toggle("nao-primeiro", destaqueNao);
     pergAtual = { ok, resp: null };
     history.pushState({ ...(history.state || {}), perg: true }, "");
@@ -4284,15 +4289,20 @@ function lerLS(k, padrao) { try { const v = localStorage.getItem(k); return v ? 
 function gravarLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const vibrar = p => { try { navigator.vibrate?.(p); } catch {} };   // só Android; o iPhone não vibra por site
-/* Toque tátil no iPhone (teste na barra de abas, pedido do Gustavo em 01/01/2027). O iPhone não tem navigator.vibrate; o único jeito é o
+const VIB_ERRO = [40, 60, 40];                       // Android: deu erro ou falta preencher algo
+/* Toque tátil no iPhone (pedido do Gustavo em 01/01/2027; testado por ele no Duo na barra de abas: "ficou excelente"). O iPhone não tem navigator.vibrate; o único jeito é o
    interruptor nativo (<input type="checkbox" switch>): quando o DEDO toca nele, o iOS dá um "tique" (pelo script não dá mais, desde o iOS 26.5).
    Por isso um interruptor invisível fica por cima do botão e repassa o clique. Não é oficial: uma atualização do iOS pode acabar com ele, e aí
    fica só o clique normal. Precisa da aparência nativa (não pôr appearance:none nem display:none). */
 const TATIL_IPHONE = !navigator.vibrate && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
-function tiqueDe(b, orig = b) {                    // b = o botão que fica embaixo; orig = a aba de verdade (na coluna do Duo, b é a cópia)
+function novoTique(b) {                            // o interruptor; b = o botão que recebe o clique
   const i = document.createElement("input");
   i.type = "checkbox"; i.setAttribute("switch", ""); i.className = "tique"; i.tabIndex = -1; i.setAttribute("aria-hidden", "true");   // o leitor de tela usa o botão
   i._botao = b;
+  return i;
+}
+function tiqueDe(b, orig = b) {                    // nas abas: por cima do botão b; orig = a aba de verdade (na coluna do Duo, b é a cópia)
+  const i = novoTique(b);
   i.addEventListener("pointerdown", () => b.classList.add("apertada"));
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) i.addEventListener(ev, () => b.classList.remove("apertada"));
   ligarSegurarAba(i, orig);
@@ -4304,6 +4314,38 @@ function pintarTiquesNav(abas) {                   // um interruptor por aba à 
   if (!cx) { cx = el("div", "nav-tiques"); $("nav").appendChild(cx); }
   if (cx.children.length === abas.length && abas.every((b, n) => cx.children[n]._botao === b)) return;
   cx.replaceChildren(...abas.map(b => tiqueDe(b)));
+}
+/* Os outros botões com toque tátil: o botão principal (laranja) de cada tela, Conforme / Não conforme / N/A, Câmera, o disparo da câmera e o
+   "+" da coluna do Duo. Botão novo que precise do toque: pôr o seletor aqui. No Android vibra no clique; no iPhone o interruptor vai DENTRO do
+   botão (acompanha tamanho, posição e situação dele) e é posto de novo sempre que o texto do botão é trocado. Se faltar, o toque cai no
+   próprio botão e funciona como antes, só sem o "tique". */
+const SEL_TATIL = "button.btn.prim, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo";
+function porTiques(raiz) {
+  const um = b => { if (![...b.children].some(c => c._botao)) b.appendChild(novoTique(b)); };
+  if (raiz.matches?.(SEL_TATIL)) um(raiz);
+  raiz.querySelectorAll?.(SEL_TATIL).forEach(um);
+}
+// o interruptor recebeu o clique: passa para o botão. Botão de enviar formulário: o navegador pode já ter enviado pelo clique de dentro; só repassa se não enviou
+let enviouForm = null, toqueTique = null;           // toqueTique = { i, x, y, fora }: o dedo que está num interruptor (arrastou = não é um toque)
+function repassarTique(i) {
+  const b = i._botao, f = b.type === "submit" ? b.form : null;
+  if (!f) { b.click(); return; }
+  enviouForm = null;
+  setTimeout(() => { if (enviouForm !== f) b.click(); }, 0);
+}
+if (TATIL_IPHONE) {
+  porTiques(document.body);
+  new MutationObserver(ms => {
+    for (const m of ms) {
+      if (m.target.matches(SEL_TATIL)) porTiques(m.target);
+      for (const n of m.addedNodes) if (n.nodeType === 1 && !n._botao) porTiques(n);
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("submit", e => { enviouForm = e.target; }, true);
+  document.addEventListener("pointerdown", e => { toqueTique = e.target._botao ? { i: e.target, x: e.clientX, y: e.clientY, fora: false } : null; }, { capture: true, passive: true });
+  document.addEventListener("pointermove", e => { if (toqueTique && Math.hypot(e.clientX - toqueTique.x, e.clientY - toqueTique.y) > 14) toqueTique.fora = true; }, { capture: true, passive: true });
+  document.addEventListener("pointercancel", () => { if (toqueTique) toqueTique.fora = true; }, { capture: true, passive: true });   // virou rolagem da página
+  for (const ev of ["input", "change"]) document.addEventListener(ev, e => { if (e.target._botao) e.stopPropagation(); }, true);   // a virada do interruptor não é um campo do formulário
 }
 // lista → item → lista (Tarefas, Funil, OS, Pedidos, Notas): guarda a rolagem da lista ao abrir um item e repõe ao voltar
 // (antes a lista voltava ao começo; só a aba Clientes guardava o ponto)
@@ -27484,9 +27526,12 @@ for (const b of $("nav").querySelectorAll("button[data-s]:not(.so-pc)")) ligarSe
 document.addEventListener("click", e => {
   if (e.target._botao) {                           // interruptor do toque tátil (iPhone): o "tique" já foi dado; o clique vai para o botão embaixo
     e.stopPropagation(); e.target.blur();          // sem preventDefault (desfaria a virada) e sem foco (pareceria um campo sendo preenchido)
-    if (segurouAba) segurouAba = false; else e.target._botao.click();
+    const arrastou = toqueTique?.i === e.target && toqueTique.fora; toqueTique = null;
+    if (segurouAba) segurouAba = false; else if (!arrastou) repassarTique(e.target);   // arrastar o dedo por cima viraria o interruptor: não é um toque no botão
     return;
   }
+  const t = e.isTrusted && !computador.matches && e.target.closest?.(SEL_TATIL);   // Android: vibra no toque (o disparo da câmera já vibra sozinho)
+  if (t && !t.disabled && t.id !== "cam-disparo") vibrar(t.classList.contains("falta") ? VIB_ERRO : 10);
   const b = e.target.closest?.("#nav button[data-s], #duo-faixa .df-aba");
   if (!b || computador.matches) return;
   if (!segurouAba && e.isTrusted) vibrar(10);      // Android: um toque curto ao trocar de aba
@@ -27540,7 +27585,7 @@ function acaoDoGestoVoltar() {
     if (enviando || cam || !$("visor-pdf").hidden || !$("tela-assinar").hidden || document.querySelector("dialog[open]")) return;
     const t = e.touches[0], alvo = e.target;
     if (t.clientX < BORDA || !alvo.closest) return;
-    if (alvo.closest("input, textarea, select, [contenteditable], canvas, video, .ag-cal, #nav, #duo-faixa, #menu-op, .aviso, .barra, [draggable=true]")) return;
+    if ((alvo._botao || alvo).closest("input, textarea, select, [contenteditable], canvas, video, .ag-cal, #nav, #duo-faixa, #menu-op, .aviso, .barra, [draggable=true]")) return;
     if (rolaDeLado(alvo)) return;
     if (acaoDoGestoVoltar()) g = { x: t.clientX, y: t.clientY, cy: Math.max(60, Math.min(innerHeight - 90, t.clientY)), ok: false, pronto: false };   // há para onde voltar
   }, { passive: true });
