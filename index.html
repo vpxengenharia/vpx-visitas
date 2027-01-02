@@ -641,9 +641,6 @@ small .ic.in,.pt-doc .ic.in,.li-foto .ic.in{width:17px;height:17px;margin:-2px 5
 .mn-qtd[hidden]{display:none}
 .mn-conta{margin:6px 12px 0;padding-top:8px;border-top:1px solid var(--linha);font-size:12.5px;color:var(--suave);overflow-wrap:anywhere}
 #mn-sair{color:var(--erro)}
-.pp-fav{background:var(--papel);border:1.5px solid var(--linha);border-radius:12px;padding:6px 12px 2px;margin:6px 0 12px}
-.pp-fav .chips{margin-bottom:6px}
-.pp-fav .fav-chip{border-color:var(--laranja)}
 /* favorecido: busca nas pessoas cadastradas (pedido do Gustavo em 02/01/2027); a lista usa as classes ag-sug da Agenda */
 .pc-favc{position:relative;scroll-margin-top:10px}
 .pc-favc .ag-sug{top:82px;overscroll-behavior:contain}
@@ -656,7 +653,6 @@ small .ic.in,.pt-doc .ic.in,.li-foto .ic.in{width:17px;height:17px;margin:-2px 5
 .pc-cad-guardar[hidden]{display:none}
 .pc-cad-guardar input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--laranja)}
 @media (prefers-color-scheme:dark){.pc-favc .pc-cad-novo{color:var(--laranja)}}
-#pp-fav-btn{margin:-6px 0 8px}
 .pc-tipos{grid-template-columns:1fr 1fr;margin-bottom:12px}
 /* Compra / Pagamento: a regra das abas antigas (.abas{display:none!important}) os escondia; com a entrada única "Solicitações" (12/11/2026) eles são o jeito de trocar */
 .abas.pc-tipos:not([hidden]){display:grid!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}   /* 2 ou 3 botões, do mesmo tamanho */
@@ -2849,7 +2845,7 @@ button:disabled>.tique{display:none!important}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--fundo-vidro),var(--fundo)}
 body.entrada-on::before{display:none}
 .tela-avcb{background:var(--fundo-vidro),var(--fundo)}
-.cli-ac,.os-card,.nf-card,.tr-card,.fx-graf-box,.fx-dia,.ficha-contato,.ch-resumo,.hub-tile,.hub-card,.hub-card.alerta.crit,.hub-card.alerta.warn,.hub-card.alerta.okv,.hub-card.kpi,.hub-card.kpi.crit,.hub-card.kpi.warn,.hub-lista,.hub .hub-lista .hub-linha,.pp-fav,.pc-card,.pc-item,.its-res,.pt-item,.adm-user,.arq-item,.an-status,.tar-card,.fu-card,.tar-subs,.ag-ev,.ag-px,.cliente,.laudo-item,.sv-mat,.trein-lista li,.orc-ult-b,.pf-prev,.ct-sig-l,.ct-eventos,.ct-opcao,.ct-arq,.ct-clau,.ct-fu-l,.av-card,.av-barras,.av-carga,.av-mel,.av-grupo,.av-com,.av-link,.av-envios li,.av-resp,.com-capa .hub .hub-lista,.com-capa .ini-res,.orc-tab,.avcb-qt{background-color:var(--vt);border-color:var(--vt-contorno);box-shadow:var(--vt-sombra),inset 0 1px 0 var(--vt-borda)}
+.cli-ac,.os-card,.nf-card,.tr-card,.fx-graf-box,.fx-dia,.ficha-contato,.ch-resumo,.hub-tile,.hub-card,.hub-card.alerta.crit,.hub-card.alerta.warn,.hub-card.alerta.okv,.hub-card.kpi,.hub-card.kpi.crit,.hub-card.kpi.warn,.hub-lista,.hub .hub-lista .hub-linha,.pc-card,.pc-item,.its-res,.pt-item,.adm-user,.arq-item,.an-status,.tar-card,.fu-card,.tar-subs,.ag-ev,.ag-px,.cliente,.laudo-item,.sv-mat,.trein-lista li,.orc-ult-b,.pf-prev,.ct-sig-l,.ct-eventos,.ct-opcao,.ct-arq,.ct-clau,.ct-fu-l,.av-card,.av-barras,.av-carga,.av-mel,.av-grupo,.av-com,.av-link,.av-envios li,.av-resp,.com-capa .hub .hub-lista,.com-capa .ini-res,.orc-tab,.avcb-qt{background-color:var(--vt);border-color:var(--vt-contorno);box-shadow:var(--vt-sombra),inset 0 1px 0 var(--vt-borda)}
 .sec,.chips button,.tipos button,.laudo-tipos button,.abas,.recentes button,.tar-fil-chip,.ag-mes-cab button,.ag-acoes button,.fu-ligacao button,.ch-arqs button,.assin-caixa,.prim.falta,.eqv-avisar,.btn-arq{background-color:var(--vt)}
 .hub .hub-lista .hub-linha{box-shadow:none}
 .orc-tab{box-shadow:var(--vt-sombra)}
@@ -3129,6 +3125,145 @@ button.sug-foto{cursor:pointer}
 #sug-enviar{width:100%;margin-top:6px}
 @media (prefers-color-scheme:dark){.sug-tipo[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:#13253B}}
 @media (min-width:640px){.sug-tipos{grid-template-columns:repeat(3,1fr)}}
+/* ---------- Solicitação de pagamento, desenho novo (02/01/2027; prévia aprovada pelo Gustavo) ----------
+   .pg-l = lista em cartões (celular, Duo e iPad; no computador continua a tabela) · .pg-f = solicitação nova ou aberta (todos os tamanhos).
+   Compra e reembolso continuam com o formulário e o detalhe antigos; só os botões Compra / Pagamento / Reembolso são os mesmos. */
+.abas.pc-tipos:not([hidden]){padding:4px;border:0;border-radius:14px;background:rgba(127,140,160,.18);gap:2px;overflow:visible}
+.abas.pc-tipos button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 6px;border:0;border-radius:11px;background:none;color:var(--tinta);font-size:15px;font-weight:var(--p6);white-space:nowrap}
+.abas.pc-tipos button[hidden]{display:none}
+.abas.pc-tipos button[aria-selected="true"]{background:var(--papel);color:var(--tinta);box-shadow:0 2px 8px rgba(19,37,59,.16);font-weight:var(--p7)}
+@media (prefers-color-scheme:dark){.abas.pc-tipos button[aria-selected="true"]{background:#2B4362}}
+.pc-aba-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--erro);color:#fff;font-size:12px;font-style:normal;font-weight:var(--p7)}
+#pc-lupa{display:none}
+.pg-l #pc-topo-lista{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:10px}
+.pg-l #pc-topo-lista > *{grid-column:1/-1}
+.pg-l #pc-resumo{grid-column:1;grid-row:2;display:flex;flex-direction:column;margin:6px 2px 14px;max-width:none;color:var(--suave);font-size:14.5px;line-height:1.3}
+.pg-l #pc-resumo b{color:var(--tinta);font-family:var(--titulo-fonte,"Barlow Semi Condensed",sans-serif);font-size:34px;font-weight:var(--pt7);line-height:1.15;font-variant-numeric:tabular-nums}
+.pg-l #pc-lupa{display:grid;place-items:center;grid-column:2;grid-row:2;width:46px;height:46px;padding:0;border:1px solid var(--linha-cartao);border-radius:50%;background:var(--vt);color:var(--tinta);cursor:pointer}
+.pg-l #pc-lupa .ic{width:21px;height:21px}
+.pg-l #pc-novo-btn{grid-column:3;grid-row:2;width:auto;min-height:46px;margin:0;padding:0 18px;border-radius:999px;font-size:17px}
+.pg-l #pc-busca{margin:0 0 12px!important}
+.pg-l:not(.pg-busca) #pc-busca{display:none}
+.pg-l #pc-filtro{margin-top:0!important;margin-bottom:16px}
+.pg-l #pc-filtro button{min-height:42px;padding:0 15px;border-radius:999px}
+.pg-l #pc-estado:empty{display:none}
+.pg-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;margin:0 2px 6px}
+.pg-cab h3{margin:0;color:var(--tinta);font-size:18px;font-weight:var(--pt7);line-height:1.2}
+.pg-cab > div{flex:none;display:flex;gap:16px}
+.pg-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin:-6px 0;padding:0 4px;border:0;background:none;color:var(--marinho);font:inherit;font-size:15px;font-weight:var(--p7);white-space:nowrap;cursor:pointer;text-decoration:none}
+.pg-link .ic{width:18px;height:18px}
+.pg-link.perigo{color:var(--crit-tx)}
+@media (prefers-color-scheme:dark){.pg-link{color:var(--laranja)}}
+.pg-card{margin:0 0 20px;border:1px solid var(--vt-contorno);border-radius:18px;background:var(--vt);box-shadow:var(--vt-sombra);overflow:hidden}
+.pg-row,.pg-li{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:66px;margin:0;padding:10px 14px;border:0;background:none;color:var(--tinta);font:inherit;text-align:left;text-decoration:none}
+button.pg-row,label.pg-row,button.pg-li,a.pg-li,label.pg-li{cursor:pointer}
+.pg-card > * + *::before{content:"";position:absolute;top:0;left:66px;right:0;height:1px;background:var(--linha)}
+.pg-card > .pg-sub::before{display:none}
+.pg-row .tx,.pg-li .tx,.pg-quem .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pg-row .tx b,.pg-quem .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:var(--p6)}
+.pg-li .tx b{overflow-wrap:anywhere;font-size:16px;font-weight:var(--p6);line-height:1.3}
+.pg-row small,.pg-li small,.pg-quem small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--suave);font-size:13.5px}
+.pg-li .tx b.fal{color:var(--suave);font-weight:400}
+.pg-v{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.pg-v b{font-size:16px;font-weight:var(--p7);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg-v .crit{color:var(--crit-tx)}.pg-v .warn{color:var(--warn-tx)}.pg-v .ok{color:var(--okv-tx)}
+.pg-row.fora .pg-v b{text-decoration:line-through;color:var(--suave)}
+.pg-row small .urg{color:var(--crit-tx);font-weight:var(--p7)}
+.pg-row input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--laranja)}
+.pg-row.pc-marcada{background:rgba(235,157,43,.14)}
+.pg-av{--c:#2F6FA8;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,var(--papel));color:var(--c);font-family:"Barlow Semi Condensed",sans-serif;font-size:15px;font-weight:var(--pt8);letter-spacing:.02em}
+.pg-av.c1{--c:#A8591A}.pg-av.c2{--c:#2F7350}.pg-av.c3{--c:#75489A}.pg-av.c4{--c:#A03A55}.pg-av.c5{--c:#1F7480}
+.pg-av.g{width:56px;height:56px;font-size:19px}.pg-av.x{width:68px;height:68px;font-size:24px}
+.pg-av.mais{border:1.5px dashed var(--suave);background:none;color:var(--marinho)}.pg-av .ic{width:24px;height:24px}
+@media (prefers-color-scheme:dark){.pg-av{background:color-mix(in srgb,var(--c) 42%,var(--papel));color:color-mix(in srgb,var(--c) 32%,#fff)}.pg-av.mais{background:none;color:var(--laranja)}}
+.pg-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.28));border:1px solid var(--vt-borda);box-sizing:border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(19,37,59,.12)}
+.pg-ico .ic{width:22px;height:22px}
+@media (prefers-color-scheme:dark){.pg-ico{background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.3)}}
+.pg-seta{flex:none;color:var(--suave);font-size:20px;transition:transform .15s}
+[aria-expanded="true"] > .pg-seta{transform:rotate(90deg)}
+/* solicitação nova e aberta: uma coluna estreita, com os botões sempre à vista no pé */
+.pg-f .avcb-corpo{padding-bottom:0}
+.pg-f #pc-novo:not([hidden]),.pg-f #pc-detalhe:not([hidden]){display:flex;flex-direction:column;box-sizing:border-box;min-height:100%;max-width:600px;margin:0 auto}
+.pg-pe{position:sticky;bottom:0;z-index:4;display:flex;gap:10px;margin:auto -16px 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.pg-pe::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent,var(--fundo) 20px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.pg-pe .btn{flex:1;width:auto;min-height:56px;margin:0;border-radius:18px}
+.pg-pe .btn.sec{flex:.7}.pg-pe .btn.sec:only-child{flex:1}
+.pg-f .pc-favc{margin:0}
+.pg-f .pc-favc > #pc-fav-rot{display:block;margin:2px 2px 12px;color:var(--tinta);font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;font-weight:var(--pt7);line-height:1.2}
+.pg-f #pc-fav-in{height:54px;padding-left:48px;border-radius:16px;background-repeat:no-repeat;background-position:16px center;background-size:20px 20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C8CA0' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E")}
+.pg-f .pc-favc .ag-sug{top:calc(100% + 4px)}
+.pg-pes{display:flex;gap:6px;margin:14px -16px 4px;padding:4px 16px;overflow-x:auto;scrollbar-width:none}
+.pg-pes::-webkit-scrollbar{display:none}
+html.duo-col .pg-pes{margin-right:0}
+.pg-pes button{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:68px;padding:0;border:0;background:none;color:var(--tinta);font:inherit;cursor:pointer}
+.pg-pes small{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.pg-pes .est{position:absolute;top:-5px;right:2px;color:var(--laranja);font-size:16px;line-height:1}
+.pg-quem{display:flex;align-items:center;gap:13px;padding:12px 10px 12px 14px;border:1px solid var(--vt-contorno);border-radius:18px;background:var(--vt);box-shadow:var(--vt-sombra)}
+.pg-quem .tx b{font-size:18px}
+.pg-est{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -8px;padding:0;border:0;background:none;color:var(--suave);font-size:23px;line-height:1;cursor:pointer}
+.pg-est[aria-pressed="true"]{color:var(--laranja)}
+.pg-f .pc-cad-guardar{margin:10px 0 0}
+.pg-val{display:block;margin:16px 0 14px;text-align:center;cursor:text}
+.pg-val > span:first-child{display:block;color:var(--suave);font-size:14.5px}
+.pg-val .cx{display:inline-flex;align-items:baseline;gap:10px;max-width:100%;color:var(--tinta);font-family:"Barlow Semi Condensed",sans-serif;font-size:46px;font-weight:var(--pt7);line-height:1.15}
+.pg-val .nu{display:inline-grid;min-width:0}
+.pg-val .nu::after{content:attr(data-v);visibility:hidden;white-space:pre}
+.pg-val .nu::after,.pg-val .nu input{grid-area:1/1;min-width:0;font:inherit;font-variant-numeric:tabular-nums}
+.pg-val .nu input{width:100%;height:auto;min-height:0;margin:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;outline:0;color:inherit}
+.pg-val .nu input::placeholder{color:var(--suave);opacity:.6}
+.pg-val.vz .cx > i{color:var(--suave);opacity:.6}.pg-val .cx > i{font-style:normal}
+.pg-val .cx::after{content:"";align-self:stretch;width:0}
+.pg-rot{margin:0 2px 8px;color:var(--tinta);font-size:15px;font-weight:var(--p6)}
+.pg-dias{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.pg-dias > *{position:relative;display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;min-height:44px;padding:0 13px;border:1px solid var(--linha-cartao);border-radius:999px;background:var(--vt);color:var(--tinta);font:inherit;font-size:15px;font-weight:var(--p6);white-space:nowrap;cursor:pointer;overflow:hidden}
+.pg-dias .ic{width:18px;height:18px}
+.pg-dias > [aria-pressed="true"],.pg-dias > .on{background:#1C3C61;border-color:#1C3C61;color:#fff}.pg-dias > .on .ic{color:#fff}
+@media (prefers-color-scheme:dark){.pg-dias > [aria-pressed="true"],.pg-dias > .on{background:#E8EDF4;border-color:#E8EDF4;color:#13253B}.pg-dias > .on .ic{color:#13253B}}
+.pg-dias input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+.pg-dias > :focus-within{outline:3px solid var(--laranja)}
+.pg-sub{position:relative;padding:2px 14px 14px 66px}
+.pg-sub .campo:last-child{margin-bottom:0}
+.pg-sub .chips{margin-bottom:2px}
+#pg-forma .campo:first-child > span{display:none}
+.pg-sub .chips button{min-height:44px}
+.pg-arq{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.pg-arq span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-f .pg-li.campo{margin:0}
+.pg-f #pc-centro,.pg-f .pg-desc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;align-content:center}
+.pg-f #pc-centro > .pg-ico,.pg-f .pg-desc > .pg-ico{display:grid;grid-row:1/3;align-self:center;margin:0}
+.pg-f #pc-centro > span:not(.pg-ico),.pg-f .pg-desc > span:not(.pg-ico){grid-column:2;align-self:end;margin:0;color:var(--suave);font-size:13.5px;font-weight:400;line-height:1.35}
+.pg-f #pc-centro select,.pg-f .pg-desc textarea{grid-column:2;align-self:start;width:100%;height:auto;min-height:0;margin:0;padding:1px 0 2px;border:0;border-radius:0;background-color:transparent;box-shadow:none;color:var(--tinta);font-size:16px;font-weight:var(--p6);line-height:1.3;outline:0;resize:none;overflow:hidden}
+.pg-f #pc-centro select{padding-right:26px;background-position:right 2px center;text-overflow:ellipsis;cursor:pointer}
+.pg-f #pc-centro select.vz{color:var(--suave);font-weight:400}
+.pg-f #pc-centro input{grid-column:2}
+.pg-f #pc-centro select option{color:#13253B;background:#fff;font-weight:400}
+.pg-f .pg-desc textarea::placeholder{color:var(--suave);font-weight:400;opacity:1}
+.pg-f #pc-centro:focus-within,.pg-f .pg-desc:focus-within{background:rgba(235,157,43,.12)}
+.pg-sw{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:rgba(127,140,160,.42);transition:background .15s}
+.pg-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .15s}
+[aria-checked="true"] > .pg-sw{background:#B3261E}[aria-checked="true"] > .pg-sw::after{transform:translateX(20px)}
+.pg-pisca{animation:pg-pisca .5s 2}
+@keyframes pg-pisca{50%{background-color:rgba(235,157,43,.35)}}
+.pg-topo{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0 18px;text-align:center}
+.pg-topo > b{margin-top:6px;font-size:17px;font-weight:var(--p6);overflow-wrap:anywhere}
+.pg-topo > strong{color:var(--tinta);font-family:"Barlow Semi Condensed",sans-serif;font-size:40px;font-weight:var(--pt7);line-height:1.1;font-variant-numeric:tabular-nums}
+.pg-st{margin-top:4px;padding:5px 13px;border-radius:999px;background:rgba(127,140,160,.2);color:var(--tinta);font-size:14px;font-weight:var(--p7)}
+.pg-st.crit{background:var(--crit-bg);color:var(--crit-tx)}.pg-st.warn{background:var(--warn-bg);color:var(--warn-tx)}.pg-st.ok{background:var(--okv-bg);color:var(--okv-tx)}
+.pg-passos{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 20px;padding:0;list-style:none;text-align:center}
+.pg-passos li{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--suave);font-size:14px}
+.pg-passos small{font-size:12.5px;color:var(--suave);font-weight:400}
+.pg-passos i{z-index:1;display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;border:1.5px solid var(--linha-cartao);border-radius:50%;background:var(--papel);font-size:13px;font-style:normal;font-weight:var(--p7)}
+.pg-passos li + li::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;background:var(--linha-cartao)}
+.pg-passos .ok{color:var(--tinta)}.pg-passos .ok i{background:#24804F;border-color:#24804F;color:#fff}.pg-passos li.ok + li::before{background:#24804F}
+.pg-passos .ag{color:var(--tinta);font-weight:var(--p7)}.pg-passos .ag i{background:var(--laranja);border-color:var(--laranja);color:#13253B}
+.pg-passos .crit{color:var(--crit-tx);font-weight:var(--p7)}.pg-passos .crit i{background:#B3261E;border-color:#B3261E;color:#fff}
+.pg-hist summary{list-style:none;cursor:pointer}.pg-hist summary::-webkit-details-marker{display:none}
+.pg-hist[open] .pg-seta{transform:rotate(90deg)}
+.pg-hist p{margin:0 0 8px;font-size:14px;line-height:1.4;max-width:none;overflow-wrap:anywhere}.pg-hist p small{display:block;color:var(--suave);font-size:13px}
+.pg-fim{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;margin:-6px 0 14px;text-align:center}
+.pg-fim p{width:100%;margin:0;max-width:none;color:var(--suave);font-size:13px}
+@media (prefers-reduced-motion:reduce){.pg-pisca{animation:none;background-color:rgba(235,157,43,.35)}}
+@media (max-width:380px){.pg-dias{gap:6px}.pg-dias > *{padding:0 10px;font-size:14.5px}.pg-quem{gap:10px}.pg-quem .pg-av{width:46px;height:46px;font-size:16px}.pg-quem .tx b{font-size:16.5px}}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -3651,6 +3786,7 @@ button.sug-foto{cursor:pointer}
     <div id="pc-topo-lista">
       <div class="abas pc-tipos" id="pc-tipos" role="tablist"><button role="tab" data-t="compra" aria-selected="true">Compra</button><button role="tab" data-t="pag" aria-selected="false">Pagamento</button><button role="tab" data-t="reemb" aria-selected="false">Reembolso</button></div>
       <button class="btn prim cria-duo" id="pc-novo-btn">+ Nova solicitação</button>
+      <button id="pc-lupa" type="button" aria-label="Buscar solicitação" aria-controls="pc-busca"><svg class="ic" aria-hidden="true"><use href="#i-lupa"/></svg></button>
       <input class="avcb-busca" id="pc-busca" type="search" placeholder="Buscar solicitação" aria-label="Buscar por favorecido, item, centro de custo, solicitante, valor ou número" autocomplete="off" style="margin:12px 0 0">
       <div class="chips avcb-filtro" id="pc-filtro" style="margin-top:12px" role="group" aria-label="Situação das solicitações"></div>
       <p class="orc-resumo" id="pc-resumo"></p>
@@ -11825,7 +11961,8 @@ function abrirPedidos() {
   document.body.style.overflow = "hidden";
   history.pushState({ pc: true }, "");
   pcAberto = null; delete rolLista["tela-pc"];
-  pcSel.clear(); pcSelUlt = null;                 // cada abertura começa sem nada marcado
+  pcSel.clear(); pcSelUlt = null; pcSelModo = false;   // cada abertura começa sem nada marcado
+  $("pc-novo").hidden = true; pcNovo = null; $("tela-pc").classList.remove("pg-busca");
   $("pc-busca").value = "";
   pcFiltro = "abertos"; $("pc-filtro").scrollLeft = 0;   // cada abertura começa em "Em aberto": o filtro da última vez (ex.: Entregues) podia esconder o que o cartão "N aguardando…" anunciou
   if (!podeTipo(pcTipo)) pcTipo = Object.keys(TIPOS_PED).find(podeTipo) || "compra";
@@ -11977,8 +12114,8 @@ function celSelPC(p) {
 // marca as caixas e as linhas conforme pcSel e refaz a barra de baixo (sem redesenhar a tabela: não perde a rolagem nem o foco)
 function pintarLotePC() {
   const lista = $("pc-lista"), bar = $("pc-lote");
-  const caixas = [...lista.querySelectorAll("tbody input[data-id]")];
-  caixas.forEach(c => { c.checked = pcSel.has(c.dataset.id); c.closest("tr").classList.toggle("pc-marcada", c.checked); });
+  const caixas = [...lista.querySelectorAll("input[data-id]")];
+  caixas.forEach(c => { c.checked = pcSel.has(c.dataset.id); c.closest("tr, .pg-row").classList.toggle("pc-marcada", c.checked); });
   const hab = caixas.filter(c => !c.disabled), todos = $("pc-sel-todos");
   if (todos) { const n = hab.filter(c => c.checked).length; todos.checked = n > 0 && n === hab.length; todos.indeterminate = n > 0 && n < hab.length; }
   const sel = [...pcSel].map(id => pedidos[id]).filter(Boolean);
@@ -12088,15 +12225,18 @@ async function executarLotePC(a) {
 function desenharPedidos() {
   const lista = $("pc-lista"), det = $("pc-detalhe");
   $("pc-novo").hidden = true;
-  if (pcAberto && pedidos[pcAberto]) { lista.hidden = true; $("pc-topo-lista").hidden = true; $("pc-exp").hidden = true; det.hidden = false; desenharDetalhePC(pedidos[pcAberto]); return; }
+  if (pcAberto && !pedidos[pcAberto]) pcAberto = null;
+  topoPC();
+  if (pcAberto && pedidos[pcAberto]) { lista.hidden = true; $("pc-topo-lista").hidden = true; $("pc-exp").hidden = true; det.hidden = false; (tipoDe(pedidos[pcAberto]) === "pag" ? desenharDetalhePag : desenharDetalhePC)(pedidos[pcAberto]); return; }
   pcAberto = null; lista.hidden = false; $("pc-topo-lista").hidden = false; det.hidden = true;
   // abas Compra / Pagamento (só aparecem se a pessoa tiver as duas)
   const abas = $("pc-tipos"), tipos = Object.keys(TIPOS_PED).filter(podeTipo);
   abas.hidden = tipos.length < 2;
   abas.querySelectorAll("button").forEach(b => { b.hidden = !tipos.includes(b.dataset.t); b.setAttribute("aria-selected", String(b.dataset.t === pcTipo));
     const n = esperandoMim(b.dataset.t);
-    comIc(b, TIPOS_PED[b.dataset.t].ico, TIPOS_PED[b.dataset.t].aba + (n ? ` (${n})` : "")); });
-  $("pc-novo-btn").textContent = pcTipo === "pag" ? "+ Nova solicitação de pagamento" : pcTipo === "reemb" ? "+ Nova solicitação de reembolso" : "+ Nova solicitação de compra";
+    b.textContent = TIPOS_PED[b.dataset.t].aba; if (n) b.appendChild(el("i", "pc-aba-n", n)); });
+  const cartoes = pagNovo(); if (!cartoes) pcSelModo = false;   // lista em cartões (pagamento no celular)
+  $("pc-novo-btn").textContent = cartoes ? "+ Novo" : pcTipo === "pag" ? "+ Nova solicitação de pagamento" : pcTipo === "reemb" ? "+ Nova solicitação de reembolso" : "+ Nova solicitação de compra";
   const daAba = meusPedidos().filter(p => tipoDe(p) === pcTipo);
   const q = semAcento($("pc-busca").value.trim());
   const todos = q ? daAba.filter(p => buscaPC(p).includes(q)) : daAba;   // os números dos filtros contam depois da busca
@@ -12114,14 +12254,14 @@ function desenharPedidos() {
     }
     [...cx.children].forEach((b, i) => {
       const [id, rot, sts] = filtros[i], n = todos.filter(p => passa(p, sts)).length;
-      const tx = `${rot} (${n})`; if (b.textContent !== tx) b.textContent = tx;
+      const tx = cartoes ? id === "abertos" ? rot : `${id === "aguardando" ? "Aguardando" : rot} ${n}` : `${rot} (${n})`; if (b.textContent !== tx) b.textContent = tx;
       b.setAttribute("aria-pressed", String(id === pcFiltro));
     });
     if (focado) cx.querySelector(`[data-f="${focado}"]`)?.focus({ preventScroll: true });
     mostrarChipMarcado(cx);                         // celular: a linha de filtros rola de lado; o marcado fica à vista
   }
   const [, rotFiltro, stsFiltro] = filtros.find(x => x[0] === pcFiltro);
-  const vis = todos.filter(p => passa(p, stsFiltro)).sort(compPC);
+  const vis = todos.filter(p => passa(p, stsFiltro)).sort(cartoes ? ordemPg : compPC);
   pcVis = vis; pcVisInfo = { busca: $("pc-busca").value.trim(), rotFiltro, daAba: daAba.length, deFiltro: daAba.filter(p => passa(p, stsFiltro)).length };
   lista.innerHTML = "";
   // marcados: só os que estão na tela e ainda têm o que fazer em grupo (trocar de aba, filtro ou busca desmarca os que saíram — nada é feito sem estar à vista)
@@ -12129,7 +12269,8 @@ function desenharPedidos() {
   if (!pcLote) for (const id of [...pcSel]) if (!marcaveis.has(id)) pcSel.delete(id);   // no meio de uma ação em grupo, os que falharem continuam marcados
   // resumo: quantos aparecem e, nos pagamentos, o total em R$ do que está na tela
   const res = $("pc-resumo"); res.innerHTML = "";
-  if (vis.length) {
+  if (cartoes) resumoPg(res, vis, rotFiltro, q);
+  else if (vis.length) {
     res.append(`${vis.length} solicitaç${vis.length === 1 ? "ão" : "ões"}${q ? ` de ${daAba.filter(p => passa(p, stsFiltro)).length}` : ""}`);
     // recusados e cancelados não somam (como as notas canceladas)
     const fora = vis.filter(p => ["recusado", "cancelado"].includes(p.status)).length;
@@ -12141,11 +12282,276 @@ function desenharPedidos() {
     : erroPc ? vazio(TIPOS_PED[pcTipo].ico, "Não foi possível ler as solicitações", erroPc)
     : vazio(TIPOS_PED[pcTipo].ico, pcFiltro === "todos" ? "Nenhuma solicitação ainda" : pcFiltro === "abertos" ? "Nenhuma solicitação em aberto" : `Nenhuma solicitação em "${rotFiltro}"`,
         pcFiltro === "todos" ? "" : pcFiltro === "abertos" ? "Em Todas aparecem as já resolvidas." : todos.length ? "Veja os outros filtros ou Todas." : ""));
-  else lista.appendChild(tabelaPC(vis, marcaveis.size > 0));
+  else lista.appendChild(cartoes ? listaPg(vis, marcaveis) : tabelaPC(vis, marcaveis.size > 0));
   // embaixo da lista: PDF do que está na tela (todos, só com linhas) e planilha da aba inteira (só o administrador)
   $("pc-pdf").hidden = !vis.length; $("pc-exportar").hidden = !ehAdmin(); $("pc-exp").hidden = $("pc-pdf").hidden && $("pc-exportar").hidden;
   pintarLotePC();
   $("pc-estado").textContent = !navigator.onLine ? "Sem internet: mostrando a última consulta." : (sincronizarPedidos.erros || []).join(" ");
+}
+
+/* ---------- solicitação de pagamento, desenho novo (02/01/2027; prévia aprovada pelo Gustavo: "parecido com fazer um PIX no aplicativo do banco") ----------
+   Lista em cartões por etapa (celular, Duo e iPad; no computador continua a tabela), solicitação nova em poucos toques e solicitação aberta
+   com a etapa em que está. Compra e reembolso não mudaram. CSS no bloco de mesmo nome (classes pg-). */
+const pagNovo = () => pcTipo === "pag" && !computador.matches;   // lista em cartões
+let pcSelModo = false, pgTrocando = false, pgFormaAberta = false;
+const INI_FORA = new Set(["de", "da", "do", "das", "dos", "e", "ltda", "me", "eireli", "sa"]);
+const iniciaisPP = n => { const p = String(n || "").split(/[^0-9A-Za-zÀ-ú]+/).filter(x => x && !INI_FORA.has(x.toLowerCase())); return ((p[0]?.[0] || "?") + (p.length > 1 ? p[1][0] : p[0]?.[1] || "")).toUpperCase(); };
+const nomeCurtoPP = n => { const p = String(n).trim().split(/\s+/); return p.length > 1 && (p[0] + " " + p[1]).length <= 11 ? p[0] + " " + p[1] : p[0]; };
+const avatarPP = (n, cls = "") => { const a = el("span", `pg-av c${hashId(chaveFavPP(n)) % 6} ${cls}`, iniciaisPP(n)); a.setAttribute("aria-hidden", "true"); return a; };
+const moedaPP = v => { const n = lerValor(v); return n != null ? "R$ " + moedaBR(n) : valorBR(v); };
+const DIAS_PG = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const ddmm = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+function prazoPg(p) {                              // [texto, cor] do que vem embaixo do valor
+  if (p.pendente) return ["na fila do celular", "warn"];
+  if (p.status === "pago") return ["paga" + (p.pagamento?.data ? " em " + ddmm(p.pagamento.data) : ""), "ok"];
+  if (p.status === "recusado" || p.status === "cancelado") return [ST_PC_CURTO[p.status].toLowerCase(), "crit"];
+  if (!p.vencimento) return ["sem vencimento", ""];
+  const d = diasAte(p.vencimento);
+  return d < 0 ? ["venceu em " + ddmm(p.vencimento), "crit"] : d === 0 ? ["vence hoje", "crit"] : d === 1 ? ["vence amanhã", "crit"]
+    : d < 7 ? ["vence " + DIAS_PG[new Date(p.vencimento + "T12:00:00").getDay()], d < 4 ? "warn" : ""] : ["vence " + ddmm(p.vencimento), ""];
+}
+const maiusc = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const linkPg = (txt, fn, cls = "") => { const b = el("button", "pg-link " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
+
+// título, "‹ Voltar" e classes da tela: na solicitação nova ou aberta (pagamento) o "‹ Voltar" do alto volta um passo só
+function topoPC() {
+  const t = $("tela-pc"), novo = !$("pc-novo").hidden, sub = pcTipo === "pag" && (novo || !!pcAberto);
+  t.classList.toggle("pg-f", sub); t.classList.toggle("pg-l", !sub && pagNovo());
+  t.querySelector(".avcb-topo strong").textContent = !sub ? "Solicitações" : novo ? "Novo pagamento" : "Pagamento";
+  $("pc-voltar").classList.toggle("voltar-lista", !sub);
+}
+function voltarPC() {
+  if (pcTipo === "pag" && !$("pc-novo").hidden) { fecharNovoPC(); reporRol("tela-pc"); }
+  else if (pcTipo === "pag" && pcAberto) { pcAberto = null; desenharPedidos(); reporRol("tela-pc"); }
+  else fecharPedidos();
+}
+
+// ---- lista ----
+const GRUPOS_PG = [["aguardando", () => ehAdmin() ? "Esperando sua aprovação" : "Aguardando aprovação"], ["aprovado", () => "Aprovadas, para pagar"], ["pago", () => "Pagas"], ["recusado", () => "Recusadas"], ["cancelado", () => "Canceladas"]];
+// na ordem da tela: por etapa; em aberto, o que vence antes vem primeiro; resolvidas, as mais novas
+function ordemPg(a, b) {
+  const g = p => GRUPOS_PG.findIndex(x => x[0] === p.status), ab = p => p.status === "aguardando" || p.status === "aprovado";
+  return g(a) - g(b) || (ab(a) ? (a.vencimento || "9").localeCompare(b.vencimento || "9") : 0) || (b.pagamento?.data || b.criadoEm || "").localeCompare(a.pagamento?.data || a.criadoEm || "");
+}
+function resumoPg(res, vis, rot, q) {
+  const fora = vis.filter(p => ["recusado", "cancelado"].includes(p.status)).length, n = esperandoMim("pag");
+  const vals = vis.filter(p => !["recusado", "cancelado"].includes(p.status)).map(valorPC).filter(v => v != null);
+  res.append(el("span", "", q ? "Encontradas" : rot), el("b", "", "R$ " + moedaBR(vals.reduce((s, v) => s + v, 0))),
+    el("span", "", [qtdPC(vis.length), n && !q && pcFiltro === "abertos" && `${n} esperando você`, fora && `${fora} fora do total`].filter(Boolean).join(" · ")));
+}
+function listaPg(vis, marcaveis) {
+  const f = document.createDocumentFragment();
+  if (!marcaveis.size) pcSelModo = false;
+  let primeiro = true;
+  for (const [st, rot] of GRUPOS_PG) {
+    const ps = vis.filter(p => p.status === st); if (!ps.length) continue;
+    const cab = el("div", "pg-cab"), dir = el("div"); cab.append(el("h3", "", rot()), dir);
+    const ids = ps.map(p => p.id).filter(id => marcaveis.has(id));
+    if (pcSelModo && ids.length) dir.append(linkPg("Todas", () => { const todas = ids.every(id => pcSel.has(id)); ids.forEach(id => todas ? pcSel.delete(id) : pcSel.add(id)); pintarLotePC(); }));
+    if (primeiro && marcaveis.size && !pcLote) dir.append(linkPg(pcSelModo ? "Concluir" : "Selecionar", () => { pcSelModo = !pcSelModo; pcSel.clear(); pcSelUlt = null; desenharPedidos(); }));
+    primeiro = false;
+    const card = el("div", "pg-card"); ps.forEach(p => card.appendChild(linhaPg(p, marcaveis.has(p.id))));
+    f.append(cab, card);
+  }
+  return f;
+}
+function linhaPg(p, marcavel) {
+  const sel = pcSelModo, r = el(sel ? "label" : "button", "pg-row" + (["recusado", "cancelado"].includes(p.status) ? " fora" : ""));
+  const tx = el("span", "tx"), sub = el("small"), v = el("span", "pg-v"), [pr, cor] = prazoPg(p);
+  if (p.urgencia === "Urgente" && ["aguardando", "aprovado"].includes(p.status)) sub.append(el("span", "urg", "Urgente"), " · ");
+  sub.append([p.centroDesc || centroPC(p), p.solicitante?.email === emailDe() ? "você" : (p.solicitante?.nome || "").split(" ")[0]].filter(Boolean).join(" · "));
+  tx.append(el("b", "", p.favorecido || "—"), sub);
+  v.append(el("b", "", moedaPP(p.valor) || "—"), el("small", cor, pr));
+  if (sel) {
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.dataset.id = p.id; cb.disabled = !marcavel; cb.checked = pcSel.has(p.id);
+    cb.onchange = () => { cb.checked ? pcSel.add(p.id) : pcSel.delete(p.id); pintarLotePC(); };
+    r.append(cb);
+  } else { r.type = "button"; r.onclick = () => { guardarRol("tela-pc"); pcAberto = p.id; desenharPedidos(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0; }; r.append(avatarPP(p.favorecido)); }
+  r.append(tx, v);
+  return r;
+}
+
+// ---- solicitação nova ----
+function liPg(tag, icone, rot, val, op = {}) {     // linha com o ícone na bolha, o nome pequeno e o valor
+  const l = el(tag, "pg-li"), c = el("span", "pg-ico"), tx = el("span", "tx"); if (tag === "button") l.type = "button";
+  c.appendChild(ic(icone)); if (rot) tx.append(el("small", "", rot)); tx.append(el("b", op.fal ? "fal" : "", val)); l.append(c, tx);
+  if (op.dir) l.append(typeof op.dir === "string" ? el("span", "pg-seta", op.dir) : op.dir);
+  return l;
+}
+const resumoFormaPg = p => p.forma === "PIX" ? ["PIX", p.pix].filter(Boolean).join(" · ") : p.forma === "Transferência" ? ["Transferência", p.banco, p.agencia && "ag. " + p.agencia, p.contaBanco && "conta " + p.contaBanco].filter(Boolean).join(" · ") : p.forma || "";
+function faltaPag() {                              // [campo, o que dizer no botão], na ordem da tela
+  const p = pcNovo, v = k => (p[k] || "").trim();
+  return !v("favorecido") ? ["favorecido", "Escolha quem recebe"] : lerValor(p.valor) == null ? ["valor", "Informe o valor"] : !p.vencimento ? ["vencimento", "Escolha o vencimento"]
+    : !p.forma ? ["forma", "Escolha a forma de pagamento"] : p.forma === "PIX" && !v("pix") ? ["pix", "Informe a chave PIX"]
+    : p.forma === "Transferência" && !(v("banco") && v("agencia") && v("contaBanco")) ? [!v("banco") ? "banco" : !v("agencia") ? "agencia" : "contaBanco", "Informe banco, agência e conta"]
+    : !p.centro ? ["centro", "Escolha o centro de custo"] : !v("descricao") ? ["descricao", "Escreva o que está sendo pago"] : null;
+}
+function atualizarEnvioPag() {
+  pintarGuardarPC();
+  const b = $("pc-enviar"), f = faltaPag(), r = $("pg-forma-r"), c = $("pc-centro")?.querySelector("select");
+  if (r) { const t = resumoFormaPg(pcNovo); r.textContent = t || "Escolher"; r.classList.toggle("fal", !t); }
+  c?.classList.toggle("vz", !c.value);
+  b.classList.toggle("falta", !!f); b.textContent = f ? f[1] : `Enviar ${moedaPP(pcNovo.valor)}`;
+}
+function irFaltaPag(k) {
+  const q = s => $("pc-novo").querySelector(s);
+  if (["forma", "pix", "banco", "agencia", "contaBanco"].includes(k)) { pgFormaAberta = true; pintarFormaPg(); }
+  const campo = k === "favorecido" ? $("pc-fav-in") : k === "centro" ? q("#pc-centro select").value === OUTRO ? q("#pc-centro input") : q("#pc-centro select") : k === "forma" || k === "vencimento" ? null : q(`[data-k="${k}"]`);
+  const cx = k === "forma" ? $("pg-forma") : k === "vencimento" ? q(".pg-dias") : k === "centro" ? $("pc-centro") : campo?.closest(".pg-li, .campo, .pg-val") || campo;
+  cx?.scrollIntoView({ block: "center" });
+  campo?.focus({ preventScroll: true });
+  cx?.classList.remove("pg-pisca"); void cx?.offsetWidth; cx?.classList.add("pg-pisca"); setTimeout(() => cx?.classList.remove("pg-pisca"), 1100);
+}
+const DADOS_PAGAR = ["docFav", "linha", "pix", "banco", "agencia", "contaBanco"];
+function pintarQuemPg() {
+  const cx = $("pg-quem"); if (!cx || !pcNovo) return;
+  cx.innerHTML = "";
+  const nome = (pcNovo.favorecido || "").trim();
+  if (nome && !pgTrocando) {
+    const c = el("div", "pg-quem"), tx = el("span", "tx"), fav = ehFavPP(nome), e = el("button", "pg-est", fav ? "★" : "☆");
+    tx.append(el("b", "", nome), el("small", "", pcNovo.pix ? "PIX " + pcNovo.pix : pcNovo.docFav || "Sem dados para pagar no cadastro"));
+    e.type = "button"; e.setAttribute("aria-pressed", String(fav)); e.setAttribute("aria-label", fav ? "Tirar dos favoritos" : "Salvar como favorito"); e.title = e.getAttribute("aria-label"); e.onclick = alternarFavoritoPP;
+    c.append(avatarPP(nome, "g"), tx, e, linkPg("Trocar", () => { pgTrocando = true; pintarQuemPg(); $("pc-fav-in").focus(); }));
+    cx.appendChild(c); return;
+  }
+  campoFavorecidoPC(cx);
+  $("pc-fav-rot").textContent = "Para quem é o pagamento?"; $("pc-fav-in").placeholder = "Nome, CPF/CNPJ ou PIX";
+  const antes = chaveFavPP(nome); let limpou = false;
+  $("pc-fav-in").addEventListener("input", () => {   // outro nome: os dados para pagar da pessoa anterior saem na hora (nunca vão com o nome novo)
+    if (limpou || !antes || chaveFavPP(pcNovo.favorecido) === antes) return;
+    limpou = true; DADOS_PAGAR.forEach(k => { pcNovo[k] = ""; }); gravarRascPC(); pintarFormaPg(); atualizarEnvioPag();
+  });
+  $("pc-fav-in").addEventListener("blur", () => setTimeout(() => {   // nome escrito à mão: vira o cartão quando a pessoa sai do campo
+    const n = (pcNovo?.favorecido || "").trim();
+    if (!n || !cx.isConnected || !$("pc-fav-in") || cx.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
+    pgTrocando = false;
+    if (!DADOS_PAGAR.some(k => pcNovo[k])) dadosPessoaPP({ nome: n, par: parceiroPP(n) });
+    pintarQuemPg(); pintarFormaPg(); atualizarEnvioPag();
+  }, 260));
+  const fil = el("div", "pg-pes"), por = (o, fav) => { const b = el("button"); b.type = "button"; b.append(avatarPP(o.favorecido, "g"), el("small", "", nomeCurtoPP(o.favorecido))); if (fav) b.append(el("span", "est", "★"));
+    b.title = o.favorecido; b.setAttribute("aria-label", o.favorecido + (fav ? " (favorito)" : "")); b.onclick = () => preencherFavoritoPP(o); fil.appendChild(b); };
+  favPP.itens.slice().sort((a, b) => a.favorecido.localeCompare(b.favorecido, "pt-BR")).forEach(o => por(o, true));
+  recentesPP().forEach(o => por(o, false));
+  const n = el("button"), m = el("span", "pg-av g mais"); n.type = "button"; m.textContent = "+"; n.append(m, el("small", "", "Cadastrar")); n.onclick = () => cadastrarPP(""); fil.appendChild(n);
+  cx.appendChild(fil);
+}
+function pintarFormaPg() {
+  const cx = $("pg-forma"); if (!cx || !pcNovo) return;
+  const b = cx.querySelector(".pg-li"), s = cx.querySelector(".pg-sub"), p = pcNovo;
+  b.setAttribute("aria-expanded", String(pgFormaAberta)); s.hidden = !pgFormaAberta; s.innerHTML = "";
+  if (!pgFormaAberta) return;
+  s.appendChild(chipsPC("Forma", "forma", FORMAS_PAG, () => { pintarFormaPg(); atualizarEnvioPag(); }));
+  if (p.forma === "Boleto") textoPC(s, "Código de barras (ou anexe o boleto)", "linha", { num: true });
+  if (p.forma === "PIX") textoPC(s, "Chave PIX *", "pix");
+  if (p.forma === "Transferência") { textoPC(s, "Banco *", "banco"); textoPC(s, "Agência *", "agencia", { num: true }); textoPC(s, "Conta *", "contaBanco", { num: true }); }
+  textoPC(s, "CPF/CNPJ de quem recebe (opcional)", "docFav", { num: true });
+}
+function pintarDiasPg() {
+  const w = $("pc-novo").querySelector(".pg-dias"), v = pcNovo.vencimento; let achou = false;
+  w.querySelectorAll("button").forEach(b => { const on = b.dataset.d === v; achou ||= on; b.setAttribute("aria-pressed", String(on)); });
+  const o = w.querySelector(".outra"), on = !!v && !achou; o.classList.toggle("on", on);
+  o.querySelector("span").textContent = on ? maiusc(DIAS_PG[new Date(v + "T12:00:00").getDay()].slice(0, 3)) + " " + ddmm(v) : "Outra";
+}
+function desenharNovoPag(f) {
+  pgTrocando = false;
+  const quem = el("div"); quem.id = "pg-quem"; f.appendChild(quem);
+  { const g = el("label", "pc-cad-guardar"), i = document.createElement("input"); g.id = "pc-cad-guardar"; g.hidden = true; i.type = "checkbox"; i.onchange = () => { pcGuardar.on = i.checked; }; g.append(i, el("span")); f.appendChild(g); }   // pintado por pintarGuardarPC
+  // valor
+  const lv = el("label", "pg-val"), cx = el("span", "cx"), nu = el("span", "nu"), iv = document.createElement("input");
+  iv.inputMode = "decimal"; iv.autocomplete = "off"; iv.placeholder = "0,00"; iv.maxLength = 14; iv.size = 1; iv.dataset.k = "valor"; iv.value = pcNovo.valor || "";
+  const medir = () => { nu.dataset.v = iv.value || "0,00"; lv.classList.toggle("vz", !iv.value); };
+  iv.oninput = () => { const t = iv.value.replace(/[^\d.,]/g, ""); if (t !== iv.value) iv.value = t; pcNovo.valor = t; medir(); gravarRascPC(); atualizarEnvioPag(); };
+  iv.onblur = () => { const n = lerValor(iv.value); if (n == null || !pcNovo) return; iv.value = pcNovo.valor = moedaBR(n); medir(); gravarRascPC(); atualizarEnvioPag(); };   // 1250 vira 1.250,00
+  iv.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); iv.blur(); } };
+  nu.appendChild(iv); cx.append(el("i", "", "R$"), nu); lv.append(el("span", "", "Valor"), cx); f.appendChild(lv); medir();
+  // vencimento: hoje, amanhã, a próxima sexta ou outra data
+  const dias = el("div", "pg-dias"), dia = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+  dias.setAttribute("role", "group"); dias.setAttribute("aria-label", "Vencimento");
+  let sx = (5 - new Date().getDay() + 7) % 7; if (sx < 2) sx += 7;
+  for (const [rot, d] of [["Hoje", dia(0)], ["Amanhã", dia(1)], ["Sex " + ddmm(dataISO(dia(sx))), dia(sx)]]) { const b = el("button", "", rot); b.type = "button"; b.dataset.d = dataISO(d); b.onclick = () => { pcNovo.vencimento = b.dataset.d; gravarRascPC(); pintarDiasPg(); atualizarEnvioPag(); }; dias.appendChild(b); }
+  const ou = el("label", "outra"), id = document.createElement("input"); id.type = "date"; id.dataset.k = "vencimento"; id.value = pcNovo.vencimento || ""; id.setAttribute("aria-label", "Outra data de vencimento");
+  id.onclick = () => { if (computador.matches) try { id.showPicker(); } catch {} };
+  id.oninput = () => { pcNovo.vencimento = id.value; gravarRascPC(); pintarDiasPg(); atualizarEnvioPag(); };
+  ou.append(ic("calendario"), el("span", "", "Outra"), id); dias.appendChild(ou);
+  f.append(el("div", "pg-rot", "Vencimento"), dias);
+  // o resto: uma lista curta
+  const card = el("div", "pg-card"), forma = el("div"); forma.id = "pg-forma"; forma.style.position = "relative";
+  const bf = liPg("button", "cartao", "Forma de pagamento", "Escolher", { fal: true, dir: "›" }); bf.querySelector("b").id = "pg-forma-r"; bf.onclick = () => { pgFormaAberta = !pgFormaAberta; pintarFormaPg(); };
+  forma.append(bf, el("div", "pg-sub")); card.appendChild(forma);
+  campoCentroPC(card);
+  const cc = card.querySelector("#pc-centro"), bolha = n => { const s = el("span", "pg-ico"); s.appendChild(ic(n)); return s; };
+  cc.classList.add("pg-li"); cc.prepend(bolha("predio")); cc.querySelector("span:not(.pg-ico)").textContent = "Centro de custo"; cc.querySelector("option").textContent = "Escolher";
+  const ld = el("label", "pg-li campo pg-desc"), td = document.createElement("textarea"); td.rows = 1; td.dataset.k = "descricao"; td.value = pcNovo.descricao || ""; td.placeholder = "Ex.: Recarga de 10 extintores"; td.autocomplete = "off";
+  const crescer = () => { td.style.height = "auto"; if (td.scrollHeight) td.style.height = td.scrollHeight + "px"; };
+  td.oninput = () => { pcNovo.descricao = td.value; crescer(); gravarRascPC(); atualizarEnvioPag(); };
+  ld.append(bolha("comentario"), el("span", "", "O que está sendo pago"), td); card.appendChild(ld);
+  const n = pcNovo.anexos.length, la = liPg("label", "clipe", "Anexos", n ? `${n} arquivo${n > 1 ? "s" : ""}` : "Boleto, nota ou recibo", { fal: !n, dir: el("span", "pg-link", n ? "Anexar outro" : "Anexar") });
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.multiple = true; inp.className = "oculto"; inp.onchange = () => { pcNovo.anexos.push(...inp.files); inp.value = ""; desenharNovoPC(); };
+  la.appendChild(inp); card.appendChild(la);
+  if (n) { const s = el("div", "pg-sub"); pcNovo.anexos.forEach((a, i) => { const d = el("div", "pg-arq"), x = el("button", "trein-rm", "×"); x.type = "button"; x.setAttribute("aria-label", "Tirar " + a.name); x.onclick = () => { pcNovo.anexos.splice(i, 1); desenharNovoPC(); }; d.append(el("span", "", a.name), x); s.appendChild(d); }); card.appendChild(s); }
+  const ur = liPg("button", "megafone", "", "Urgente", { dir: el("span", "pg-sw") }); ur.setAttribute("role", "switch"); ur.setAttribute("aria-checked", String(pcNovo.urgencia === "Urgente"));
+  ur.onclick = () => { pcNovo.urgencia = pcNovo.urgencia === "Urgente" ? "Normal" : "Urgente"; ur.setAttribute("aria-checked", String(pcNovo.urgencia === "Urgente")); gravarRascPC(); };
+  card.appendChild(ur); f.appendChild(card);
+  if (["favorecido", "valor", "centro", "descricao"].some(k => pcNovo[k])) { const fim = el("div", "pg-fim"); fim.append(linkPg("Limpar tudo", () => {
+    const era = pcNovo; try { localStorage.removeItem(TIPOS_PED.pag.rasc); } catch {} abrirNovoPC(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0;
+    aviso("Solicitação limpa.", false, { rotulo: "Desfazer", fn: () => { if (pcNovo?.tipo !== "pag") return; pcNovo = era; gravarRascPC(); desenharNovoPC(); } });
+  })); f.appendChild(fim); }
+  const pe = el("div", "pg-pe"), env = el("button", "btn prim"); env.id = "pc-enviar"; env.type = "button";
+  env.onclick = () => { const x = faltaPag(); if (x) irFaltaPag(x[0]); else enviarNovoPC(); };
+  pe.appendChild(env); f.appendChild(pe);
+  pintarQuemPg(); pintarFormaPg(); pintarDiasPg(); crescer(); atualizarEnvioPag();
+}
+
+// ---- solicitação aberta ----
+function desenharDetalhePag(p) {
+  const det = $("pc-detalhe"), adm = ehAdmin(), meu = meuPC(p), livre = !p.pendente && !pcExcluindo.has(p.id), [pr, cor] = prazoPg(p), aberta = ["aguardando", "aprovado"].includes(p.status);
+  det.innerHTML = "";
+  const topo = el("div", "pg-topo");
+  topo.append(avatarPP(p.favorecido, "x"), el("b", "", p.favorecido || "—"), el("strong", "", moedaPP(p.valor)),
+    el("span", "pg-st " + cor, p.pendente ? "Guardada no celular, aguardando envio" : maiusc(pr) + (aberta && p.urgencia === "Urgente" ? " · Urgente" : "")));
+  det.appendChild(topo);
+  // etapas, com o dia de cada uma
+  const h = s => p.historico?.find(x => x.status === s), dh = x => x?.em ? new Date(x.em).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+  const neg = ["recusado", "cancelado"].includes(p.status), ol = el("ol", "pg-passos");
+  const passo = (n, rot, st, quando) => { const l = el("li", st), i = el("i", "", st === "ok" ? "✓" : st === "crit" ? "×" : n); i.setAttribute("aria-hidden", "true"); l.append(i, el("span", "", rot)); if (quando) l.append(el("small", "", quando)); if (st === "ag") l.setAttribute("aria-current", "step"); ol.appendChild(l); };
+  passo(1, "Solicitada", "ok", dh({ em: p.criadoEm }));
+  passo(2, neg ? ST_PC_CURTO[p.status] : p.status === "aguardando" ? "Aprovação" : "Aprovada", neg ? "crit" : p.status === "aguardando" ? "ag" : "ok", dh(h(neg ? p.status : "aprovado")));
+  passo(3, p.status === "pago" ? "Paga" : "Pagamento", p.status === "pago" ? "ok" : p.status === "aprovado" ? "ag" : "", p.pagamento?.data ? ddmm(p.pagamento.data) : "");
+  det.appendChild(ol);
+  const card = el("div", "pg-card"), por = (i, r, v, dir) => { if (v) card.appendChild(liPg("div", i, r, v, { dir })); };
+  const copiar = v => { const b = linkPg("", async () => { try { await navigator.clipboard.writeText(v); b.lastChild.textContent = "Copiado"; setTimeout(() => { b.lastChild.textContent = "Copiar"; }, 1800); } catch { aviso("Não foi possível copiar. Segure o dedo no texto para copiar.", true); } }); b.append(ic("copiar"), el("span", "", "Copiar")); return b; };
+  const motivo = neg && h(p.status)?.obs; if (motivo) por("comentario", "Motivo", motivo);
+  if (p.forma === "PIX") por("cartao", "Chave PIX", p.pix || "Não informada", p.pix && copiar(p.pix));
+  else if (p.forma === "Boleto") por("cartao", "Boleto", p.linha || "Veja o anexo", p.linha && copiar(p.linha));
+  else por("cartao", p.forma || "Forma de pagamento", p.forma === "Transferência" ? dadosPag(p) : "Em dinheiro", p.contaBanco && copiar(`Banco ${p.banco}, agência ${p.agencia}, conta ${p.contaBanco}`));
+  por("pessoa", "CPF/CNPJ", p.docFav, p.docFav && copiar(p.docFav));
+  por("comentario", "O que está sendo pago", p.descricao);
+  por("predio", "Centro de custo", centroPC(p));
+  por("calendario", "Vencimento", p.vencimento && dataBRde(p.vencimento));
+  const link = (i, r, v, url) => { const a = liPg("a", i, r, v, { dir: "›" }); a.href = url; a.target = "_blank"; a.rel = "noopener"; card.appendChild(a); };
+  if (p.anexosWeb?.length) p.anexosWeb.forEach(a => /^comprovante/i.test(a.nome) ? link("recibo", "Comprovante do pagamento", a.nome, a.web) : link("clipe", "Anexo", a.nome, a.web));
+  else if (p.anexos?.length) por("clipe", "Anexos", `${p.anexos.length} arquivo${p.anexos.length > 1 ? "s" : ""}${p.pendente ? ", aguardando envio" : ""}`);
+  const dt = d => new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+  por("contatos", "Quem pediu", `${p.solicitante?.nome || "-"} · ${dt(p.criadoEm)}`);
+  if (p.pdfWeb) link("doc", "", "PDF da solicitação", p.pdfWeb);
+  if (p.historico?.length) {
+    const d = el("details", "pg-hist"), s = el("summary"), c = el("div", "pg-sub"); d.style.position = "relative"; s.appendChild(liPg("div", "historico", "", "Histórico", { dir: "›" }));
+    p.historico.forEach(x => { const l = el("p", "", `${ST_PC[x.status]?.[0] || x.status}${x.obs ? ": " + x.obs : ""}`); l.append(el("small", "", `${dt(x.em)} · ${x.por}`)); c.appendChild(l); });
+    d.append(s, c); card.appendChild(d);
+  }
+  det.appendChild(card);
+  const fim = el("div", "pg-fim");
+  if (livre && meu && adm && p.status === "aguardando") fim.append(linkPg("Cancelar solicitação", () => mudarStatusPC(p, "cancelado", true)));
+  if (livre && adm) fim.append(linkPg("Excluir solicitação", () => excluirPedido(p), "perigo"));   // só o administrador, em qualquer etapa
+  fim.append(el("p", "", "Nº " + p.numero)); det.appendChild(fim);
+  const pe = el("div", "pg-pe"), botao = (t, c, fn) => { const b = el("button", "btn " + c, t); b.type = "button"; b.onclick = fn; pe.appendChild(b); };
+  if (livre) {
+    if (adm && p.status === "aguardando") { botao("Recusar", "sec", () => mudarStatusPC(p, "recusado", true)); botao("Aprovar", "prim", () => mudarStatusPC(p, "aprovado")); }
+    else if (meu && p.status === "aguardando") botao("Cancelar solicitação", "sec", () => mudarStatusPC(p, "cancelado", true));
+    if (p.status === "aprovado" && (adm || resolveTipo("pag"))) botao("Marcar como paga", "prim", () => marcarPago(p));
+    if (p.status === "pago" && (adm || ehPagador()) && !p.pagamento?.comprovante) botao("Anexar comprovante", "sec", () => anexarComprovantePago(p));
+  }
+  if (pe.children.length) det.appendChild(pe);
 }
 
 // dados para pagar, conforme a forma
@@ -12367,11 +12773,12 @@ function anexarComprovantePago(p) {
 function abrirNovoPC() {
   const t = TIPOS_PED[pcTipo];
   pcNovo = lerLS(t.rasc, null) || (pcTipo === "reemb" ? novoReemb() : pcTipo === "pag"
-    ? { tipo: "pag", centro: "", centroDesc: "", favorecido: "", docFav: "", valor: "", vencimento: "", forma: "Boleto", linha: "", pix: "", banco: "", agencia: "", contaBanco: "", urgencia: "Normal", descricao: "" }
+    ? { tipo: "pag", centro: "", centroDesc: "", favorecido: "", docFav: "", valor: "", vencimento: "", forma: "", linha: "", pix: "", banco: "", agencia: "", contaBanco: "", urgencia: "Normal", descricao: "" }
     : { tipo: "compra", centro: "", centroDesc: "", urgencia: "Normal", entrega: "Na obra", precisaAte: "", obs: "", itens: [] });
   pcNovo.anexos = [];                              // anexos ficam só na memória até enviar
   $("pc-novo").hidden = false; $("pc-lista").hidden = true; $("pc-topo-lista").hidden = true; $("pc-detalhe").hidden = true; $("pc-exp").hidden = true;
-  desenharNovoPC();
+  pcSel.clear(); pcSelModo = false; pgFormaAberta = false; pintarLotePC(); topoPC();
+  desenharNovoPC(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0;
 }
 function fecharNovoPC() { $("pc-novo").hidden = true; pcNovo = null; desenharPedidos(); }
 const gravarRascPC = () => { const { anexos, ...r } = pcNovo; gravarLS(TIPOS_PED[pcNovo.tipo].rasc, r); };
@@ -12453,35 +12860,9 @@ function preencherFavoritoPP(origem) {
   pcNovo.valor = "";
   pcNovo.vencimento = proximoMesmoDia(ultimoVencPP(origem.favorecido)) || pcNovo.vencimento || "";
   gravarRascPC(); desenharNovoPC();
-  const v = [...$("pc-novo").querySelectorAll("label.campo")].find(l => l.querySelector("span")?.textContent.startsWith("Valor"))?.querySelector("input");
-  if (v) { v.scrollIntoView({ block: "center" }); v.focus(); }
+  focarValorPP();
 }
-function blocoFavoritosPP(f) {
-  const recentes = recentesPP();
-  if (!favPP.itens.length && !recentes.length) return;
-  const w = el("div", "pp-fav");
-  const grupo = (rot, lista, fav) => {
-    if (!lista.length) return;
-    w.appendChild(el("p", "adm-grupo", rot));
-    const c = el("div", "chips");
-    lista.forEach(o => { const b = el("button", fav ? "fav-chip" : "", (fav ? "★ " : "") + o.favorecido); b.type = "button";
-      b.title = [o.forma, o.forma === "PIX" ? o.pix : "", o.centro].filter(Boolean).join(" · ");
-      b.onclick = () => preencherFavoritoPP(o); c.appendChild(b); });
-    w.appendChild(c);
-  };
-  grupo("Favoritos", favPP.itens.slice().sort((a, b) => a.favorecido.localeCompare(b.favorecido, "pt-BR")), true);
-  grupo("Recentes", recentes, false);
-  w.appendChild(el("p", "laudo-dica", "Toque num nome para preencher os dados; depois é só informar o valor."));
-  f.appendChild(w);
-}
-function botaoFavoritoPP(f) {
-  const nome = (pcNovo.favorecido || "").trim();
-  const ja = nome && ehFavPP(nome);
-  const b = el("button", "laudo-link", ja ? "★ Favorito (toque para remover)" : "☆ Salvar como favorito"); b.type = "button";
-  b.hidden = !nome; b.id = "pp-fav-btn";
-  b.onclick = () => alternarFavoritoPP();
-  f.appendChild(b);
-}
+const focarValorPP = () => { const v = $("pc-novo").querySelector('[data-k="valor"]'); if (v) { v.scrollIntoView({ block: "center" }); v.focus({ preventScroll: true }); } };
 function alternarFavoritoPP() {
   const nome = (pcNovo.favorecido || "").trim();
   if (!nome) { aviso("Escreva o favorecido primeiro.", true); return; }
@@ -12521,75 +12902,48 @@ async function carregarFavoritosPP() {
 function desenharNovoPC() {
   const f = $("pc-novo"); f.innerHTML = "";
   if (pcNovo.tipo === "reemb") { desenharNovoReemb(f); return; }
-  const pag = pcNovo.tipo === "pag";
+  if (pcNovo.tipo === "pag") { desenharNovoPag(f); return; }
   const voltar = el("button", "laudo-link volta-duo", "‹ Cancelar"); voltar.type = "button"; voltar.onclick = fecharNovoPC;
-  f.append(voltar, el("h2", "secao", pag ? "Nova solicitação de pagamento" : "Nova solicitação de compra"));
-  if (pag) blocoFavoritosPP(f);
+  f.append(voltar, el("h2", "secao", "Nova solicitação de compra"));
   campoCentroPC(f);
-  if (pag) {
-    campoFavorecidoPC(f);
-    botaoFavoritoPP(f);
-    textoPC(f, "CPF/CNPJ do favorecido", "docFav", { num: true });
-    textoPC(f, "Valor (R$) *", "valor", { num: true, dica: "Ex.: 1.250,00" });
-    textoPC(f, "Vencimento *", "vencimento", { tipo: "date" });
-    f.appendChild(chipsPC("Forma de pagamento", "forma", FORMAS_PAG, desenharNovoPC));
-    if (pcNovo.forma === "Boleto") textoPC(f, "Código de barras / linha digitável (ou anexe o boleto)", "linha", { num: true });
-    if (pcNovo.forma === "PIX") textoPC(f, "Chave PIX *", "pix");
-    if (pcNovo.forma === "Transferência") { textoPC(f, "Banco *", "banco"); textoPC(f, "Agência *", "agencia", { num: true }); textoPC(f, "Conta *", "contaBanco", { num: true }); }
-    { const g = el("label", "pc-cad-guardar"), i = document.createElement("input"); g.id = "pc-cad-guardar"; g.hidden = true; i.type = "checkbox"; i.onchange = () => { pcGuardar.on = i.checked; }; g.append(i, el("span")); f.appendChild(g); }   // pintado por pintarGuardarPC
-    f.appendChild(chipsPC("Urgência", "urgencia", ["Normal", "Urgente"]));
-    textoPC(f, "Descrição (o que está sendo pago) *", "descricao", { longo: true, dica: "Ex.: Recarga de 10 extintores - NF 1234" });
-    // anexos: boleto, nota fiscal, recibo (foto ou PDF)
-    f.appendChild(el("h3", "avcb-grupo", `Anexos (${pcNovo.anexos.length})`));
-    pcNovo.anexos.forEach((a, i) => {
-      const d = el("div", "pc-item pc-item-ed"); d.appendChild(comIc(el("span"), "clipe", a.name));
-      const rm = el("button", "trein-rm", "×"); rm.type = "button"; rm.onclick = () => { pcNovo.anexos.splice(i, 1); desenharNovoPC(); };
-      d.appendChild(rm); f.appendChild(d);
-    });
-    const lab = comIc(el("label", "btn sec"), "clipe", "Anexar boleto, nota ou recibo");
-    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.multiple = true; inp.className = "oculto";
-    inp.onchange = () => { pcNovo.anexos.push(...inp.files); inp.value = ""; desenharNovoPC(); };
-    lab.appendChild(inp); f.appendChild(lab);
-  } else {
-    f.appendChild(chipsPC("Urgência", "urgencia", ["Normal", "Urgente"]));
-    // local de entrega (Casa do William e "Outro" com o local escrito: pedido do Gustavo em 04/12/2026)
-    const outroEnt = el("label", "campo"); outroEnt.appendChild(el("span", "", "Qual o local de entrega? *"));
-    const inEnt = document.createElement("input"); inEnt.id = "pc-entrega-outro"; inEnt.autocomplete = "off"; inEnt.placeholder = "Ex.: endereço ou nome do local";
-    inEnt.value = pcNovo.entregaOutro || "";
-    inEnt.oninput = () => { pcNovo.entregaOutro = inEnt.value; gravarRascPC(); atualizarEnvioPC(); };
-    outroEnt.appendChild(inEnt); outroEnt.hidden = pcNovo.entrega !== "Outro";
-    f.appendChild(chipsPC("Entrega", "entrega", ENTREGAS_PC, () => {
-      outroEnt.hidden = pcNovo.entrega !== "Outro"; atualizarEnvioPC();
-      if (!outroEnt.hidden) inEnt.focus();
-    }));
-    f.appendChild(outroEnt);
-    textoPC(f, "Precisa até (opcional)", "precisaAte", { tipo: "date" });
-    f.appendChild(el("h3", "avcb-grupo", `Itens (${pcNovo.itens.length})`));
-    pcNovo.itens.forEach((it, i) => {
-      const d = el("div", "pc-item pc-item-ed");
-      d.appendChild(el("span", "", `${i + 1}. ${it.desc} — ${it.qtd} ${it.un}${it.obs ? " (" + it.obs + ")" : ""}`));
-      const rm = el("button", "trein-rm", "×"); rm.type = "button"; rm.setAttribute("aria-label", "Remover item");
-      rm.onclick = () => { pcNovo.itens.splice(i, 1); gravarRascPC(); desenharNovoPC(); };
-      d.appendChild(rm); f.appendChild(d);
-    });
-    const add = el("div", "pc-add");
-    const desc = document.createElement("input"); desc.placeholder = "Item (comece a digitar)"; desc.setAttribute("list", "pc-materiais"); desc.autocomplete = "off";
-    const qtd = document.createElement("input"); qtd.placeholder = "Qtd"; qtd.inputMode = "decimal";
-    const un = document.createElement("input"); un.placeholder = "Un"; un.value = "un"; un.maxLength = 6;
-    const obs = document.createElement("input"); obs.placeholder = "Detalhe (opcional: marca, medida…)";
-    desc.oninput = () => { const m = MATERIAIS.find(([d]) => d === desc.value); if (m) un.value = m[1]; };
-    const bAdd = el("button", "btn sec", "+ Adicionar item"); bAdd.type = "button";
-    bAdd.onclick = () => {
-      if (!desc.value.trim()) { aviso("Escreva o item.", true); desc.focus(); return; }
-      if (!(numBR(qtd.value) > 0)) { aviso("Informe a quantidade.", true); qtd.focus(); return; }
-      pcNovo.itens.push({ desc: desc.value.trim(), qtd: qtd.value.trim(), un: un.value.trim() || "un", obs: obs.value.trim() });
-      gravarRascPC(); desenharNovoPC(); $("pc-novo").querySelector(".pc-add input").focus();
-    };
-    const linha = el("div", "pc-add-l"); linha.append(qtd, un);
-    add.append(desc, linha, obs, bAdd);
-    f.appendChild(add);
-    textoPC(f, "Observação (opcional)", "obs", { longo: true });
-  }
+  f.appendChild(chipsPC("Urgência", "urgencia", ["Normal", "Urgente"]));
+  // local de entrega (Casa do William e "Outro" com o local escrito: pedido do Gustavo em 04/12/2026)
+  const outroEnt = el("label", "campo"); outroEnt.appendChild(el("span", "", "Qual o local de entrega? *"));
+  const inEnt = document.createElement("input"); inEnt.id = "pc-entrega-outro"; inEnt.autocomplete = "off"; inEnt.placeholder = "Ex.: endereço ou nome do local";
+  inEnt.value = pcNovo.entregaOutro || "";
+  inEnt.oninput = () => { pcNovo.entregaOutro = inEnt.value; gravarRascPC(); atualizarEnvioPC(); };
+  outroEnt.appendChild(inEnt); outroEnt.hidden = pcNovo.entrega !== "Outro";
+  f.appendChild(chipsPC("Entrega", "entrega", ENTREGAS_PC, () => {
+    outroEnt.hidden = pcNovo.entrega !== "Outro"; atualizarEnvioPC();
+    if (!outroEnt.hidden) inEnt.focus();
+  }));
+  f.appendChild(outroEnt);
+  textoPC(f, "Precisa até (opcional)", "precisaAte", { tipo: "date" });
+  f.appendChild(el("h3", "avcb-grupo", `Itens (${pcNovo.itens.length})`));
+  pcNovo.itens.forEach((it, i) => {
+    const d = el("div", "pc-item pc-item-ed");
+    d.appendChild(el("span", "", `${i + 1}. ${it.desc} — ${it.qtd} ${it.un}${it.obs ? " (" + it.obs + ")" : ""}`));
+    const rm = el("button", "trein-rm", "×"); rm.type = "button"; rm.setAttribute("aria-label", "Remover item");
+    rm.onclick = () => { pcNovo.itens.splice(i, 1); gravarRascPC(); desenharNovoPC(); };
+    d.appendChild(rm); f.appendChild(d);
+  });
+  const add = el("div", "pc-add");
+  const desc = document.createElement("input"); desc.placeholder = "Item (comece a digitar)"; desc.setAttribute("list", "pc-materiais"); desc.autocomplete = "off";
+  const qtd = document.createElement("input"); qtd.placeholder = "Qtd"; qtd.inputMode = "decimal";
+  const un = document.createElement("input"); un.placeholder = "Un"; un.value = "un"; un.maxLength = 6;
+  const obs = document.createElement("input"); obs.placeholder = "Detalhe (opcional: marca, medida…)";
+  desc.oninput = () => { const m = MATERIAIS.find(([d]) => d === desc.value); if (m) un.value = m[1]; };
+  const bAdd = el("button", "btn sec", "+ Adicionar item"); bAdd.type = "button";
+  bAdd.onclick = () => {
+    if (!desc.value.trim()) { aviso("Escreva o item.", true); desc.focus(); return; }
+    if (!(numBR(qtd.value) > 0)) { aviso("Informe a quantidade.", true); qtd.focus(); return; }
+    pcNovo.itens.push({ desc: desc.value.trim(), qtd: qtd.value.trim(), un: un.value.trim() || "un", obs: obs.value.trim() });
+    gravarRascPC(); desenharNovoPC(); $("pc-novo").querySelector(".pc-add input").focus();
+  };
+  const linha = el("div", "pc-add-l"); linha.append(qtd, un);
+  add.append(desc, linha, obs, bAdd);
+  f.appendChild(add);
+  textoPC(f, "Observação (opcional)", "obs", { longo: true });
   const env = el("button", "btn prim"); env.id = "pc-enviar";
   env.type = "button"; env.onclick = enviarNovoPC;
   f.appendChild(env);
@@ -12626,24 +12980,19 @@ function desenharNovoReemb(f) {
 }
 function faltaPC() {
   const p = pcNovo;
+  if (p.tipo === "pag") return faltaPag()?.[1] || "";
   if (!p.centro) return "Escolha o centro de custo";
   if (p.tipo === "compra") return p.entrega === "Outro" && !(p.entregaOutro || "").trim() ? "Escreva o local de entrega" : p.itens.length ? "" : "Adicione pelo menos um item";
   if (p.tipo === "reemb") return !(p.descricao || "").trim() ? "Diga o que foi gasto" : !(numBR(p.valor) > 0) ? "Informe o valor" : !p.dataGasto ? "Informe a data do gasto"
     : !(p.pix || "").trim() ? "Informe sua chave PIX" : !p.anexos.length ? "Anexe o comprovante do gasto" : "";
-  if (!(p.favorecido || "").trim()) return "Informe o favorecido";
-  if (!(numBR(p.valor) > 0)) return "Informe o valor";
-  if (!p.vencimento) return "Informe o vencimento";
-  if (p.forma === "PIX" && !(p.pix || "").trim()) return "Informe a chave PIX";
-  if (p.forma === "Transferência" && !(p.banco && p.agencia && p.contaBanco)) return "Informe banco, agência e conta";
-  if (!(p.descricao || "").trim()) return "Descreva o pagamento";
   return "";
 }
 function atualizarEnvioPC() {
   const b = $("pc-enviar"); if (!b || !pcNovo) return;
-  if (pcNovo.tipo === "pag") pintarGuardarPC();
+  if (pcNovo.tipo === "pag") { atualizarEnvioPag(); return; }
   const falta = faltaPC();
   b.disabled = !!falta;
-  b.textContent = falta || (pcNovo.tipo === "reemb" ? `Enviar reembolso (${valorBR(pcNovo.valor)})` : pcNovo.tipo === "pag" ? `Enviar solicitação de pagamento (${valorBR(pcNovo.valor)})` : `Enviar solicitação (${pcNovo.itens.length} ite${pcNovo.itens.length > 1 ? "ns" : "m"})`);
+  b.textContent = falta || (pcNovo.tipo === "reemb" ? `Enviar reembolso (${valorBR(pcNovo.valor)})` : `Enviar solicitação (${pcNovo.itens.length} ite${pcNovo.itens.length > 1 ? "ns" : "m"})`);
 }
 const centroPC = p => p.centro ? `${p.centro}${p.centroDesc ? " · " + p.centroDesc : ""}` : p.cliente || "Escritório/estoque";   // pedidos antigos tinham cliente
 
@@ -12652,6 +13001,7 @@ const nomeAnexoPC = (a, i) => `anexo ${i + 1} - ${limparNome(a.name.replace(/\.[
 async function enviarNovoPC() {
   if (!pcNovo || faltaPC()) return;
   const tipo = pcNovo.tipo, t = TIPOS_PED[tipo];
+  if (tipo === "pag") pcNovo.valor = moedaBR(lerValor(pcNovo.valor));
   const agora = new Date();
   const ini = nomeColaborador().split(/\s+/).map(p => p[0]).join("").slice(0, 3).toUpperCase();
   const numero = `${dataISO(agora).replace(/-/g, "")}-${pad(agora.getHours())}${pad(agora.getMinutes())}${pad(agora.getSeconds())}-${ini}`;
@@ -19750,7 +20100,7 @@ function pessoasPP(txt) {                          // [{ nome, sub, tag, par? }]
   return out.filter(x => pals.every(w => x.busca.includes(" " + w)) || (pals.length === 1 && k.length > 2 && x.busca.includes(k)) || (num.length > 2 && num.length >= k.length - 6 && x.dig.includes(num)))
     .sort((a, b) => semAcento(b.nome).startsWith(k) - semAcento(a.nome).startsWith(k));
 }
-function usarPessoaPP(x) {
+function dadosPessoaPP(x) {                       // nome, CPF/CNPJ e dados para pagar: do cadastro ou da última solicitação
   const p = x.par || {}, u = ultimaPP(x.nome) || {};
   pcNovo.favorecido = x.nome;
   pcNovo.docFav = docBR(p.doc || u.docFav || "");
@@ -19758,9 +20108,9 @@ function usarPessoaPP(x) {
   if (p.pix) Object.assign(pcNovo, { forma: "PIX", pix: p.pix });
   else if (p.banco || p.conta) Object.assign(pcNovo, { forma: "Transferência", banco: p.banco || "", agencia: p.agencia || "", contaBanco: p.conta || "" });
   else if (u.forma) Object.assign(pcNovo, { forma: u.forma, pix: u.forma === "PIX" ? u.pix || "" : "", banco: u.forma === "Transferência" ? u.banco || "" : "", agencia: u.forma === "Transferência" ? u.agencia || "" : "", contaBanco: u.forma === "Transferência" ? u.contaBanco || "" : "" });
-  gravarRascPC(); desenharNovoPC();
-  const v = $("pc-novo").querySelector('[data-k="valor"]'); if (v) { v.scrollIntoView({ block: "center" }); v.focus({ preventScroll: true }); }
+  gravarRascPC();
 }
+function usarPessoaPP(x) { dadosPessoaPP(x); desenharNovoPC(); focarValorPP(); }
 function campoFavorecidoPC(f) {
   sincronizarCol(colPa);
   const w = el("div", "campo pc-favc"), rot = el("span", "", "Favorecido (quem recebe) *"), inp = document.createElement("input"), sug = el("div", "ag-sug");
@@ -19801,7 +20151,6 @@ function campoFavorecidoPC(f) {
   inp.oninput = () => {
     pcNovo.favorecido = inp.value; gravarRascPC();
     aberta = true; mexeu = true; marcada = -1; sug.scrollTop = 0; pintar(); atualizarEnvioPC();
-    const bf = $("pp-fav-btn"); if (bf) { const n = inp.value.trim(); bf.hidden = !n; bf.textContent = n && ehFavPP(n) ? "★ Favorito (toque para remover)" : "☆ Salvar como favorito"; }
   };
   inp.onblur = () => setTimeout(() => { if (document.activeElement !== inp) fechar(); }, 150);
   inp.onkeydown = ev => {
@@ -28766,7 +29115,9 @@ $("mn-its").onclick = () => { fecharMenu(); abrirNormas(); };
 $("mn-pc").onclick = abrirSolicitacoes;
 $("mn-admin").onclick = () => { fecharMenu(); abrirAdmin(); };
 $("mn-sair").onclick = () => { fecharMenu(); sairConta(); };
-$("pc-voltar").onclick = () => fecharPedidos();
+$("pc-voltar").onclick = voltarPC;
+$("pc-lupa").onclick = () => { const t = $("tela-pc"), on = t.classList.toggle("pg-busca"); if (on) $("pc-busca").focus(); else if ($("pc-busca").value) { $("pc-busca").value = ""; desenharPedidos(); } };
+computador.addEventListener("change", () => { if (!$("tela-pc").hidden && $("pc-novo").hidden) desenharPedidos(); });
 $("tr-voltar").onclick = () => { if (trTela?.aberto || trTela?.novo) voltarListaTr(); else fecharTr(); };
 $("tr-tipos").querySelectorAll("button").forEach(b => b.onclick = () => { if (!trTela || trTela.tipo === b.dataset.t) return; trTela.tipo = b.dataset.t; trTela.f.parc = trTela.f.cat = trTela.f.centro = ""; desenharTr(); });
 $("tr-novo").onclick = () => abrirFormTr(null);
@@ -28778,7 +29129,7 @@ $("cp-novo-pagar").onclick = () => { trTela.tipo = "desp"; abrirFormTr(null); };
 $("cp-novo-receber").onclick = () => { trTela.tipo = "rec"; abrirFormTr(null); };
 $("cp-exportar").onclick = exportarContas; $("cp-pdf").onclick = pdfContas;
 $("pc-novo-btn").onclick = abrirNovoPC;
-$("pc-tipos").querySelectorAll("button").forEach(b => b.onclick = () => { pcTipo = b.dataset.t; pcAberto = null; desenharPedidos(); });
+$("pc-tipos").querySelectorAll("button").forEach(b => b.onclick = () => { pcTipo = b.dataset.t; pcAberto = null; pcSelModo = false; desenharPedidos(); });
 $("pc-exportar").onclick = exportarPedidos;
 $("pc-pdf").onclick = pdfPC;
 $("pc-busca").oninput = () => desenharPedidos();
