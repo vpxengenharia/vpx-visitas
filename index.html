@@ -644,6 +644,18 @@ small .ic.in,.pt-doc .ic.in,.li-foto .ic.in{width:17px;height:17px;margin:-2px 5
 .pp-fav{background:var(--papel);border:1.5px solid var(--linha);border-radius:12px;padding:6px 12px 2px;margin:6px 0 12px}
 .pp-fav .chips{margin-bottom:6px}
 .pp-fav .fav-chip{border-color:var(--laranja)}
+/* favorecido: busca nas pessoas cadastradas (pedido do Gustavo em 02/01/2027); a lista usa as classes ag-sug da Agenda */
+.pc-favc{position:relative;scroll-margin-top:10px}
+.pc-favc .ag-sug{top:82px;overscroll-behavior:contain}
+.pc-favc .ag-sug-it{flex:none}
+.pc-favc .pc-cad-novo{position:sticky;bottom:-4px;margin-top:2px;border-top:1px solid var(--linha);border-radius:0 0 10px 10px;background:var(--papel);color:var(--marinho);font-size:16px;font-weight:var(--p7)}
+.perg-esc.linha{display:flex;flex-wrap:wrap;gap:8px}
+.perg-esc.linha button{flex:1 1 auto;width:auto;padding-left:12px;padding-right:12px;text-align:center;justify-content:center}
+.pc-cad-nada{margin:0;padding:12px 10px;color:var(--suave);font-size:14.5px}
+.pc-cad-guardar{display:flex;align-items:flex-start;gap:10px;margin:2px 0 14px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.1);color:var(--tinta);font-size:14.5px;line-height:1.35}
+.pc-cad-guardar[hidden]{display:none}
+.pc-cad-guardar input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--laranja)}
+@media (prefers-color-scheme:dark){.pc-favc .pc-cad-novo{color:var(--laranja)}}
 #pp-fav-btn{margin:-6px 0 8px}
 .pc-tipos{grid-template-columns:1fr 1fr;margin-bottom:12px}
 /* Compra / Pagamento: a regra das abas antigas (.abas{display:none!important}) os escondia; com a entrada única "Solicitações" (12/11/2026) eles são o jeito de trocar */
@@ -4294,7 +4306,7 @@ function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Vo
       if (c.tipo === "escolha") {                  // botões, um só marcado; o valor fica num campo escondido
         const w = el("div", "campo perg-esc-w"); const rot = el("span", "", c.rotulo); rot.id = "perg-esc-rot-" + c.id; w.appendChild(rot);
         const h = document.createElement("input"); h.type = "hidden"; h.dataset.id = c.id; h.value = c.valor || "";
-        const g = el("div", "perg-esc"); g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", rot.id);
+        const g = el("div", "perg-esc" + (c.linha ? " linha" : ""));   // linha: opções curtas lado a lado g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", rot.id);
         for (const [v, r] of c.opcoes || []) {
           const b = el("button", "", r); b.type = "button"; b.dataset.v = v; b.setAttribute("aria-pressed", String(h.value === v));
           b.onclick = () => { h.value = v; g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); w.classList.remove("perg-falta"); aplicarSePerg(); };
@@ -12388,7 +12400,7 @@ function textoPC(f, rot, chave, op = {}) {
   const e = document.createElement(op.longo ? "textarea" : "input");
   if (op.tipo) e.type = op.tipo;
   if (op.num) e.inputMode = "decimal";
-  e.value = pcNovo[chave] || ""; e.placeholder = op.dica || ""; e.autocomplete = "off";
+  e.value = pcNovo[chave] || ""; e.placeholder = op.dica || ""; e.autocomplete = "off"; e.dataset.k = chave;
   e.oninput = () => { pcNovo[chave] = e.value; gravarRascPC(); atualizarEnvioPC(); };
   w.appendChild(e); f.appendChild(w); return w;
 }
@@ -12502,7 +12514,7 @@ function desenharNovoPC() {
   if (pag) blocoFavoritosPP(f);
   campoCentroPC(f);
   if (pag) {
-    ligarParceiroPC(textoPC(f, "Favorecido (quem recebe) *", "favorecido", { dica: "Empresa ou pessoa (escolha um parceiro cadastrado)" }).querySelector("input"));
+    campoFavorecidoPC(f);
     botaoFavoritoPP(f);
     textoPC(f, "CPF/CNPJ do favorecido", "docFav", { num: true });
     textoPC(f, "Valor (R$) *", "valor", { num: true, dica: "Ex.: 1.250,00" });
@@ -12511,6 +12523,7 @@ function desenharNovoPC() {
     if (pcNovo.forma === "Boleto") textoPC(f, "Código de barras / linha digitável (ou anexe o boleto)", "linha", { num: true });
     if (pcNovo.forma === "PIX") textoPC(f, "Chave PIX *", "pix");
     if (pcNovo.forma === "Transferência") { textoPC(f, "Banco *", "banco"); textoPC(f, "Agência *", "agencia", { num: true }); textoPC(f, "Conta *", "contaBanco", { num: true }); }
+    { const g = el("label", "pc-cad-guardar"), i = document.createElement("input"); g.id = "pc-cad-guardar"; g.hidden = true; i.type = "checkbox"; i.onchange = () => { pcGuardar.on = i.checked; }; g.append(i, el("span")); f.appendChild(g); }   // pintado por pintarGuardarPC
     f.appendChild(chipsPC("Urgência", "urgencia", ["Normal", "Urgente"]));
     textoPC(f, "Descrição (o que está sendo pago) *", "descricao", { longo: true, dica: "Ex.: Recarga de 10 extintores - NF 1234" });
     // anexos: boleto, nota fiscal, recibo (foto ou PDF)
@@ -12614,6 +12627,7 @@ function faltaPC() {
 }
 function atualizarEnvioPC() {
   const b = $("pc-enviar"); if (!b || !pcNovo) return;
+  if (pcNovo.tipo === "pag") pintarGuardarPC();
   const falta = faltaPC();
   b.disabled = !!falta;
   b.textContent = falta || (pcNovo.tipo === "reemb" ? `Enviar reembolso (${valorBR(pcNovo.valor)})` : pcNovo.tipo === "pag" ? `Enviar solicitação de pagamento (${valorBR(pcNovo.valor)})` : `Enviar solicitação (${pcNovo.itens.length} ite${pcNovo.itens.length > 1 ? "ns" : "m"})`);
@@ -12630,6 +12644,7 @@ async function enviarNovoPC() {
   const numero = `${dataISO(agora).replace(/-/g, "")}-${pad(agora.getHours())}${pad(agora.getMinutes())}${pad(agora.getSeconds())}-${ini}`;
   const id = `${t.sigla}-${numero}`;
   const { anexos, ...dados } = pcNovo;
+  const guardar = tipo === "pag" && guardarCadPC();   // o que esta solicitação acrescenta ao cadastro do favorecido (vai depois de enviar)
   const ped = { versao: 1, ...dados, tipo, id, numero, criadoEm: agora.toISOString(), solicitante: { nome: nomeColaborador(), email: emailDe() },
     anexos: anexos.map((a, i) => `${nomeAnexoPC(a, i)}.${(a.name.split(".").pop() || "jpg").toLowerCase()}`),
     status: "aguardando", historico: [{ status: "aguardando", por: nomeColaborador(), em: agora.toISOString(), obs: "" }] };
@@ -12651,6 +12666,7 @@ async function enviarNovoPC() {
   $("pc-novo").hidden = true; pcNovo = null; delete rolLista["tela-pc"]; pcAberto = id;
   if (!["abertos", "aguardando", "todos"].includes(pcFiltro)) { pcFiltro = "abertos"; $("pc-filtro").scrollLeft = 0; }   // o pedido novo (aguardando) tem de aparecer ao voltar para a lista
   desenharPedidos();
+  if (guardar) guardar();
   aviso(navigator.onLine ? "Solicitação enviada. O administrador vai aprovar no app." : "Solicitação guardada no celular. Será enviada quando a internet voltar.");
   await tentarPendentes();
 }
@@ -19335,6 +19351,7 @@ const pdfDreAnual = () => relatorioPDF(defPdfDreAnual());
 async function baseParceiros() { return (await garantirFilhas(await basePedidos("pag"), ["Parceiros"])).id; }
 function aoMudarCad() {
   if (trTela?.modo === "cad") redesTr();
+  if (pcNovo?.tipo === "pag" && !$("pc-novo").hidden) { $("pc-fav-in")?._pintar?.(); atualizarEnvioPC(); }   // o cadastro chegou com a solicitação aberta
   if ($("centro-sel") && document.activeElement !== $("centro-sel")) montarCentros();   // a lista do comprovante acompanha o cadastro
 }
 const colCc = colecao({ chave: "vpx_cc", pasta: CONFIG.pastaCentros, prefixo: "centros", n: 2, pode: () => liberado(), aoMudar: aoMudarCad });
@@ -19688,26 +19705,153 @@ async function excluirCad(e) {
   if (!await confirmarApagar(centros ? `Excluir o centro de custo ${e.codigo}?` : `Excluir ${e.nome}?`, "Sai do cadastro para todos.", "Sim, excluir", "Não, manter")) return;
   if (await apagarReg(centros ? colCc : colPa, e.id)) voltarCad();
 }
-// solicitação de pagamento: escolher um parceiro do cadastro preenche CPF/CNPJ e os dados para pagar
-function ligarParceiroPC(inp) {
-  if (!inp) return;
+/* solicitação de pagamento: favorecido com busca no cadastro de parceiros (pedido do Gustavo em 02/01/2027: "pesquisar o nome da pessoa que
+   a gente já tem cadastrado; se eu começar a digitar, já sugerir"). Antes era a lista do navegador (datalist), que no iPhone quase não aparece.
+   Tocar no campo mostra todos; digitando, filtra (nome, fantasia, CPF/CNPJ, PIX). Depois dos cadastrados vêm os favorecidos já usados em
+   solicitações. Escolher preenche CPF/CNPJ e os dados para pagar (sem eles no cadastro, os da última solicitação para a pessoa) e limpa os da
+   pessoa anterior. "+ Cadastrar" grava no cadastro (toda pessoa que faz solicitação de pagamento pode acrescentar e completar o que está vazio;
+   trocar um dado que já existe, só quem tem as Transações: uma chave PIX trocada por engano mandaria o dinheiro para outra pessoa). */
+const parceiroPP = nome => { const k = chaveFavPP(nome); return k ? parceiros().find(p => p.ativo !== false && chaveFavPP(p.nome) === k) || parceiros().find(p => p.ativo !== false && chaveFavPP(p.fantasia) === k) : null; };
+const ultimaPP = nome => meusPedidos().filter(p => tipoDe(p) === "pag" && p.status !== "recusado" && p.status !== "cancelado" && chaveFavPP(p.favorecido) === chaveFavPP(nome)).sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""))[0];
+function pessoasPP(txt) {                          // [{ nome, sub, tag, par? }] na ordem de mostrar
+  const k = chaveFavPP(txt), pals = k.split(/\s+/).filter(Boolean), num = digitos(txt), out = [], vistos = new Set();
+  for (const p of parceirosDe()) {
+    vistos.add(chaveFavPP(p.nome)); if (p.fantasia) vistos.add(chaveFavPP(p.fantasia));
+    out.push({ nome: p.nome, par: p, tag: p.tipo || "", sub: [p.fantasia && p.fantasia !== p.nome && p.fantasia, pagarPar(p) || (p.doc ? docBR(p.doc) : "")].filter(Boolean).join(" · "),
+      busca: " " + semAcento([p.nome, p.fantasia, p.pix].filter(Boolean).join(" ")), dig: digitos(p.doc) + " " + digitos(p.pix) });
+  }
+  for (const p of meusPedidos().filter(p => tipoDe(p) === "pag" && p.favorecido).sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""))) {
+    const c = chaveFavPP(p.favorecido); if (vistos.has(c)) continue;
+    vistos.add(c); out.push({ nome: p.favorecido, tag: "Já usado", sub: pagarPar({ pix: p.forma === "PIX" ? p.pix : "", banco: p.banco, agencia: p.agencia, conta: p.contaBanco }), busca: " " + semAcento([p.favorecido, p.pix].filter(Boolean).join(" ")), dig: digitos(p.docFav) + " " + digitos(p.pix) });
+  }
+  if (!pals.length) return out;
+  // começo de palavra primeiro; quem começa pelo que foi digitado vem antes
+  return out.filter(x => pals.every(w => x.busca.includes(" " + w)) || (pals.length === 1 && k.length > 2 && x.busca.includes(k)) || (num.length > 2 && num.length >= k.length - 6 && x.dig.includes(num)))
+    .sort((a, b) => semAcento(b.nome).startsWith(k) - semAcento(a.nome).startsWith(k));
+}
+function usarPessoaPP(x) {
+  const p = x.par || {}, u = ultimaPP(x.nome) || {};
+  pcNovo.favorecido = x.nome;
+  pcNovo.docFav = docBR(p.doc || u.docFav || "");
+  Object.assign(pcNovo, { linha: "", pix: "", banco: "", agencia: "", contaBanco: "" });   // nunca sobra o dado da pessoa anterior
+  if (p.pix) Object.assign(pcNovo, { forma: "PIX", pix: p.pix });
+  else if (p.banco || p.conta) Object.assign(pcNovo, { forma: "Transferência", banco: p.banco || "", agencia: p.agencia || "", contaBanco: p.conta || "" });
+  else if (u.forma) Object.assign(pcNovo, { forma: u.forma, pix: u.forma === "PIX" ? u.pix || "" : "", banco: u.forma === "Transferência" ? u.banco || "" : "", agencia: u.forma === "Transferência" ? u.agencia || "" : "", contaBanco: u.forma === "Transferência" ? u.contaBanco || "" : "" });
+  gravarRascPC(); desenharNovoPC();
+  const v = $("pc-novo").querySelector('[data-k="valor"]'); if (v) { v.scrollIntoView({ block: "center" }); v.focus({ preventScroll: true }); }
+}
+function campoFavorecidoPC(f) {
   sincronizarCol(colPa);
-  const lista = parceirosDe("desp");
-  if (!lista.length) return;
-  let dl = $("pc-parceiros");
-  if (!dl) { dl = document.createElement("datalist"); dl.id = "pc-parceiros"; document.body.appendChild(dl); }
-  dl.innerHTML = "";
-  lista.forEach(p => { const o = document.createElement("option"); o.value = p.nome; o.label = [p.fantasia !== p.nome && p.fantasia, p.tipo, p.pix && "PIX"].filter(Boolean).join(" · "); dl.appendChild(o); });
-  inp.setAttribute("list", "pc-parceiros");
-  inp.addEventListener("change", () => {
-    const p = lista.find(x => semAcento(x.nome) === semAcento(inp.value.trim()) || (x.fantasia && semAcento(x.fantasia) === semAcento(inp.value.trim())));
-    if (!p || !pcNovo) return;
-    pcNovo.favorecido = p.nome;
-    if (p.doc) pcNovo.docFav = docBR(p.doc);
-    if (p.pix) { pcNovo.forma = "PIX"; pcNovo.pix = p.pix; }
-    else if (p.banco || p.conta) { pcNovo.forma = "Transferência"; pcNovo.banco = p.banco || ""; pcNovo.agencia = p.agencia || ""; pcNovo.contaBanco = p.conta || ""; }
-    gravarRascPC(); desenharNovoPC();
-  });
+  const w = el("div", "campo pc-favc"), rot = el("span", "", "Favorecido (quem recebe) *"), inp = document.createElement("input"), sug = el("div", "ag-sug");
+  rot.id = "pc-fav-rot"; inp.id = "pc-fav-in"; inp.type = "text"; inp.dataset.k = "favorecido"; inp.value = pcNovo.favorecido || ""; inp.placeholder = "Buscar ou escrever o nome"; inp.autocomplete = "off"; inp.spellcheck = false; inp.maxLength = 120;
+  for (const [a, v] of [["aria-labelledby", "pc-fav-rot"], ["role", "combobox"], ["aria-autocomplete", "list"], ["aria-expanded", "false"], ["aria-controls", "pc-fav-sug"]]) inp.setAttribute(a, v);
+  sug.id = "pc-fav-sug"; sug.setAttribute("role", "listbox"); sug.hidden = true;
+  let marcada = -1, achados = [], aberta = false, mexeu = false;
+  const fechar = () => { aberta = false; sug.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); };
+  const caber = () => {                            // a lista vai até o teclado do celular (que não encolhe a página)
+    if (sug.hidden) return;
+    const vv = window.visualViewport, fim = vv ? vv.offsetTop + vv.height : innerHeight;
+    sug.style.maxHeight = Math.max(170, Math.min(400, fim - sug.getBoundingClientRect().top - 12)) + "px";
+  };
+  const pintar = () => {
+    if (!aberta || !pcNovo) return;
+    const txt = mexeu ? inp.value.trim() : "", igual = parceiroPP(inp.value), rol = sug.scrollTop;   // sem mexer no nome: a lista inteira, para trocar de pessoa
+    achados = pessoasPP(txt).slice(0, 200);
+    if (marcada >= achados.length) marcada = -1;
+    sug.innerHTML = "";
+    if (!achados.length) sug.appendChild(el("p", "pc-cad-nada", txt ? "Ninguém com esse nome no cadastro." : colPa.rodando || !colPa.dados.lido ? "Carregando o cadastro…" : "Ninguém cadastrado ainda."));
+    achados.forEach((p, i) => {
+      const b = el("button", "ag-sug-it" + (i === marcada ? " marcada" : "")); b.type = "button"; b.tabIndex = -1; b.id = "pc-fav-op" + i; b.setAttribute("role", "option"); b.setAttribute("aria-selected", String(i === marcada));
+      const tx = el("span", "tx"); tx.append(el("b", "", p.nome)); if (p.sub) tx.append(el("small", "", p.sub));
+      b.append(tx); if (p.tag) b.append(el("span", "ag-sug-tag", p.tag));
+      b.onclick = () => { fechar(); usarPessoaPP(p); };
+      sug.appendChild(b);
+    });
+    if (!mexeu || !igual) { const n = el("button", "ag-sug-it pc-cad-novo", !achados.length && /[a-zà-ú]/i.test(txt) ? `+ Cadastrar "${txt}"` : "+ Cadastrar pessoa ou empresa"); n.type = "button"; n.tabIndex = -1;
+      n.onclick = () => { fechar(); inp.blur(); cadastrarPP(/[a-zà-ú]/i.test(txt) ? txt : ""); }; sug.appendChild(n); }
+    sug.hidden = false; sug.scrollTop = rol; inp.setAttribute("aria-expanded", "true");
+    if (marcada >= 0) { inp.setAttribute("aria-activedescendant", "pc-fav-op" + marcada); sug.children[marcada].scrollIntoView({ block: "nearest" }); } else inp.removeAttribute("aria-activedescendant");
+    caber();
+  };
+  inp._pintar = pintar;
+  const abrir = () => { if (aberta) return; aberta = true; mexeu = false; marcada = -1; sug.scrollTop = 0; pintar();
+    if (!computador.matches) setTimeout(() => { if (aberta) { w.scrollIntoView({ block: "start", behavior: "smooth" }); setTimeout(caber, 350); } }, 280); };   // depois de o teclado subir
+  inp.onfocus = abrir; inp.onclick = abrir;        // onclick: já com o foco, tocar de novo reabre
+  inp.oninput = () => {
+    pcNovo.favorecido = inp.value; gravarRascPC();
+    aberta = true; mexeu = true; marcada = -1; sug.scrollTop = 0; pintar(); atualizarEnvioPC();
+    const bf = $("pp-fav-btn"); if (bf) { const n = inp.value.trim(); bf.hidden = !n; bf.textContent = n && ehFavPP(n) ? "★ Favorito (toque para remover)" : "☆ Salvar como favorito"; }
+  };
+  inp.onblur = () => setTimeout(() => { if (document.activeElement !== inp) fechar(); }, 150);
+  inp.onkeydown = ev => {
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); if (!aberta) { abrir(); return; } if (!achados.length) return; marcada = (marcada + (ev.key === "ArrowDown" ? 1 : marcada < 0 ? achados.length : achados.length - 1)) % achados.length; pintar(); return; }
+    if (ev.key === "Escape" && aberta) { ev.preventDefault(); ev.stopPropagation(); fechar(); return; }
+    if (ev.key === "Enter") { ev.preventDefault(); if (aberta && marcada >= 0) { const p = achados[marcada]; fechar(); usarPessoaPP(p); } else if (aberta && mexeu && achados.length === 1) { const p = achados[0]; fechar(); usarPessoaPP(p); } else { fechar(); inp.blur(); } }
+  };
+  sug.onmousedown = ev => ev.preventDefault();     // tocar na lista ou rolar com o mouse não tira o foco do campo
+  const vv = window.visualViewport, aoMudarTela = () => { if (!inp.isConnected) { vv.removeEventListener("resize", aoMudarTela); return; } caber(); };
+  vv?.addEventListener("resize", aoMudarTela);
+  w.append(rot, inp, sug); f.appendChild(w);
+}
+// "+ Cadastrar": nome, tipo, CPF/CNPJ e como recebe; fica no cadastro de parceiros (Financeiro › Cadastros) e já preenche a solicitação
+async function cadastrarPP(nome) {
+  if (!navigator.onLine) { aviso("Sem internet para cadastrar. Preencha os dados aqui mesmo e cadastre depois.", true); return; }
+  let v = { nome, tipo: "Fornecedor", doc: "", como: "PIX", pix: "", banco: "", agencia: "", conta: "" };
+  for (;;) {
+    const resp = perguntar({ titulo: "Cadastrar quem recebe", texto: "Fica salvo para toda a equipe que faz solicitações de pagamento.", campos: [
+      { id: "nome", rotulo: "Nome ou razão social *", valor: v.nome, obrig: true, max: 120 },
+      { id: "tipo", rotulo: "Tipo", tipo: "escolha", linha: true, valor: v.tipo, opcoes: [["Fornecedor", "Fornecedor"], ["Colaborador", "Colaborador"], ["Outro", "Outro"]] },
+      { id: "doc", rotulo: "CPF ou CNPJ (opcional)", valor: v.doc, max: 20 },
+      { id: "como", rotulo: "Como recebe", tipo: "escolha", linha: true, valor: v.como, opcoes: [["PIX", "PIX"], ["conta", "Conta bancária"], ["boleto", "Só boleto"]] },
+      { id: "pix", rotulo: "Chave PIX", valor: v.pix, max: 120, se: ["como", "PIX"] },
+      { id: "banco", rotulo: "Banco", valor: v.banco, max: 60, se: ["como", "conta"] }, { id: "agencia", rotulo: "Agência", valor: v.agencia, max: 12, se: ["como", "conta"] }, { id: "conta", rotulo: "Conta", valor: v.conta, max: 20, se: ["como", "conta"] }],
+      sim: "Salvar e usar", nao: "Cancelar" });
+    $("dlg-perg").scrollTop = 0;                   // janela alta: começa pelo nome (o foco no Cancelar rolava até o fim)
+    const r = await resp;
+    if (!r || pcNovo?.tipo !== "pag") return;
+    v = { ...v, ...r.campos };
+    const d = digitos(v.doc);
+    if (v.doc && !(d.length === 11 ? cpfValido(d) : d.length === 14 && cnpjValido(d))) { aviso("Confira o CPF ou CNPJ.", true); continue; }
+    const ja = parceiros().find(p => chaveFavPP(p.nome) === chaveFavPP(v.nome) || (d && digitos(p.doc) === d));
+    if (ja) {
+      if (ja.ativo === false) { aviso(`${ja.nome} está no cadastro como inativo. Peça para reativar em Financeiro › Cadastros.`, true); return; }
+      aviso(`${ja.nome} já está no cadastro.`); usarPessoaPP({ nome: ja.nome, par: ja }); return;
+    }
+    const reg = { nome: v.nome, tipo: v.tipo, aparece: "desp", ativo: true, pessoa: d.length === 14 ? "PJ" : d.length === 11 ? "PF" : v.tipo === "Colaborador" ? "PF" : "PJ", doc: d ? docBR(d) : "",
+      pix: v.como === "PIX" ? v.pix : "", banco: v.como === "conta" ? v.banco : "", agencia: v.como === "conta" ? v.agencia : "", conta: v.como === "conta" ? v.conta : "", id: "pa-" + novoIdReg() };
+    usarPessoaPP({ nome: reg.nome, par: reg });    // já preenche; a gravação vai por trás e avisa se falhar
+    if (v.como === "boleto") { pcNovo.forma = "Boleto"; gravarRascPC(); desenharNovoPC(); }
+    if (await criarReg(colPa, reg)) aviso(`${reg.nome} salvo no cadastro.`);
+    return;
+  }
+}
+// dados para pagar escritos na solicitação × cadastro do favorecido: o que falta lá é guardado ao enviar (marcado de início)
+let pcGuardar = { chave: "", on: true };
+const limpaPP = (k, v) => k === "doc" ? digitos(v) : String(v || "").trim().toLowerCase().replace(/\s+/g, "");
+function diferencaPP() {
+  const par = parceiroPP(pcNovo?.favorecido); if (!par) return null;
+  const n = pcNovo, d = { doc: n.docFav };
+  if (n.forma === "PIX") d.pix = n.pix; else if (n.forma === "Transferência") Object.assign(d, { banco: n.banco, agencia: n.agencia, conta: n.contaBanco });
+  const novos = {}, outros = {};
+  for (const [k, v] of Object.entries(d)) { const x = (v || "").trim(); if (!x || (k === "doc" && ![11, 14].includes(digitos(x).length))) continue; if (!par[k]) novos[k] = x; else if (limpaPP(k, par[k]) !== limpaPP(k, x)) outros[k] = x; }
+  return { par, novos, outros, nNovos: Object.keys(novos).length, nOutros: Object.keys(outros).length };
+}
+function pintarGuardarPC() {
+  const g = $("pc-cad-guardar"); if (!g) return;
+  const d = diferencaPP(), c = g.querySelector("input"), tx = g.querySelector("span");
+  g.hidden = !d || !(d.nNovos || d.nOutros); if (g.hidden) return;
+  const troca = d.nOutros > 0, pode = !troca || podeTrans(), chave = d.par.id + (troca ? "|t" : "");
+  if (pcGuardar.chave !== chave) pcGuardar = { chave, on: !troca };   // completar: marcado; trocar o que já existe: só se a pessoa marcar
+  c.hidden = !pode; c.checked = pode && pcGuardar.on;
+  const nome = { doc: "CPF/CNPJ", pix: "chave PIX", banco: "banco", agencia: "agência", conta: "conta" }, lista = Object.keys(troca ? d.outros : d.novos).map(k => nome[k]).join(", ");
+  tx.textContent = troca ? `Atenção: ${lista} diferente do cadastro de ${d.par.nome}${d.outros.pix ? ` (lá: ${d.par.pix})` : ""}.${pode ? " Marque para trocar no cadastro." : " Confira antes de enviar."}` : `Guardar no cadastro de ${d.par.nome}: ${lista}.`;
+}
+function guardarCadPC() {                          // devolve a gravação a fazer depois do envio (ou nada)
+  const d = diferencaPP(), g = pcGuardar; pcGuardar = { chave: "", on: true }; if (!d || !navigator.onLine) return null;
+  const troca = d.nOutros > 0 && podeTrans(), marcado = g.on && g.chave === d.par.id + (d.nOutros ? "|t" : "");
+  const muda = { ...(marcado && (troca || !d.nOutros) ? d.novos : {}), ...(marcado && troca ? d.outros : {}) };
+  if (!Object.keys(muda).length) return null;
+  return () => mudarReg(colPa, d.par.id, r => { for (const [k, v] of Object.entries(muda)) if (!r[k] || troca) r[k] = k === "doc" ? docBR(v) : v; }, "Completou pela solicitação de pagamento");
 }
 /* Contas a pagar e receber (pedido do Gustavo em 13/11/2026: "implemente agora o contas a pagar/receber", como no Fin365).
    É um modo da tela das Transações (trTela.modo = "contas"), só com os lançamentos pendentes: A pagar (despesas) /
