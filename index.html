@@ -2985,15 +2985,19 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo{ba
 .ast-foto-bt{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;width:46px;height:46px;padding:0;border:1.5px solid var(--borda-campo);border-radius:23px;background:var(--papel);color:var(--marinho);font-family:inherit;font-size:15px;font-weight:var(--p6,600);white-space:nowrap;cursor:pointer}
 .ast-foto-bt .ic{width:23px;height:23px}
 .ast-foto-bt span{display:none}                     /* o nome "Adicionar" só no computador */
-/* o botão da direita é um só: microfone (campo vazio, com suporte), Enviar (há texto ou foto) ou Parar (resposta chegando, campo vazio) */
-#assist-acao .ic{margin-left:0}
+/* à direita: o microfone, sempre; e ao lado dele Enviar (há texto ou foto) ou Parar (resposta chegando). Antes era um botão só, e com uma foto escolhida não dava para falar */
+#assist-acao .ic,#assist-mic .ic{margin-left:0}
+#assist-acao[hidden],#assist-mic[hidden]{display:none}
 #assist-acao[data-o="enviar"] .ic{margin-left:-2px}
-#assist-acao[data-o="mic"]{border:1.5px solid var(--borda-campo);background:var(--papel);color:var(--marinho)}
-#assist-acao[data-o="mic"] .ic{--ic-ac:var(--laranja)}
-#assist-acao[data-o="mic"].ouvindo{border-color:var(--erro);background:var(--erro);color:#fff}
-#assist-acao[data-o="mic"].ouvindo .ic{--ic-ac:currentColor}
+#assist-mic{border:1.5px solid var(--borda-campo);background:var(--papel);color:var(--marinho);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* segurar o dedo: sem rolar a página nem o menu do iPhone */
+#assist-mic .ic{--ic-ac:var(--laranja)}
+#assist-mic.ouvindo{border-color:var(--erro);background:var(--erro);color:#fff}
+#assist-mic.ouvindo .ic{--ic-ac:currentColor}
+#assist-mic.segura{transform:scale(1.22);box-shadow:0 0 0 7px rgba(179,38,30,.2);z-index:2}   /* o dedo está segurando: cresce para aparecer em volta dele */
+#assist-mic.cancela{background:var(--suave)}
+@media (prefers-reduced-motion:no-preference){#assist-mic{transition:transform .14s,box-shadow .14s,background-color .14s}}
 #assist-acao[data-o="parar"]{background:var(--marinho);color:#fff}
-#assist-acao[aria-disabled="true"]{opacity:.45}
+#assist-acao[aria-disabled="true"],#assist-mic[aria-disabled="true"]{opacity:.45}
 .ast-entrada:focus-visible,.ast-bt:focus-visible,.ast-desf:focus-visible,.ast-soltas-rot:focus-visible,.ast-foto-bt:focus-visible,.ast-sug button:focus-visible,.ast-mini-x:focus-visible,.ast-th:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
 /* Duo (coluna de botões do lado da câmera): a regra geral já afasta o topo e o .avcb-corpo; a única regra própria é a do campo */
 html.duo-col #tela-assist .chat-campo{padding-right:calc(16px + var(--faixa))}
@@ -3031,7 +3035,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   .ast-linha:has(textarea:focus){border-color:var(--ast-foco,var(--marinho));box-shadow:0 0 0 3px rgba(235,157,43,.45)}
   #tela-assist .ast-linha textarea,#tela-assist .ast-linha textarea:focus{min-height:44px;padding:10px 8px;border:0;border-radius:0;background:none;box-shadow:none}
   .ast-linha .ast-foto-bt,.ast-linha .chat-enviar{width:44px;height:44px;border-radius:50%}
-  .ast-linha .ast-foto-bt,#assist-acao[data-o="mic"]:not(.ouvindo){border:0;background:var(--ast-bola,rgba(28,60,97,.09))}
+  .ast-linha .ast-foto-bt,#assist-mic:not(.ouvindo){border:0;background:var(--ast-bola,rgba(28,60,97,.09))}
   .ast-linha .ast-foto-bt .ic{width:26px;height:26px}
 }
 @media (prefers-color-scheme:dark){:root{--ast-bola:rgba(255,255,255,.1);--ast-foco:var(--laranja)}}
@@ -3056,10 +3060,10 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 .ast-adm-tab th:first-child,.ast-adm-tab td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}
 .ast-adm-tab td small{display:block;font-size:12.5px;color:var(--suave)}
 @media (prefers-color-scheme:dark){
-  .ast-entrada,.ast-foto-bt,#assist-acao[data-o="mic"]{color:var(--tinta)}
+  .ast-entrada,.ast-foto-bt,#assist-mic{color:var(--tinta)}
   .ast-bt{border-color:var(--laranja);color:var(--laranja)}
   .ast-bt.sec{border-color:var(--borda-campo);color:var(--tinta)}
-  #assist-acao[data-o="mic"].ouvindo{color:#fff}
+  #assist-mic.ouvindo{color:#fff}
   #assist-acao[data-o="parar"]{background:var(--tinta);color:#13253B}
   .ast-mini-x{background:#E8EDF3;color:#13253B}
   body.soltando #tela-assist:not([hidden])::before{background:rgba(14,26,41,.92);color:var(--tinta)}
@@ -3494,6 +3498,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
       <div class="ast-linha">
         <button class="ast-foto-bt" id="assist-foto" type="button" aria-label="Adicionar foto ou arquivo" title="Adicionar foto ou arquivo" aria-haspopup="menu"><svg class="ic" aria-hidden="true"><use href="#i-mais"/></svg><span>Adicionar</span></button>
         <textarea id="assist-texto" rows="1" maxlength="6000" aria-label="Mensagem para o assistente" autocomplete="off"></textarea>
+        <button class="chat-enviar" id="assist-mic" type="button" hidden aria-label="Falar: segure e solte para enviar, ou toque uma vez" title="Falar: segure e solte para enviar, ou toque uma vez"><svg class="ic" aria-hidden="true"><use href="#i-microfone"/></svg></button>
         <button class="chat-enviar" id="assist-acao" type="button" data-o="enviar" aria-label="Enviar"><svg class="ic" aria-hidden="true"><use id="assist-acao-ic" href="#i-enviar"/></svg></button>
       </div>
     </div>
@@ -26695,21 +26700,25 @@ function pintarOffAssist() { $("assist-off").hidden = navigator.onLine; }
 // o que o assistente está fazendo agora (acima do campo)
 function pintarEstadoAssist() {
   const e = $("assist-estado");
-  const t = astTela.mic ? (astTela.mic.ini ? `Gravando ${astTela.mic.seg} s… toque no microfone para terminar.` : "Ligando o microfone…") : astTela.micFim ? "Escrevendo o que você falou…" : astTela.preparando ? "Preparando as fotos…"
+  const t = astTela.mic ? (!astTela.mic.ini ? "Ligando o microfone…" : astTela.mic.cancela ? "Solte para apagar a gravação." : astTela.mic.segura ? `${astTela.mic.seg} s · Solte para enviar, arraste para apagar` : `Gravando ${astTela.mic.seg} s… toque no microfone para terminar.`)
+    : astTela.micFim ? (astTela.micFim.enviar ? "Escrevendo o que você falou, para enviar…" : "Escrevendo o que você falou…") : astTela.preparando ? "Preparando as fotos…"
     : assist.estado === "fotos" ? "Enviando as fotos…" : assist.estado === "preenchendo" ? (ehInsp() ? "Preenchendo a inspeção…" : "Preenchendo o laudo…")
     : assist.estado === "pensando" || assist.rodando ? "Pensando…" : "";
   e.hidden = !t;
   if (e.textContent !== t) e.textContent = t;
 }
-// o botão da direita é um só: Enviar quando há texto ou foto; senão Parar durante a resposta; senão o microfone (se o navegador tiver)
+// o microfone fica sempre à vista; ao lado dele, Enviar quando há texto ou foto, senão Parar durante a resposta
 function pintarAcaoAssist() {
-  const b = $("assist-acao"), tem = !!astCampo().value.trim() || !!assist.chat?.rasc?.fotos?.length;
-  const o = astTela.mic || astTela.micFim ? "mic" : tem ? "enviar" : assist.rodando ? "parar" : astTela.semMic ? "enviar" : "mic";
-  const rot = o === "parar" ? "Parar a resposta" : o === "mic" ? (astTela.mic ? "Terminar de falar" : astTela.micFim ? "Escrevendo o que você falou" : "Falar") : "Enviar";
-  if (b.dataset.o !== o) { b.dataset.o = o; $("assist-acao-ic").setAttribute("href", "#i-" + (o === "parar" ? "parar" : o === "mic" ? "microfone" : "enviar")); }
-  b.classList.toggle("ouvindo", o === "mic" && !!astTela.mic);
+  const b = $("assist-acao"), tem = !!astCampo().value.trim() || !!assist.chat?.rasc?.fotos?.length, m = $("assist-mic"), r = astTela.mic, fim = !!astTela.micFim && !r;
+  const o = !tem && assist.rodando ? "parar" : "enviar", rot = o === "parar" ? "Parar a resposta" : "Enviar";
+  if (b.dataset.o !== o) { b.dataset.o = o; $("assist-acao-ic").setAttribute("href", "#i-" + o); }
+  b.hidden = !tem && !assist.rodando && !astTela.semMic;
   b.title = rot; b.setAttribute("aria-label", rot);
-  b.setAttribute("aria-disabled", String((o === "enviar" && !tem) || (!!astTela.micFim && !astTela.mic)));
+  b.setAttribute("aria-disabled", String(o === "enviar" && (!tem || !!r || !!astTela.micFim)));
+  m.hidden = astTela.semMic;
+  m.classList.toggle("ouvindo", !!r?.ini); m.classList.toggle("segura", !!r?.ini && !!r.segura); m.classList.toggle("cancela", !!r?.cancela);
+  const rm = r && !r.segura ? "Terminar de falar" : fim ? "Escrevendo o que você falou" : "Falar: segure e solte para enviar, ou toque uma vez";
+  m.title = rm; m.setAttribute("aria-label", rm); m.setAttribute("aria-disabled", String(fim));
 }
 // texto de exemplo do campo: no celular o campo é estreito e leva a versão curta
 function pintarDicaAssist() {
@@ -26734,6 +26743,7 @@ function inicioAssist() {
     bt.onclick = () => { const ta = astCampo(); ta.value = t; aoDigitarAssist(); ta.focus(); try { ta.setSelectionRange(t.length, t.length); } catch {} };
     s.appendChild(bt);
   }
+  if (!astTela.semMic) w.appendChild(el("p", "", "Para falar: segure o microfone e solte para enviar na hora. Com um toque só, o texto fica no campo para você conferir antes."));
   w.append(s, el("p", "ast-dados", AVISO_DADOS_IA));
   return w;
 }
@@ -26873,7 +26883,7 @@ async function ligarMicAssist() {
   const soltar = () => { clearInterval(r.relogio); try { r.som?.getTracks().forEach(t => t.stop()); } catch {} if (astTela.mic === r) astTela.mic = null; };
   try {
     r.som = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    if (r.descartado || astTela.mic !== r || !iaTelaAberta()) { soltar(); pintarEstadoAssist(); pintarAcaoAssist(); return; }
+    if (r.descartado || astTela.mic !== r || !iaTelaAberta()) { soltar(); pintarEstadoAssist(); pintarAcaoAssist(); if (r.soltou && iaTelaAberta()) aviso("Microfone pronto. Agora segure, fale e solte."); return; }   // soltou: o dedo saiu para responder à permissão do aparelho
     const tipo = ["audio/webm;codecs=opus", "audio/mp4"].find(t => MediaRecorder.isTypeSupported(t));
     r.rec = new MediaRecorder(r.som, { ...(tipo ? { mimeType: tipo } : {}), audioBitsPerSecond: 32000 });
     r.rec.ondataavailable = e => { if (e.data?.size) r.pedacos.push(e.data); };
@@ -26881,8 +26891,8 @@ async function ligarMicAssist() {
     r.rec.onstop = () => { soltar(); if (r.descartado) return; escreverVozAssist(r, new Blob(r.pedacos, { type: r.rec.mimeType || tipo || "audio/mp4" })); };
     r.som.getTracks()[0].onended = () => pararMicAssist(false);   // ligação, outro app pegou o microfone
     r.rec.start(1000);                             // um pedaço por segundo: se a gravação for interrompida, o que já foi falado fica
-    r.ini = Date.now();
-    r.relogio = setInterval(() => { r.seg = Math.floor((Date.now() - r.ini) / 1000); pintarEstadoAssist(); if (r.seg >= VOZ_MAX) pararMicAssist(false); }, 500);
+    r.ini = Date.now(); vibrar(15);                // Android: já pode falar
+    r.relogio = setInterval(() => { r.seg = Math.floor((Date.now() - r.ini) / 1000); pintarEstadoAssist(); if (r.seg >= VOZ_MAX) { if (r.segura) aviso("Chegou a 1 minuto. Confira o texto e toque em Enviar."); pararMicAssist(false); } }, 500);
   } catch (e) {
     soltar();
     console.error("assistente: microfone", e);
@@ -26918,7 +26928,7 @@ async function escreverVozAssist(r, blob) {
     try { d = await pedir(blob); }
     catch (e) { if (e?.codigo !== "audio" || !vale()) throw e; d = await pedir(await vozEmWav(blob)); }
     if (!vale()) return;
-    const t = String(d?.texto || "").trim();
+    const t = r.texto = String(d?.texto || "").trim();
     if (!t) aviso("Não entendi o que foi falado. Fale mais perto do aparelho.", true);
     else {
       const ta = astCampo(), antes = ta.value.replace(/\s+$/, "");
@@ -26930,7 +26940,55 @@ async function escreverVozAssist(r, blob) {
     console.error("assistente: voz", e);
     // o áudio continua na memória: dá para tentar de novo sem falar outra vez
     aviso(textoErroIa(e), true, blob.size >= 300 && !r.falhou && e?.codigo !== "limite" ? { rotulo: "Tentar de novo", fn: () => { if (!astTela.mic && !astTela.micFim && vale()) escreverVozAssist(r, blob); } } : undefined);
+    r.enviar = r.enviar && e?.codigo !== "limite";
+    return;
   } finally { if (astTela.micFim === r) astTela.micFim = null; pintarEstadoAssist(); pintarAcaoAssist(); }
+  if (!r.enviar || !r.texto) return;
+  for (let i = 0; i < 100 && astTela.preparando && vale(); i++) await espera(200);   // foto escolhida ainda entrando: vai junto
+  if (vale() && !astTela.mic && !astTela.micFim) enviarAssist();
+}
+/* Segurar o microfone, falar e soltar para enviar (pedido do Gustavo em 02/01/2027). Começa a gravar assim que o dedo encosta; soltar antes de
+   0,35 s é um toque comum (continua gravando até o próximo toque, e o texto fica no campo para conferir); arrastar 70 px para o lado ou para cima
+   e soltar apaga a gravação. Se o aparelho tirar o toque (ligação, aviso), o que foi falado vira texto no campo, sem enviar. */
+function ligarSegurarMic(b) {
+  let s = null, clique = true;                     // s = { r, t, x, y, trava }; clique: o próximo clique é um toque de verdade (e não o que vem ao soltar)
+  const fim = e => {
+    if (!s) return;
+    const { r, t, trava } = s; s = null;
+    clearInterval(trava); setTimeout(soltarSelecao, 400);
+    const apagar = r.cancela; r.segura = r.cancela = false;
+    if (astTela.mic !== r) return;                 // já terminou (1 minuto, tela fechada)
+    if (e.type === "pointercancel") { r.soltou = !r.ini; pararMicAssist(!r.ini); }
+    else if (apagar) { pararMicAssist(true); aviso("Gravação apagada."); }
+    else if (Date.now() - t < 350) { pintarEstadoAssist(); pintarAcaoAssist(); }   // toque comum
+    else if (!r.ini) { r.soltou = true; pararMicAssist(true); }
+    else if (Date.now() - r.ini < 400) { pararMicAssist(true); aviso("Segure o microfone enquanto fala e solte para enviar."); }
+    else { r.enviar = true; pararMicAssist(false); }
+  };
+  b.addEventListener("pointerdown", e => {
+    if (e.button || e.isPrimary === false) return;
+    clique = true;
+    if (astTela.mic || astTela.micFim || Date.now() - (astTela.enviouEm || 0) < 700) return;   // gravando por toque: o clique termina
+    clique = false;
+    ligarMicAssist();
+    const r = astTela.mic; if (!r) return;         // sem internet: já avisou
+    r.segura = true;
+    s = { r, t: Date.now(), x: e.clientX, y: e.clientY, trava: setInterval(travarSelecao, 1500) };
+    travarSelecao();
+    try { b.setPointerCapture(e.pointerId); } catch {}
+  });
+  b.addEventListener("pointermove", e => {
+    if (!s) return;
+    const c = Math.hypot(e.clientX - s.x, e.clientY - s.y) > 70;
+    if (c !== !!s.r.cancela) { s.r.cancela = c; if (c) vibrar(8); pintarEstadoAssist(); pintarAcaoAssist(); }
+  });
+  b.addEventListener("pointerup", fim); b.addEventListener("pointercancel", fim);
+  b.addEventListener("contextmenu", e => e.preventDefault());
+  b.onclick = () => {
+    if (!clique) { clique = true; return; }
+    if (Date.now() - (astTela.enviouEm || 0) < 700) return;   // 2º toque de um toque duplo no Enviar
+    if (astTela.mic) pararMicAssist(false); else ligarMicAssist();
+  };
 }
 function semMicAssist() {                           // sem permissão ou sem o serviço: o botão some e o texto de exemplo manda usar o do teclado
   astTela.mic = astTela.micFim = null; astTela.semMic = true;
@@ -27020,7 +27078,7 @@ function sobreAssist() {
     `Ele não escolhe ${ehInsp() ? "" : "a conclusão nem "}o responsável técnico, não assina e não gera o PDF: isso continua com você, no formulário.`,
     "As fotos mandadas aqui que não forem ligadas a um item não saem no PDF. A conversa fica só neste aparelho e acaba, com essas fotos, quando o documento é salvo ou pausado.",
     AVISO_DADOS_IA,
-    astTela.semMic ? "Para falar em vez de escrever, use o microfone do teclado." : "O que você fala no microfone do app é gravado, passa pela Cloudflare só para virar texto e não fica guardado."
+    astTela.semMic ? "Para falar em vez de escrever, use o microfone do teclado." : "Segure o microfone, fale e solte para enviar na hora (arraste o dedo para cancelar); com um toque só, o texto fica no campo para conferir antes. O que você fala no microfone do app é gravado, passa pela Cloudflare só para virar texto e não fica guardado."
   ].join("\n\n");
   perguntar({ titulo: "Sobre o assistente", texto, sim: "Entendi", nao: "Fechar" });
 }
@@ -27115,11 +27173,11 @@ $("assist-foto").onclick = () => {
 for (const id of ["in-assist-foto", "in-assist-cam", "in-assist-pdf"]) $(id).onchange = e => { const fs = [...e.target.files]; e.target.value = ""; fotosAssist(fs); };
 $("assist-acao").onclick = () => {
   const o = $("assist-acao").dataset.o;
-  if (o !== "enviar" && Date.now() - (astTela.enviouEm || 0) < 700) return;   // 2º toque de um toque duplo no Enviar: não para a resposta nem liga o microfone
+  if (o !== "enviar" && Date.now() - (astTela.enviouEm || 0) < 700) return;   // 2º toque de um toque duplo no Enviar: não para a resposta
   if (o === "parar") pararIa();
-  else if (o === "mic") { if (astTela.mic) pararMicAssist(false); else ligarMicAssist(); }
   else enviarAssist();
 };
+ligarSegurarMic($("assist-mic"));
 astCampo().addEventListener("input", aoDigitarAssist);
 astCampo().addEventListener("keydown", e => {        // computador: Enter envia e Shift+Enter pula linha; celular: o Enter pula linha (Ctrl+Enter envia nos dois)
   if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
@@ -27805,7 +27863,7 @@ function acaoDoGestoVoltar() {
     if (enviando || cam || !$("visor-pdf").hidden || !$("tela-assinar").hidden || document.querySelector("dialog[open]")) return;
     const t = e.touches[0], alvo = e.target;
     if (t.clientX < BORDA || !alvo.closest) return;
-    if ((alvo._botao || alvo).closest("input, textarea, select, [contenteditable], canvas, video, .ag-cal, #nav, #duo-faixa, #menu-op, .aviso, .barra, [draggable=true]")) return;
+    if ((alvo._botao || alvo).closest("input, textarea, select, [contenteditable], canvas, video, .ag-cal, #nav, #duo-faixa, #menu-op, #assist-mic, .aviso, .barra, [draggable=true]")) return;
     if (rolaDeLado(alvo)) return;
     if (acaoDoGestoVoltar()) g = { x: t.clientX, y: t.clientY, cy: Math.max(60, Math.min(innerHeight - 90, t.clientY)), ok: false, pronto: false };   // há para onde voltar
   }, { passive: true });
