@@ -2984,7 +2984,7 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo{ba
 #assist-texto::placeholder{font-size:15px}
 .ast-foto-bt{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;width:46px;height:46px;padding:0;border:1.5px solid var(--borda-campo);border-radius:23px;background:var(--papel);color:var(--marinho);font-family:inherit;font-size:15px;font-weight:var(--p6,600);white-space:nowrap;cursor:pointer}
 .ast-foto-bt .ic{width:23px;height:23px}
-.ast-foto-bt span{display:none}                     /* o nome "Escolher fotos" só no computador */
+.ast-foto-bt span{display:none}                     /* o nome "Adicionar" só no computador */
 /* o botão da direita é um só: microfone (campo vazio, com suporte), Enviar (há texto ou foto) ou Parar (resposta chegando, campo vazio) */
 #assist-acao .ic{margin-left:0}
 #assist-acao[data-o="enviar"] .ic{margin-left:-2px}
@@ -3020,6 +3020,20 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   .ast-entrada:not(:disabled):hover,.ast-bt:hover,.ast-desf:hover,.ast-foto-bt:hover,.ast-sug button:hover,.ast-soltas-rot:hover{background-color:rgba(127,127,127,.08)}
 }
 @media (hover:none){.ast-entrada:not(:disabled):active,.ast-bt:active,.ast-desf:active,.ast-foto-bt:active,.ast-sug button:active,.ast-soltas-rot:active,.ast-th:not(.sem):active{filter:brightness(.92)}}
+/* Celular: o campo é uma cápsula só, com o "+" e o microfone/Enviar redondos dentro dela (pedido do Gustavo em 02/01/2027: "igual o maisinho
+   do Claude"). O "+" abre o menu Câmera / Fotos / Arquivo PDF (#menu-op com a classe menu-ast) */
+@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
+  .ast-linha{gap:4px;padding:5px;border:1.5px solid var(--borda-campo);border-radius:29px;background:var(--papel)}
+  .ast-linha:has(textarea:focus){border-color:var(--ast-foco,var(--marinho));box-shadow:0 0 0 3px rgba(235,157,43,.45)}
+  #tela-assist .ast-linha textarea,#tela-assist .ast-linha textarea:focus{min-height:44px;padding:10px 8px;border:0;border-radius:0;background:none;box-shadow:none}
+  .ast-linha .ast-foto-bt,.ast-linha .chat-enviar{width:44px;height:44px;border-radius:50%}
+  .ast-linha .ast-foto-bt,#assist-acao[data-o="mic"]:not(.ouvindo){border:0;background:var(--ast-bola,rgba(28,60,97,.09))}
+  .ast-linha .ast-foto-bt .ic{width:26px;height:26px}
+}
+@media (prefers-color-scheme:dark){:root{--ast-bola:rgba(255,255,255,.1);--ast-foco:var(--laranja)}}
+.menu-op.menu-ast{min-width:232px;padding:8px;border-radius:24px;animation:none}
+.menu-op.menu-ast button{min-height:54px;padding:0 16px;border-radius:16px;font-size:17.5px}
+.menu-op.menu-ast button .ic.in{width:25px;height:25px;margin:-3px 16px 0 0}
 /* Administração: cartão do assistente (pedidos e custo dos últimos 30 dias, por pessoa) */
 .ast-adm{margin-bottom:8px;padding:12px 14px;border:1.5px solid var(--linha);border-radius:12px;background:var(--papel)}
 .ast-adm[hidden]{display:none}
@@ -3474,13 +3488,15 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
       <div class="ast-estado" id="assist-estado" role="status" hidden></div>
       <div class="ast-minis" id="assist-minis" hidden></div>
       <div class="ast-linha">
-        <button class="ast-foto-bt" id="assist-foto" type="button" aria-label="Escolher fotos" title="Escolher fotos"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span>Escolher fotos</span></button>
+        <button class="ast-foto-bt" id="assist-foto" type="button" aria-label="Adicionar foto ou arquivo" title="Adicionar foto ou arquivo" aria-haspopup="menu"><svg class="ic" aria-hidden="true"><use href="#i-mais"/></svg><span>Adicionar</span></button>
         <textarea id="assist-texto" rows="1" maxlength="6000" aria-label="Mensagem para o assistente" autocomplete="off"></textarea>
         <button class="chat-enviar" id="assist-acao" type="button" data-o="enviar" aria-label="Enviar"><svg class="ic" aria-hidden="true"><use id="assist-acao-ic" href="#i-enviar"/></svg></button>
       </div>
     </div>
   </div>
   <input type="file" id="in-assist-foto" accept="image/*" multiple hidden>
+  <input type="file" id="in-assist-cam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="in-assist-pdf" accept="application/pdf,.pdf" hidden>
 </div>
 
 <!-- meu perfil: foto, dados, preferências e a conta (pedido do Gustavo em 14/11/2026); antes da tela de assinar, que abre por cima dela -->
@@ -16932,10 +16948,10 @@ function menuOpcoes(alvo, opcoes, atual, aoEscolher) {
   if (!m) {
     m = el("div", "menu-op"); m.id = "menu-op"; m.setAttribute("role", "menu"); m.hidden = true; document.body.appendChild(m);
     document.addEventListener("pointerdown", e => { if (!m.hidden && !m.contains(e.target)) m.hidden = true; }, true);
-    document.addEventListener("scroll", e => { if (!m.hidden && !m.contains(e.target)) m.hidden = true; }, true);
+    document.addEventListener("scroll", e => { if (!m.hidden && !m.contains(e.target) && !m.classList.contains("menu-ast")) m.hidden = true; }, true);   // menu-ast: a conversa do assistente rola sozinha enquanto a resposta chega
     window.addEventListener("resize", () => { m.hidden = true; });
   }
-  m.innerHTML = ""; m.classList.remove("multi", "menu-aba");
+  m.innerHTML = ""; m.classList.remove("multi", "menu-aba", "menu-ast");
   const eAtual = v => Array.isArray(atual) ? atual.includes(v) : v === atual;   // atual pode ser uma lista (ordem + filtros)
   for (const [v, rot, cls] of opcoes) {
     if (v === null) { m.appendChild(el("div", cls || "menu-tit", rot)); continue; }   // título de um grupo de opções
@@ -25507,7 +25523,7 @@ async function adicionarFotosIa(arquivos) {
   const ld = assist.ld, chat = assist.chat, ger = assist.ger;
   let n = 0;
   for (const a of [...(arquivos || [])]) {
-    if (a?.type && !/^image\//.test(a.type)) { avisarIa("erro", { texto: "Aqui só entram fotos." }); continue; }   // tipo vazio (alguns seletores): deixa tentar; o que não for imagem falha ao reduzir
+    if (a?.type && !/^image\//.test(a.type)) { avisarIa("erro", { texto: "Aqui só entram fotos e PDF." }); continue; }   // tipo vazio (alguns seletores): deixa tentar; o que não for imagem falha ao reduzir
     if (chat.rasc.fotos.length >= IA_FOTOS_MSG) { avisarIa("erro", { texto: `No máximo ${IA_FOTOS_MSG} fotos por mensagem. Envie estas e mande as outras em seguida.` }); break; }
     let blob, chave;
     try { blob = await reduzirFotoLaudo(a); if (!blob) throw new Error("foto vazia"); chave = novaChaveFoto(); await gravarFotoLaudo(chave, blob); }
@@ -26749,10 +26765,61 @@ function aoMudarAssist(tipo, d = {}) {
 async function fotosAssist(arquivos) {
   const fs = [...(arquivos || [])];
   if (!fs.length || !iaTelaAberta()) return;
+  const chat = assist.chat;
   astTela.preparando++; pintarEstadoAssist();
-  try { await adicionarFotosIa(fs); }
+  try {
+    for (const f of fs) {
+      const pags = ehPdfAvcb(f) ? await paginasPdfAssist(f) : [f];
+      if (assist.chat !== chat || !iaTelaAberta()) return;   // trocou de laudo ou saiu enquanto o PDF era lido
+      if (pags.length && await adicionarFotosIa(pags) < pags.length && assist.chat?.rasc.fotos.length >= IA_FOTOS_MSG) break;   // não coube (o motor já avisou); foto com erro não para as outras
+    }
+  }
   catch (e) { console.error("assistente: fotos", e); aviso("Não foi possível usar estas fotos.", true); }
   finally { astTela.preparando = Math.max(0, astTela.preparando - 1); pintarEstadoAssist(); pintarAcaoAssist(); }
+}
+// PDF na conversa: o assistente recebe imagens, então cada página vira uma (até completar as IA_FOTOS_MSG da mensagem). PDF maior: pergunta a partir de qual página
+async function paginasPdfAssist(f) {
+  const vagas = IA_FOTOS_MSG - (assist.chat?.rasc?.fotos?.length || 0);
+  if (vagas <= 0) { aviso(`No máximo ${IA_FOTOS_MSG} fotos ou páginas por mensagem. Envie estas e mande as outras em seguida.`, true); return []; }
+  let pdf;
+  try { await carregarPdfjs(); pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise; }
+  catch (e) {
+    console.error("assistente: pdf", e);
+    aviso(!window.pdfjsLib ? "Sem internet para abrir o PDF. Tente de novo com sinal." : e?.name === "PasswordException" ? "Este PDF tem senha. Tire a senha e mande de novo." : "Não foi possível abrir este PDF.", true);
+    return [];
+  }
+  try {
+    let ini = 1;
+    if (pdf.numPages > vagas) {
+      const r = await perguntar({ titulo: `O PDF tem ${pdf.numPages} páginas`, texto: vagas > 1 ? `Cabem mais ${vagas} páginas nesta mensagem.` : "Cabe mais 1 página nesta mensagem.",
+        campos: [{ id: "ini", rotulo: "A partir de qual página?", tipo: "texto", valor: "1" }], sim: "Adicionar", nao: "Desistir" });
+      if (!r) return [];
+      ini = Math.min(pdf.numPages, Math.max(1, parseInt(r.campos?.ini, 10) || 1));
+    }
+    const out = [];
+    for (let p = ini; p <= Math.min(pdf.numPages, ini + vagas - 1); p++) {
+      const pg = await pdf.getPage(p), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1400 / Math.max(v1.width, v1.height) }), c = document.createElement("canvas");
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      const b = await new Promise(ok => c.toBlob(ok, "image/jpeg", .92));
+      c.width = c.height = 0;                      // iPhone: solta a memória do desenho
+      if (b) out.push(new File([b], `pagina-${p}.jpg`, { type: "image/jpeg" }));
+    }
+    return out;
+  } catch (e) { console.error("assistente: pdf", e); aviso("Não foi possível ler este PDF.", true); return []; }
+  finally { try { pdf.destroy(); } catch {} }
+}
+// "+" do campo: Câmera (tira na hora), Fotos (galeria) e Arquivo PDF. No computador não há câmera: só os outros dois
+function abrirMaisAssist() {
+  if (!iaTelaAberta()) return;
+  const b = $("assist-foto");
+  const ops = [["camera", "Câmera", "in-assist-cam"], ["imagem", "Fotos", "in-assist-foto"], ["doc", "Arquivo PDF", "in-assist-pdf"]].filter(o => !computador.matches || o[0] !== "camera");
+  menuOpcoes(b, ops.map((o, i) => [String(i), o[1]]), null, v => $(ops[+v][2]).click());
+  const m = $("menu-op"); m.classList.add("menu-aba", "menu-ast");
+  m.querySelectorAll("button").forEach((bt, i) => comIc(bt, ops[i][0], ops[i][1]));
+  const r = b.getBoundingClientRect();
+  m.style.left = Math.max(8, r.left - 6) + "px"; m.style.top = Math.max(8, r.top - m.offsetHeight - 14) + "px";   // em cima do "+", encostado à esquerda da cápsula
+  if (!computador.matches && m.contains(document.activeElement)) document.activeElement.blur();   // aberto com o dedo: sem o contorno de foco
 }
 function aoDigitarAssist() {
   ajustarCampoAssist(); pintarAcaoAssist();
@@ -27019,8 +27086,14 @@ $("assist-voltar").onclick = () => fecharAssist();
 $("assist-sobre").onclick = sobreAssist;
 $("assist-limpar").onclick = limparAssist;
 $("assist-soltas-rot").onclick = () => aviso("Fotos mandadas ao assistente que ainda não foram ligadas a nenhum item. Diga de qual item é cada uma: as que ficarem sem item não saem no PDF e são apagadas quando o documento é salvo ou pausado.");
-$("assist-foto").onclick = () => $("in-assist-foto").click();   // o seletor do próprio celular, sem "capture" (câmera ou galeria, várias de uma vez), como o botão Foto dos itens
-$("in-assist-foto").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; fotosAssist(fs); };
+let maisAssistAberto = false;                      // o menu já estava aberto quando o dedo desceu: o toque só fecha
+window.addEventListener("pointerdown", e => { if (e.target.closest?.("#assist-foto")) maisAssistAberto = !!$("menu-op") && !$("menu-op").hidden; }, true);   // antes do ouvinte que fecha o menu
+$("assist-foto").onclick = () => {
+  if (maisAssistAberto) { maisAssistAberto = false; return; }
+  if (!computador.matches && document.activeElement === astCampo()) { astCampo().blur(); setTimeout(abrirMaisAssist, 320); }   // teclado aberto: o campo desce antes, e o menu abre no lugar certo
+  else abrirMaisAssist();
+};
+for (const id of ["in-assist-foto", "in-assist-cam", "in-assist-pdf"]) $(id).onchange = e => { const fs = [...e.target.files]; e.target.value = ""; fotosAssist(fs); };
 $("assist-acao").onclick = () => {
   const o = $("assist-acao").dataset.o;
   if (o !== "enviar" && Date.now() - (astTela.enviouEm || 0) < 700) return;   // 2º toque de um toque duplo no Enviar: não para a resposta nem liga o microfone
@@ -27034,7 +27107,7 @@ astCampo().addEventListener("keydown", e => {        // computador: Enter envia 
   if (computador.matches || e.ctrlKey || e.metaKey) { e.preventDefault(); enviarAssist(); }
 });
 astCampo().addEventListener("paste", e => {          // colar uma imagem: entra como foto
-  const fs = [...(e.clipboardData?.files || [])].filter(f => /^image\//.test(f.type));
+  const fs = [...(e.clipboardData?.files || [])].filter(f => /^image\//.test(f.type) || ehPdfAvcb(f));
   if (fs.length) { e.preventDefault(); fotosAssist(fs); }
 });
 astCorpo().addEventListener("scroll", () => { const c = astCorpo(); chatRol.set(AST_CHAVE, { top: c.scrollTop, perto: c.scrollHeight - c.scrollTop - c.clientHeight < 60 }); }, { passive: true });
@@ -27832,8 +27905,8 @@ document.addEventListener("drop", e => {
   e.preventDefault();
   document.body.classList.remove("soltando");
   if (podeSoltarAssist()) {                        // assistente do laudo à vista: as imagens entram como fotos do campo (antes dos outros ramos)
-    const imgs = [...e.dataTransfer.files].filter(f => f.type.startsWith("image/") || ehImgArq(f.name));
-    if (imgs.length) fotosAssist(imgs); else aviso("Aqui só entram fotos.", true);
+    const imgs = [...e.dataTransfer.files].filter(f => f.type.startsWith("image/") || ehImgArq(f.name) || ehPdfAvcb(f));
+    if (imgs.length) fotosAssist(imgs); else aviso("Aqui só entram fotos e PDF.", true);
     return;
   }
   if (!$("tela-assist").hidden) return;            // assistente aberto com outra coisa por cima (foto no visualizador, pergunta): nada a fazer

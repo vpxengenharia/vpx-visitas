@@ -21,6 +21,7 @@ Do Claude (o Gustavo pode pedir outra coisa):
 - **Fotos sem item:** foto mandada na conversa que não foi ligada a nenhum item fica só na conversa. Não sai no PDF e é apagada quando o laudo é salvo, pausado ou descartado (o app avisa antes).
 - **A conversa fica no aparelho e acaba quando o laudo é salvo ou pausado.** Reabrir (em qualquer aparelho) começa uma conversa nova, já com o que está preenchido. As marcas "preenchido pelo assistente" acompanham o laudo pausado.
 - **Sem internet** dá para continuar mandando fotos e texto: ficam guardados no celular e vão quando o sinal voltar (subsolo, casa de bombas).
+- **"+" do campo** (pedido do Gustavo em 02/01/2027, "igual o maisinho do Claude"; vale por cima do que está abaixo sobre o botão Foto): menu **Câmera** (`in-assist-cam`, `capture`), **Fotos** (`in-assist-foto`; no iPhone o sistema ainda mostra o menu dele, Fototeca/Tirar foto/Arquivos: não dá para pular) e **Arquivo PDF** (`in-assist-pdf`; `paginasPdfAssist` transforma cada página numa imagem de 1400 px que entra como foto F…, até completar 6 por mensagem; PDF maior pergunta a partir de qual página; o servidor não mudou). No computador, só Fotos e Arquivo PDF; arrastar e colar também aceitam PDF. No celular o campo é uma cápsula só com os botões dentro.
 - **Câmera:** o seletor do próprio celular (o mesmo do botão Foto dos itens). A câmera do app dentro da conversa fica para depois.
 - **Computador:** a mesma tela por cima (coluna), sem painel lateral.
 
