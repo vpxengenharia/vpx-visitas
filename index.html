@@ -21990,9 +21990,11 @@ function fecharPerfil(voltar = true) {
 // opções da foto: só ao tocar nela ou na câmera dela (pedido do Gustavo em 02/01/2027: os botões na página "ficam feios")
 function menuFotoPerfil(b) {
   const foto = meuPerfil().foto, pc = computador.matches;
-  const ops = [!pc && ["camera", "Tirar foto", () => $("in-perfil-cam").click()], ["imagem", pc ? "Escolher foto" : "Galeria", () => $("in-perfil-foto").click()],
+  // iPhone: uma opção só, porque o próprio iPhone abre o menu Fototeca / Tirar Foto / Escolher Arquivos e não deixa pular (pedido do Gustavo em 02/01/2027)
+  const ops = [!pc && !EH_IOS && ["camera", "Tirar foto", () => $("in-perfil-cam").click()],
+    ["imagem", EH_IOS ? "Trocar a foto" : pc ? "Escolher foto" : "Galeria", () => $("in-perfil-foto").click()],
     foto && ["girar", "Ajustar", ajustarFotoPerfil], foto && ["lixeira", "Remover a foto", removerFotoPerfil]].filter(Boolean);
-  if (ops.length === 1) { ops[0][2](); return; }   // computador, ainda sem foto: vai direto escolher
+  if (ops.length === 1) { ops[0][2](); return; }   // computador e iPhone, ainda sem foto: vai direto escolher
   menuOpcoes(b, ops.map((o, i) => [String(i), o[1]]), null, v => ops[+v][2]());
   const m = $("menu-op"), r = b.getBoundingClientRect(); m.classList.add("menu-aba");
   m.querySelectorAll("button").forEach((bt, i) => comIc(bt, ops[i][0], ops[i][1]));
