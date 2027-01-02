@@ -3227,6 +3227,12 @@ button.pg-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:no
 .pg-row.pc-marcada{background:var(--pg-tinta)}
 #pc-lote{bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap;gap:6px 8px;margin:12px 0 0;padding:8px 8px 8px 10px;border-color:var(--vt-borda);border-radius:26px;box-shadow:0 10px 30px rgba(19,37,59,.2),0 0 0 1px var(--vt-fio)}
 @media (prefers-color-scheme:dark){#pc-lote{box-shadow:0 10px 30px rgba(0,0,0,.5)}}
+/* cartões (celular, Duo e iPad): presa no pé da tela, fora da rolagem (pintarLotePC a muda de lugar); na coluna do Duo termina na mesma linha
+   da cápsula das abas (a conta do bottom é a do .df-baixo) e, sem a coluna, na altura da barra de abas */
+#tela-pc > #pc-lote{position:absolute;left:16px;right:16px;bottom:var(--nav-pe,12px);max-width:560px;margin:0 auto}
+html.duo-col #tela-pc > #pc-lote{right:calc(16px + var(--faixa));bottom:calc(7.33px + env(safe-area-inset-bottom,0px))}
+#tela-pc.pg-f > #pc-lote{display:none}
+#tela-pc:has(> #pc-lote:not([hidden])) .avcb-corpo{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}   /* a última solicitação rola até acima da barra */
 .lt-x{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--pg-tinta);color:var(--tinta);cursor:pointer}
 .lt-x::after{content:"";position:absolute;inset:-6px}
 .lt-x .ic{width:16px;height:16px}
@@ -12241,7 +12247,8 @@ function celSelPC(p) {
 }
 // marca as caixas e as linhas conforme pcSel e refaz a barra de baixo (sem redesenhar a tabela: não perde a rolagem nem o foco)
 function pintarLotePC() {
-  const lista = $("pc-lista"), bar = $("pc-lote");
+  const lista = $("pc-lista"), bar = $("pc-lote"), tela = $("tela-pc");
+  if (cartoesPC() !== (bar.parentNode === tela)) cartoesPC() ? tela.append(bar) : lista.after(bar);   // cartões: presa no pé da tela; tabela do computador: logo depois dela
   const caixas = [...lista.querySelectorAll("input[data-id]")];
   caixas.forEach(c => { c.checked = pcSel.has(c.dataset.id); c.closest("tr, .pg-row").classList.toggle("pc-marcada", c.checked); });
   const hab = caixas.filter(c => !c.disabled), todos = $("pc-sel-todos");
