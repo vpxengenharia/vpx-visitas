@@ -2825,7 +2825,7 @@ html.segurando,html.segurando *{-webkit-user-select:none!important;user-select:n
 .df-aba-cx .tique{position:absolute;left:-2px;top:-4px;z-index:2;width:48px;height:52px}
 .df-aba.apertada{transform:scale(.92)}
 /* dentro dos outros botões (SEL_TATIL): cobre o botão inteiro. !important: as regras dos campos (.campo input etc.) não podem mudar o interruptor */
-:where(button.btn.prim,.li-st button,#btn-seq,.df-btn){position:relative}
+:where(button.btn.prim,.li-st button,#btn-seq,.df-btn,.menu-op.menu-aba button){position:relative}
 button>.tique{position:absolute!important;inset:-2px!important;width:calc(100% + 4px)!important;height:calc(100% + 4px)!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;z-index:2}
 button:disabled>.tique{display:none!important}
 
@@ -4349,7 +4349,9 @@ function encPath(p) { return p.split("/").filter(Boolean).map(encodeURIComponent
 function lerLS(k, padrao) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; } catch { return padrao; } }
 function gravarLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 const espera = ms => new Promise(r => setTimeout(r, ms));
-const vibrar = p => { try { navigator.vibrate?.(p); } catch {} };   // só Android; o iPhone não vibra por site
+// só Android; o iPhone não vibra por site. SUAVE: todas as vibrações mais leves (pedido do Gustavo em 02/01/2027); o site só controla a duração, não a força. As pausas (posições ímpares) não mudam
+const SUAVE = .65;
+const vibrar = p => { const f = ms => Math.max(5, Math.round(ms * SUAVE)); try { navigator.vibrate?.(Array.isArray(p) ? p.map((ms, i) => i % 2 ? ms : f(ms)) : f(p)); } catch {} };
 const VIB_ERRO = [40, 60, 40];                       // Android: deu erro ou falta preencher algo
 /* Toque tátil no iPhone (pedido do Gustavo em 01/01/2027; testado por ele no Duo na barra de abas: "ficou excelente"). O iPhone não tem navigator.vibrate; o único jeito é o
    interruptor nativo (<input type="checkbox" switch>): quando o DEDO toca nele, o iOS dá um "tique" (pelo script não dá mais, desde o iOS 26.5).
@@ -4378,10 +4380,10 @@ function pintarTiquesNav(abas) {                   // um interruptor por aba à 
   cx.replaceChildren(...abas.map(b => tiqueDe(b)));
 }
 /* Os outros botões com toque tátil: o botão principal (laranja) de cada tela, Conforme / Não conforme / N/A, Câmera, o disparo da câmera e o
-   "+" da coluna do Duo. Botão novo que precise do toque: pôr o seletor aqui. No Android vibra no clique; no iPhone o interruptor vai DENTRO do
+   "+" da coluna do Duo e as opções do menu que abre ao segurar uma aba (.menu-aba). Botão novo que precise do toque: pôr o seletor aqui. No Android vibra no clique; no iPhone o interruptor vai DENTRO do
    botão (acompanha tamanho, posição e situação dele) e é posto de novo sempre que o texto do botão é trocado. Se faltar, o toque cai no
    próprio botão e funciona como antes, só sem o "tique". */
-const SEL_TATIL = "button.btn.prim, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo";
+const SEL_TATIL = "button.btn.prim, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo, .menu-op.menu-aba button";
 function porTiques(raiz) {
   const um = b => { if (![...b.children].some(c => c._botao)) b.appendChild(novoTique(b)); };
   if (raiz.matches?.(SEL_TATIL)) um(raiz);
@@ -7135,7 +7137,7 @@ async function gravar() {
   c.inicio = Date.now();
   rec.start(1000);
   c.gravando = true; c.ocupado = false;
-  navigator.vibrate?.(30);
+  vibrar(30);
   try { c.trava = await navigator.wakeLock?.request("screen"); } catch {}
   // miniatura: um quadro do começo do vídeo
   quadroVideo().then(b => {
@@ -7170,7 +7172,7 @@ function finalizarGravacao(c, rec, partes) {
   const blob = new Blob(partes, { type: tipo });
   if (blob.size) {
     c.fotos.push(new File([blob], `video_${c.inicio}.${tipo.includes("webm") ? "webm" : "mp4"}`, { type: tipo, lastModified: c.inicio }));
-    navigator.vibrate?.(30);
+    vibrar(30);
   } else aviso("O vídeo não foi gravado. Tente de novo.", true);
   if (cam === c) {
     $("cam-tempo").hidden = true;
@@ -7285,7 +7287,7 @@ async function fotografar() {
   $("cam-disparo").disabled = true; $("cam-ok").disabled = true;
   const fl = $("cam-flash");
   fl.classList.add("ver"); setTimeout(() => fl.classList.remove("ver"), 60);
-  navigator.vibrate?.(30);
+  vibrar(30);
   const zDigital = c.zoomHw ? 1 : c.zoom;          // zoom da câmera já vem na foto; o digital é recortado aqui
   try {
     let blob = null;
@@ -27815,7 +27817,7 @@ document.addEventListener("click", e => {
   if (e.target._botao) {                           // interruptor do toque tátil (iPhone): o "tique" já foi dado; o clique vai para o botão embaixo
     e.stopPropagation(); e.target.blur();          // sem preventDefault (desfaria a virada) e sem foco (pareceria um campo sendo preenchido)
     const arrastou = toqueTique?.i === e.target && toqueTique.fora; toqueTique = null;
-    if (segurouAba) segurouAba = false; else if (!arrastou) repassarTique(e.target);   // arrastar o dedo por cima viraria o interruptor: não é um toque no botão
+    if (segurouAba && e.target._botao.matches("#nav button, .df-aba")) segurouAba = false; else if (!arrastou) repassarTique(e.target);   // arrastar o dedo por cima viraria o interruptor: não é um toque no botão
     return;
   }
   const t = e.isTrusted && !computador.matches && e.target.closest?.(SEL_TATIL);   // Android: vibra no toque (o disparo da câmera já vibra sozinho)
