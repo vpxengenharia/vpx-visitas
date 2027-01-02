@@ -27960,7 +27960,9 @@ async function ligarMicAssist() {
   pintarEstadoAssist(); pintarAcaoAssist();
   const soltar = () => { clearInterval(r.relogio); try { r.som?.getTracks().forEach(t => t.stop()); } catch {} if (astTela.mic === r) astTela.mic = null; };
   try {
-    r.som = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    // iPhone: microfone no modo simples. Com o cancelamento de eco ele liga no modo de chamada (teste de 02/01/2027, para a ilha preta não crescer
+    // e empurrar a hora e a bateria para cima do Voltar no Duo). Aqui não toca som nenhum: o cancelamento de eco não faz falta
+    r.som = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: !EH_IOS, noiseSuppression: true, autoGainControl: true } });
     if (r.descartado || astTela.mic !== r || !iaTelaAberta()) { soltar(); pintarEstadoAssist(); pintarAcaoAssist(); if (r.soltou && iaTelaAberta()) aviso("Microfone pronto. Agora segure, fale e solte."); return; }   // soltou: o dedo saiu para responder à permissão do aparelho
     const tipo = ["audio/webm;codecs=opus", "audio/mp4"].find(t => MediaRecorder.isTypeSupported(t));
     r.rec = new MediaRecorder(r.som, { ...(tipo ? { mimeType: tipo } : {}), audioBitsPerSecond: 32000 });
