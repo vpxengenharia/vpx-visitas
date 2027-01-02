@@ -3099,7 +3099,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 .versao-app{margin:14px 0 4px;max-width:none;text-align:center;font-size:13.5px;color:var(--suave)}
 #nav-versao{margin:4px 0 0;font-size:12.5px}
 #nav-versao:empty{display:none}
-/* barra de baixo: Início · Comercial · Operacional · Financeiro · Mais (a ordem é a dos botões do #nav) */
+/* barra de baixo: Início · Comercial · Operacional · Financeiro · Mais (a ordem é a dos botões do #nav); a Visita comercial fica no Comercial */
 /* Clientes no celular: "‹ Mais" ao lado do título (a aba saiu da barra de baixo em 02/01/2027) */
 .cl-tit{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .cl-tit .hub-voltar,.cl-tit .hub-tit{margin:0}
@@ -14951,6 +14951,7 @@ function linha(ico, texto, sub, fn, qtd) {
   return b;
 }
 const podeFin = () => pode("comp") || podeTrans() || pode("nf");  // Financeiro = comprovantes, transações e notas fiscais (as solicitações têm entrada própria desde 12/11/2026; as notas vieram de Registros em 13/11/2026)
+const podeComer = () => pode("funil") || podeVerCt() || pode("com");   // Comercial: oportunidades, contratos e a visita comercial
 const podeSol = () => Object.keys(TIPOS_PED).some(podeTipo);
 function atualizarNav() {
   const nav = $("nav");
@@ -14961,7 +14962,7 @@ function atualizarNav() {
   nav.querySelector('[data-acao="its"]').hidden = !pode("normas");
   nav.querySelector('[data-acao="admin"]').hidden = !ehAdmin();
   nav.querySelector('[data-acao="tar"]').hidden = !podeVerTarefas();
-  nav.querySelector('[data-acao="funil"]').hidden = nav.querySelector('[data-s="comer"]').hidden = !pode("funil") && !podeVerCt();
+  nav.querySelector('[data-acao="funil"]').hidden = nav.querySelector('[data-s="comer"]').hidden = !podeComer();
   pintarQtdCt();                                   // contratos esperando a assinatura da pessoa (item Comercial e Mais)
   nav.querySelector('[data-acao="op"]').hidden = !podeVerOp() && !SUBMENUS_NAV.op.some(it => it[0] && it[2]());   // também para quem só tem as opções que eram de Registros
   const nOp = conta ? alertaOp() : 0;               // tarefas do Operacional da pessoa atrasadas ou para hoje
@@ -14977,7 +14978,7 @@ function atualizarNav() {
   $("nav-versao").textContent = conta ? textoVersao() : "";
   if (conta && !$("nav-av").childNodes.length) pintarAvatarNav();
   const s = secao === "trabalho" ? trabDe : secao;   // formulário aberto: marca de onde ele veio (no computador o menu continua à vista)
-  let atual = s === "cliente" ? "clientes" : s === "mod" ? "reg" : s;
+  let atual = s === "cliente" ? "clientes" : s === "mod" ? paiMod() : s;
   if (computador.matches) {
     if (atual === "reg") atual = "op";             // a página Operacional (antiga Registros) e o que abre dela: no computador marca o item Operacional (pedido do Gustavo em 13/11/2026)
     if (atual === "comer") atual = "funil";        // a página Comercial do celular (a janela ficou larga)
@@ -15121,10 +15122,11 @@ const MOD_INFO = {
   serv: { ico: "chave", tit: "Relatórios de serviço", novo: "Novo relatório de serviço", busca: { q: "Relatório de Serviço", pasta: () => CONFIG.pastaServicos } }
 };
 let modAtual = "laudo";
+const paiMod = () => modAtual === "com" ? "comer" : "reg";   // a Visita comercial fica no Comercial (pedido do Gustavo em 02/01/2027); os outros assuntos, no Operacional
 function abrirModulo(m) { modAtual = m; irPara("mod"); }
 function desenharModulo() {
   const m = modAtual, info = MOD_INFO[m], t = $("tela-mod"); t.innerHTML = "";
-  const v = el("button", "hub-voltar", "‹ Operacional"); v.type = "button"; v.onclick = () => history.state?.sub ? voltarSub() : irPara("reg");
+  const v = el("button", "hub-voltar", paiMod() === "comer" ? "‹ Comercial" : "‹ Operacional"); v.type = "button"; v.onclick = () => history.state?.sub ? voltarSub() : irPara(paiMod());
   { const h = el("h1", "hub-tit"); h.append(icCaixa(info.ico), info.tit); t.append(v, h); }
   const n = el("button", "btn prim cria-duo", "+ " + info.novo); n.type = "button"; n.style.marginBottom = "14px"; n.onclick = () => novoDoModulo(m);
   t.appendChild(n);
@@ -22028,7 +22030,7 @@ function resumoOp() {                              // linha "Andamento dos clien
 function desenharReg() {
   const t = $("tela-reg"); t.innerHTML = "";
   t.appendChild(el("h1", "hub-tit", "Operacional"));
-  const modos = MODOS_APP.filter(([m]) => pode(m));
+  const modos = MODOS_APP.filter(([m]) => m !== "com" && pode(m));   // a Visita comercial fica no Comercial
   if (!modos.length && !podeSol() && !pode("os") && !pode("avcb") && !pode("equip") && !pode("orc") && !pode("nf") && !podeVerTarefas() && !pode("funil") && !podeVerOp() && !podeVerAv()) { t.appendChild(el("p", "sem-acesso-msg", "Você ainda não tem acesso às funções do app. Peça ao administrador para liberar.")); return; }
   if (podeVerOp()) {                               // as tarefas de cada cliente (área Operacional do monday), no topo
     const r = resumoOp(), l = el("div", "hub-lista");
@@ -22167,6 +22169,7 @@ function desenharComer() {
     l.appendChild(linha("funil", "Vendas", lido ? `${ops.length} em negociação` + (soma ? " · " + reais(soma) : "") : "Oportunidades, propostas e ligações", () => abrirFunil()));
     l.appendChild(linha("mais", "Nova oportunidade", "", () => abrirFunil({ nova: {} })));
   }
+  if (pode("com")) l.appendChild(linha("maleta", "Visita comercial", "Ficha de levantamento e relatório", () => abrirModulo("com")));
   if (pode("orc")) l.appendChild(linha("orcamento", "Orçamentos", "Propostas em PDF e próximo número", () => abrirOrcamentos()));
   if (podeVerCt()) l.appendChild(linha("contrato", "Contratos", resumoCt(), () => abrirContratos(), nParaMimCt()));
   t.appendChild(l.children.length ? l : el("p", "sem-acesso-msg", "Você não tem acesso ao Comercial. Peça ao administrador para liberar."));
@@ -28213,7 +28216,7 @@ const SUBMENUS_NAV = {
     ["clientes", "Andamento dos clientes", () => podeVerOp(), () => abrirOp()],   // a lista dos clientes do Operacional (antes abria pelo nome do item)
     ["os", "Ordens de serviço", () => pode("os"), () => abrirOS(), "reg"],
     [null, "Novo registro"],                       // títulos de grupo (pedido do Gustavo em 13/11/2026, item 3 da análise do menu)
-    ...MODOS_APP.filter(([m]) => m !== "comp").map(([m, , nome]) => ["m-" + m, nome, () => pode(m), () => abrirModulo(m)]),
+    ...MODOS_APP.filter(([m]) => m !== "comp" && m !== "com").map(([m, , nome]) => ["m-" + m, nome, () => pode(m), () => abrirModulo(m)]),
     [null, "Controles"],
     ["avcb", "AVCB, extintores e mangueiras", () => pode("avcb") || pode("equip"), () => abrirAvcb(), "reg"],   // uma tela só (pedido do Gustavo em 13/11/2026)
     ["av", "Avaliações dos treinamentos", () => podeVerAv(), () => abrirAvaliacoes(), "reg"]   // pesquisa de satisfação dos treinamentos de brigada (26/11/2026)
@@ -28222,6 +28225,7 @@ const SUBMENUS_NAV = {
     ["vendas", "Vendas", () => pode("funil"), () => abrirFunil()],   // os grupos (Em negociação, Prospecção, Encerradas, Todas) ficam na própria tela (pedido do Gustavo em 13/11/2026)
     ["orc", "Orçamentos", () => pode("orc"), () => { abrirFunil(); orcNoComercial(); }],
     ["nova", "+ Nova oportunidade", () => pode("funil"), () => abrirFunil({ nova: {} })],
+    ["m-com", "Visita comercial", () => pode("com"), () => abrirModulo("com")],   // era do Operacional (02/01/2027)
     ["ct", "Contratos", () => podeVerCt(), () => abrirContratos()]   // assinatura eletrônica (24/11/2026)
   ],
   fin: [
@@ -28328,7 +28332,7 @@ function opcaoNavAtual() {
   if (ab("tela-eqv")) return ["op", "eqv"];
   if ([...document.querySelectorAll(".tela-avcb")].some(t => !t.hidden)) return null;   // outra tela por cima (pasta técnica, ficha…)
   const s = secao === "trabalho" ? trabDe : secao;
-  if (s === "mod") return ["op", "m-" + modAtual];
+  if (s === "mod") return [modAtual === "com" ? "funil" : "op", "m-" + modAtual];
   if (secao === "trabalho" && modo === "comp" && trabDe === "fin") return ["fin", "comp"];
   if (secao === "fin") return ["fin", "resumo"];
   return null;
@@ -28677,6 +28681,7 @@ function atalhosDaAba(s) {
     if (pode("avcb") || pode("equip")) a.push(["escudo", "Validades", () => abrirAvcb()]);
   } else if (s === "comer") {
     if (pode("funil")) a.push(["funil", "Vendas", () => abrirFunil()], ["mais", "Nova oportunidade", () => abrirFunil({ nova: {} })]);
+    if (pode("com")) a.push(["maleta", "Visita comercial", () => abrirModulo("com")]);
     if (pode("orc")) a.push(["orcamento", "Orçamentos", () => abrirOrcamentos()]);
     if (podeVerCt()) a.push(["contrato", "Contratos", () => abrirContratos()]);
   } else if (s === "fin") {
@@ -29083,7 +29088,7 @@ window.addEventListener("popstate", () => {
   const porCima = cam || !$("menu").hidden || [...document.querySelectorAll(".tela-avcb")].some(t => !t.hidden);
   // "voltar" numa página interna: cliente → Clientes (no mesmo ponto), página do assunto → Registros, Financeiro → de onde veio
   if (!porCima && temPasso() && !history.state?.sub) {
-    if (secao === "cliente") voltarParaClientes(); else irPara(secao === "mod" ? "reg" : secao === "clientes" ? "mais" : finDe);
+    if (secao === "cliente") voltarParaClientes(); else irPara(secao === "mod" ? paiMod() : secao === "clientes" ? "mais" : finDe);
     return;
   }
   if (!porCima && secao === "trabalho" && !history.state?.trab) {
