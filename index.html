@@ -2296,6 +2296,10 @@ html.duo-col .na-faixa{display:none!important}
    não aparece… aparece um ícone grande no meio da tela"). Tela nova: pôr .cria-duo no botão de criar e .volta-duo no de voltar de dentro
    (.df-medir: posta por um instante para saber se o botão estaria à vista) */
 html.duo-col .cria-duo:not(.df-medir),html.duo-col .volta-duo:not(.df-medir){display:none!important}
+/* busca das telas: na coluna vira uma lupa (pedido do Gustavo em 02/01/2027, como no app do Claude). O campo só aparece ao tocar nela
+   (df-aberta, ver abrirBuscaDuo) ou enquanto tem algo escrito */
+html.duo-col :is(.avcb-busca,.hub-busca):placeholder-shown:not(.df-aberta):not(.df-medir){display:none!important}
+html.duo-col :is(.tar-ctrl,.orc-filtros):not(:has(> :not(.avcb-busca:placeholder-shown:not(.df-aberta):not(.df-medir)))){display:none}   /* a linha que só tinha a busca: sem o espaço vazio */
 html.duo-col #os-corpo .hub-voltar{display:none}   /* OS nova: o "‹ Ordens" da coluna já faz o mesmo */
 #duo-faixa{display:none}
 html.duo-col #duo-faixa{display:block;position:fixed;top:0;right:0;bottom:0;width:var(--faixa);z-index:36;pointer-events:none}
@@ -2806,6 +2810,16 @@ html.duo-sis #duo-faixa .df-grupo{width:72px}   /* faixa da hora fora do app: o 
 .df-aba{width:44px;height:44px}
 .df-aba::after{content:"";position:absolute;inset:-4px -2px}
 .df-aba svg{width:24px;height:24px}
+/* ações da tela (lupa, Hoje, "+") numa cápsula só, separada do Voltar, como no app do Claude (pedido do Gustavo em 02/01/2027); com uma ação só, um botão redondo */
+.df-ac{position:relative;width:44px;height:44px;border:0;border-radius:50%;background:none;padding:0;display:grid;place-items:center;color:var(--tinta);cursor:pointer}
+.df-ac::after{content:"";position:absolute;inset:-4px -2px}
+.df-ac svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#duo-faixa svg text{fill:currentColor;stroke:none;font:700 8.6px/1 "Barlow",system-ui,sans-serif;text-anchor:middle}
+.df-ac.df-novo{color:var(--laranja)}
+.df-ac[aria-expanded="true"]{background:rgba(28,60,97,.12)}
+.df-ac:active{transform:scale(.92)}
+#duo-faixa.apertada-col .df-abas{gap:3px}
+@media (prefers-color-scheme:dark){.df-ac{color:#fff}.df-ac.df-novo{color:var(--laranja)}.df-ac[aria-expanded="true"]{background:rgba(255,255,255,.16)}}
 .df-aba .df-qtd{top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10.5px;line-height:16px}
 /* dedo segurando uma aba (ver travarSelecao no script): o iPhone escolhia o texto mais perto do dedo e mostrava "Copiar / Pesquisar" por cima do menu */
 html.segurando,html.segurando *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
@@ -2822,7 +2836,7 @@ html.segurando,html.segurando *{-webkit-user-select:none!important;user-select:n
 .df-aba-cx .tique{position:absolute;left:-2px;top:-4px;z-index:2;width:48px;height:52px}
 .df-aba.apertada{transform:scale(.92)}
 /* dentro dos outros botões (SEL_TATIL): cobre o botão inteiro. !important: as regras dos campos (.campo input etc.) não podem mudar o interruptor */
-:where(button.btn.prim,.li-st button,#btn-seq,.df-btn,.menu-op.menu-aba button,#assist-foto,#assist-acao){position:relative}
+:where(button.btn.prim,.li-st button,#btn-seq,.df-btn,.df-ac,.menu-op.menu-aba button,#assist-foto,#assist-acao){position:relative}
 button>.tique{position:absolute!important;inset:-2px!important;width:calc(100% + 4px)!important;height:calc(100% + 4px)!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;z-index:2}
 button:disabled>.tique{display:none!important}
 
@@ -4583,7 +4597,7 @@ function pintarTiquesNav(abas) {                   // um interruptor por aba à 
    "+" da coluna do Duo e as opções do menu que abre ao segurar uma aba (.menu-aba). Botão novo que precise do toque: pôr o seletor aqui. No Android vibra no clique; no iPhone o interruptor vai DENTRO do
    botão (acompanha tamanho, posição e situação dele) e é posto de novo sempre que o texto do botão é trocado. Se faltar, o toque cai no
    próprio botão e funciona como antes, só sem o "tique". */
-const SEL_TATIL = "button.btn.prim, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo, .menu-op.menu-aba button, #assist-foto, #assist-acao";
+const SEL_TATIL = "button.btn.prim, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo, .df-ac.df-novo, .menu-op.menu-aba button, #assist-foto, #assist-acao";
 function porTiques(raiz) {
   const um = b => { if (![...b.children].some(c => c._botao)) b.appendChild(novoTique(b)); };
   if (raiz.matches?.(SEL_TATIL)) um(raiz);
@@ -19868,7 +19882,7 @@ function desenharCad() {
   w.appendChild(nota);
   if (!pode) w.appendChild(el("p", "avcb-nota", "Só o administrador e quem tem as Transações cadastram e editam."));
   $("tela-tr").querySelector(".avcb-corpo").scrollTop = rol;
-  if (foco === "cad-busca") { busca.focus(); busca.setSelectionRange(busca.value.length, busca.value.length); }
+  if (foco === "cad-busca") { busca.classList.add("df-aberta"); busca.focus(); busca.setSelectionRange(busca.value.length, busca.value.length); }
 }
 /* filtros e ordem no título das colunas dos Cadastros (pedido do Gustavo em 14/11/2026: "em Financeiro… aplicar os filtros como em
    Tarefas"): a definição para o núcleo filtrarFC / cabecalhoFC / etiquetasFC. Centros: Código (principal: na tela estreita filtra também
@@ -28382,14 +28396,14 @@ computador.addEventListener("change", () => {      // janela passou da largura d
 });
 /* coluna de botões do Duo (CSS "Coluna de botões do Duo"): copia o "Voltar" e o botão de criar da tela de cima para a coluna da
    direita. A tela de cima é a .tela-avcb que está no meio da tela (elementFromPoint); sem nenhuma, o "‹ Início" do formulário
-   ou o "‹ Clientes"/"‹ Operacional" da página. Os originais ficam escondidos (na-faixa) e continuam fazendo o trabalho (o clique da
+   ou o "‹ Clientes"/"‹ Operacional" da página. As ações (lupa da busca, Hoje e criar) vão juntas numa cápsula. Os originais ficam escondidos (na-faixa) e continuam fazendo o trabalho (o clique da
    cópia é o clique deles). Refeito por um MutationObserver (telas abrindo e fechando), juntando as mudanças de 40 ms. */
 function pintarFaixaDuo() {
   if (!document.documentElement.classList.contains("duo")) return;
   if (!document.documentElement.classList.contains("duo-col")) {      // aberto em pé: barras normais, nada na coluna
     for (const e of document.querySelectorAll(".na-faixa")) e.classList.remove("na-faixa");
     if ($("duo-faixa")) for (const g of $("duo-faixa").children) g.innerHTML = "";
-    pintarFaixaDuo.v = pintarFaixaDuo.n = pintarFaixaDuo.assin = undefined;
+    pintarFaixaDuo.v = pintarFaixaDuo.n = pintarFaixaDuo.b = pintarFaixaDuo.h = pintarFaixaDuo.assin = undefined;
     return;
   }
   let f = $("duo-faixa");
@@ -28404,7 +28418,7 @@ function pintarFaixaDuo() {
     const ok = e.getClientRects().length > 0; e.classList.remove("df-medir"); if (tinha) e.classList.add("na-faixa");
     return ok;
   };
-  let voltar = null, novo = null, novos = [], outro = null;   // outro: o "‹ Voltar" do topo quando quem vale é o de dentro; novos: mais de um botão de criar na tela (Contas: a pagar e a receber) = o "+" abre um menu
+  let voltar = null, novo = null, novos = [], outro = null, busca = null, hoje = null;   // outro: o "‹ Voltar" do topo quando quem vale é o de dentro; novos: mais de um botão de criar na tela (Contas: a pagar e a receber) = o "+" abre um menu
   const porCima = !$("cam").hidden || !$("visor-pdf").hidden;      // câmera e visualizador cobrem a tela inteira: coluna vazia
   if (!porCima) {
     const meio = document.elementsFromPoint(Math.max(1, (innerWidth - f.offsetWidth) / 2), innerHeight / 2).find(x => !x.closest("#menu-op, .aviso, #gesto-voltar"));   // a tela que está de fato à vista no meio
@@ -28416,10 +28430,13 @@ function pintarFaixaDuo() {
       if (dentro) { outro = voltar; voltar = dentro; }   // detalhe ou formulário dentro da tela: volta um passo só
       novos = topo ? [...topo.querySelectorAll(".ag-novo")].filter(visivel) : [];
       if (!novos.length) novos = [...t.querySelectorAll(".cria-duo")].filter(visivel);
+      busca = [...t.querySelectorAll("input.avcb-busca")].find(visivel) || null;
+      hoje = topo ? [...topo.querySelectorAll(".agenda-hoje")].find(visivel) || null : null;
     } else if (document.body.classList.contains("form-on")) voltar = visivel($("trab-voltar")) ? $("trab-voltar") : null;
     else {
       voltar = [...document.querySelectorAll("main .hub-voltar, main .volta-duo")].find(visivel) || null;   // .volta-duo: o "‹ Voltar" da tela de sucesso
       novos = [...document.querySelectorAll("main .cria-duo")].filter(visivel);
+      busca = [...document.querySelectorAll("main input.hub-busca")].find(visivel) || null;
     }
     novo = novos[0] || null;
   }
@@ -28428,18 +28445,20 @@ function pintarFaixaDuo() {
   const abas = !porCima && !$("nav").hidden ? [...$("nav").querySelectorAll("button[data-s]:not(.so-pc)")].filter(b => !b.hidden) : [];
   const qtdDe = b => { const q = b.querySelector(".avcb-qtd:not([hidden])"); return q ? q.textContent.trim() : ""; };
   const nomeDe = b => (b.querySelector(".nav-rot")?.textContent || [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("")).trim();   // o nome fica na span.nav-rot (montarSubmenusNav)
-  const assin = [voltar, ...(novos.length ? novos : [null])].map(e => e ? rot(e) : "-").join("|") + "#" + abas.map(b => nomeDe(b) + ":" + (b.getAttribute("aria-current") || "") + ":" + qtdDe(b)).join(",");
+  for (const e of document.querySelectorAll("input.df-aberta")) if (!e.value && e !== document.activeElement && !e._fecha) e.classList.remove("df-aberta");   // a tela foi esvaziada ou reaberta pelo próprio app
+  const buscando = !!busca && (busca.classList.contains("df-aberta") || !!busca.value);
+  const assin = innerHeight + (busca ? busca.id + buscando : "") + (hoje ? "hoje" + new Date().getDate() : "") + "#" + [voltar, ...(novos.length ? novos : [null])].map(e => e ? rot(e) : "-").join("|") + "#" + abas.map(b => nomeDe(b) + ":" + (b.getAttribute("aria-current") || "") + ":" + qtdDe(b)).join(",");
   if (outro) outro.classList.add("na-faixa");
-  if (pintarFaixaDuo.v === voltar && pintarFaixaDuo.n === novo && pintarFaixaDuo.assin === assin) return;
-  for (const e of document.querySelectorAll(".na-faixa")) if (e !== voltar && e !== novo && e !== outro) e.classList.remove("na-faixa");
-  pintarFaixaDuo.v = voltar; pintarFaixaDuo.n = novo; pintarFaixaDuo.assin = assin;
+  if (pintarFaixaDuo.v === voltar && pintarFaixaDuo.n === novo && pintarFaixaDuo.b === busca && pintarFaixaDuo.h === hoje && pintarFaixaDuo.assin === assin) return;
+  for (const e of document.querySelectorAll(".na-faixa")) if (e !== voltar && e !== novo && e !== outro && e !== hoje) e.classList.remove("na-faixa");
+  pintarFaixaDuo.v = voltar; pintarFaixaDuo.n = novo; pintarFaixaDuo.b = busca; pintarFaixaDuo.h = hoje; pintarFaixaDuo.assin = assin;
   const [cima, baixo] = f.children; cima.innerHTML = ""; baixo.innerHTML = "";
   const copia = (orig, cls, desenho, onde) => {
-    const b = el("button", "df-btn " + cls); b.type = "button";
-    const varios = cls === "df-novo" && novos.length > 1;
-    const r = varios ? "Criar" : rot(orig) || (cls === "df-novo" ? "Novo" : "Voltar");
-    b.setAttribute("aria-label", cls === "df-voltar" ? "Voltar: " + r : r); b.title = r;
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${desenho}"/></svg>`;
+    const b = el("button", cls); b.type = "button";
+    const varios = cls.includes("df-novo") && novos.length > 1;
+    const r = varios ? "Criar" : rot(orig) || (cls.includes("df-novo") ? "Novo" : "Voltar");
+    b.setAttribute("aria-label", cls.includes("df-voltar") ? "Voltar: " + r : r); b.title = r;
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${desenho}</svg>`;
     b.onclick = () => {
       if (!varios) { orig.click(); return; }
       const lista = novos;                         // os botões originais, na ordem da tela
@@ -28449,8 +28468,20 @@ function pintarFaixaDuo() {
     };
     onde.appendChild(b); orig.classList.add("na-faixa");
   };
-  if (voltar) copia(voltar, "df-voltar", "M14.2 5l-7 7 7 7", cima);
-  if (novo) copia(novo, "df-novo", "M12 5v14M5 12h14", cima);   // logo abaixo do Voltar: navegação no alto, depois a ação de destaque (regra da Apple)
+  if (voltar) copia(voltar, "df-btn df-voltar", '<path d="M14.2 5l-7 7 7 7"/>', cima);
+  // logo abaixo do Voltar, as ações da tela: duas ou mais numa cápsula (como as abas), uma só num botão redondo
+  const nAc = [busca, hoje, novo].filter(Boolean).length, cls = nAc > 1 ? "df-ac" : "df-btn";
+  let onde = cima;
+  if (nAc > 1) { onde = el("div", "df-abas df-acoes"); onde.setAttribute("role", "group"); onde.setAttribute("aria-label", "Ações"); cima.appendChild(onde); }
+  if (busca) {
+    const b = el("button", cls + " df-lupa"), r = buscando ? "Fechar a busca" : busca.getAttribute("aria-label") || busca.placeholder || "Buscar"; b.type = "button";
+    b.setAttribute("aria-label", r); b.title = r; b.setAttribute("aria-expanded", String(buscando));
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${buscando ? '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>' : '<circle cx="10.8" cy="10.8" r="6.6"/><path d="m20 20-4.5-4.5"/>'}</svg>`;
+    b.onclick = () => buscando ? fecharBuscaDuo(busca) : abrirBuscaDuo(busca);
+    onde.appendChild(b);
+  }
+  if (hoje) copia(hoje, cls + " df-hoje", `<rect x="3.8" y="5" width="16.4" height="15.4" rx="3.2"/><path d="M8.2 3v3.4M15.8 3v3.4"/><text x="12" y="16.4">${new Date().getDate()}</text>`, onde);
+  if (novo) copia(novo, cls + " df-novo", '<path d="M12 5v14M5 12h14"/>', onde);
   if (abas.length) {
     const cx = el("div", "df-abas"); cx.setAttribute("role", "tablist"); cx.setAttribute("aria-label", "Menu principal");
     for (const o of abas) {
@@ -28468,7 +28499,31 @@ function pintarFaixaDuo() {
     }
     baixo.appendChild(cx);
   }
+  // fechado, com Voltar e três ações (Agenda), as duas cápsulas se encostariam: os botões delas ficam mais juntos
+  f.classList.remove("apertada-col");
+  if (cima.lastElementChild && baixo.lastElementChild && cima.getBoundingClientRect().bottom + 8 > baixo.getBoundingClientRect().top) f.classList.add("apertada-col");
 }
+// lupa da coluna: mostra o campo de busca da tela (que fica escondido) já com o teclado aberto; tocar de novo limpa e esconde
+function abrirBuscaDuo(i) {
+  clearTimeout(i._fecha); i._fecha = 0;
+  i.classList.add("df-aberta");
+  let rola = i.parentElement;                      // a lista estava rolada: o campo fica no começo dela
+  while (rola && rola !== document.body && !/auto|scroll/.test(getComputedStyle(rola).overflowY)) rola = rola.parentElement;
+  const r = i.getBoundingClientRect(), topo = rola && rola !== document.body ? rola.getBoundingClientRect().top : 60;
+  if (r.top < topo || r.bottom > innerHeight * .5) { if (rola && rola !== document.body) rola.scrollTop += r.top - topo - 12; else scrollBy(0, r.top - topo - 24); }
+  i.focus({ preventScroll: true });                // no próprio toque: só assim o iPhone abre o teclado
+}
+function fecharBuscaDuo(i) {
+  clearTimeout(i._fecha); i._fecha = 0;
+  if (i.value) { i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); }
+  i.classList.remove("df-aberta"); i.blur();
+}
+// saiu do campo sem escrever nada: ele some (com uma espera, para o toque na lista não cair na linha errada quando ela sobe)
+document.addEventListener("focusout", e => {
+  const i = e.target; if (!i.classList?.contains("df-aberta")) return;
+  clearTimeout(i._fecha); i._fecha = setTimeout(() => { i._fecha = 0; if (!i.value && document.activeElement !== i) i.classList.remove("df-aberta"); }, 300);
+});
+document.addEventListener("focusin", e => { const i = e.target; if (i._fecha) { clearTimeout(i._fecha); i._fecha = 0; } });
 function ligarFaixaDuo() {
   if (ligarFaixaDuo.ok || !document.documentElement.classList.contains("duo")) return;
   ligarFaixaDuo.ok = true;

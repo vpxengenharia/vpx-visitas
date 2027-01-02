@@ -76,6 +76,7 @@ reservadas" e à dobra (o Safari não informa onde fica a dobra). O que dá para
 | Dois casos (estreita/larga), sem medidas fixas | Layout largo de toque a partir de 560/840 px — são medidas fixas, inevitáveis em CSS |
 | Nada embaixo da câmera / coluna | `--faixa` afasta topo, conteúdo, barras e janelas da borda direita (`html.duo`) |
 | Voltar no alto da coluna, logo depois a ação de destaque, "nova" sempre à vista | `#duo-faixa`: Voltar no alto e "+" logo abaixo (`pintarFaixaDuo`) |
+| Busca e ações da tela na coluna, agrupadas | Feito em 02/01/2027: lupa, Hoje e "+" numa cápsula de vidro abaixo do Voltar |
 | Barra de abas também na coluna (fechado e aberto deitado) | Feito em 15/11/2026: abas numa cápsula de vidro embaixo da coluna (`.df-abas`); a barra de baixo some |
 | Aberto **em pé**: barras normais, sem coluna | Feito em 15/11/2026: coluna só com `html.duo-col` (deitado ou até 559 px) |
 | Tela de dentro com um nível a mais (lista + detalhe) | **Ainda não** (proposto como passo 3) |
