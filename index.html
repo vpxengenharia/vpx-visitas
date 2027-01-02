@@ -3047,6 +3047,19 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   body.soltando #tela-assist:not([hidden])::before{background:rgba(14,26,41,.92);color:var(--tinta)}
 }
 @media (prefers-color-scheme:dark) and (hover:none){.ast-entrada:not(:disabled):active,.ast-bt:active,.ast-desf:active,.ast-foto-bt:active,.ast-sug button:active,.ast-soltas-rot:active,.ast-th:not(.sem):active{filter:brightness(1.25)}}
+/* ---------- Ajustar a foto do perfil (pedido do Gustavo em 01/01/2027): círculo fixo, a foto se move por baixo ---------- */
+#dlg-foto{outline:none;padding-top:16px;padding-bottom:16px;max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain}
+.foto-quadro{position:relative;width:min(100%,300px,calc(100dvh - 350px));aspect-ratio:1;margin:0 auto;border-radius:var(--r-m);overflow:hidden;background:#0E1A28;touch-action:none}
+#foto-cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#foto-cv:active{cursor:grabbing}
+.foto-quadro::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 300px rgba(10,20,32,.58);pointer-events:none}   /* fora do círculo, escurecido */
+.foto-quadro:has(#foto-cv:focus-visible){outline:3px solid var(--laranja);outline-offset:3px}
+#foto-cv:focus{outline:none}
+.foto-zoom{display:flex;align-items:center;gap:12px;width:min(100%,300px);margin:12px auto 0;font-size:22px;color:var(--suave)}
+.foto-zoom input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--laranja)}
+.foto-extra{display:flex;gap:8px;width:min(100%,300px);margin:4px auto 14px}
+.foto-extra .btn{flex:1;min-height:46px;padding:0 10px}
+@media (min-width:560px){html.duo-col .dlg-enviar{padding-right:20px}}   /* Duo deitado: a janelinha do meio não chega na coluna de botões */
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -3109,6 +3122,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   <symbol id="i-carrinho" viewBox="0 .7 24 24"><path d="M3.5 4.5h2.2l2.1 10.3a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.6"/><circle style="stroke:var(--ic-ac)" cx="9.5" cy="19.5" r="1.3"/><circle style="stroke:var(--ic-ac)" cx="17" cy="19.5" r="1.3"/></symbol>
   <symbol id="i-cartao" viewBox="0 0 24 24"><rect x="3" y="4.8" width="18" height="14.4" rx="2.2"/><path d="M3 9.6h18"/><path style="stroke:var(--ic-ac)" d="M6.5 15h4"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path style="stroke:var(--ic-ac)" d="M9 12.5h6M9 16h4"/></symbol>
+  <symbol id="i-girar" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5L19.5 9"/><path style="stroke:var(--ic-ac)" d="M19.5 4v5h-5"/></symbol>
   <symbol id="i-imagem" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle style="stroke:var(--ic-ac)" cx="9" cy="9.7" r="1.7"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 4.5 4"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5.2" width="12.5" height="13.6" rx="2.2"/><path style="stroke:var(--ic-ac)" d="m15.5 10.2 5.3-3.2v10l-5.3-3.2z"/></symbol>
   <symbol id="i-clipe" viewBox="-.4 -.3 23 23"><path d="m18.5 11-7 7a4.6 4.6 0 0 1-6.5-6.5l7.4-7.4a3 3 0 0 1 4.3 4.3l-7.3 7.3a1.5 1.5 0 0 1-2.1-2.1l6.6-6.6"/></symbol>
@@ -3757,6 +3771,15 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 <dialog id="dlg-enviar" class="dlg-enviar" aria-labelledby="env-texto">
   <p id="env-texto">Arquivos prontos para enviar.</p>
   <div class="env-acoes"><button class="btn sec" id="env-nao" type="button">Cancelar</button><button class="btn prim" id="env-ok" type="button">Enviar agora</button></div>
+</dialog>
+<!-- ajustar a foto do perfil: arrastar, ampliar e girar antes de salvar (pedido do Gustavo em 01/01/2027) -->
+<dialog id="dlg-foto" class="dlg-enviar dlg-foto" aria-labelledby="foto-titulo" tabindex="-1">
+  <p id="foto-titulo">Ajustar a foto</p>
+  <p class="perg-texto" id="foto-dica">Arraste para centralizar o rosto. Aproxime com dois dedos ou pela barra.</p>
+  <div class="foto-quadro" id="foto-quadro"><canvas id="foto-cv" tabindex="0" role="img" aria-label="Foto no círculo: arraste ou use as setas do teclado para mover"></canvas></div>
+  <div class="foto-zoom"><span aria-hidden="true">−</span><input type="range" id="foto-zoom" min="0" max="100" step="1" value="0" aria-label="Aproximar a foto"><span aria-hidden="true">+</span></div>
+  <div class="foto-extra"><button class="btn sec" id="foto-girar" type="button"><svg class="ic in" aria-hidden="true"><use href="#i-girar"/></svg>Girar</button><button class="btn sec" id="foto-inicio" type="button">Recomeçar</button></div>
+  <div class="env-acoes"><button class="btn sec" id="foto-nao" type="button">Cancelar</button><button class="btn prim" id="foto-usar" type="button">Usar foto</button></div>
 </dialog>
 <dialog id="dlg-perg" class="dlg-enviar" aria-labelledby="perg-titulo">
   <p id="perg-titulo"></p>
@@ -21750,27 +21773,109 @@ function pintarEstadoPerfil() {
     : !navigator.onLine ? "Guardado neste aparelho. Vai para o OneDrive quando houver internet."
     : enviarMeuPerfil.erro ? "Guardado neste aparelho; não deu para salvar no OneDrive (" + enviarMeuPerfil.erro + "). O app tenta de novo." : "Salvando…";
 }
-// foto quadrada de 320 px (a imagem do celular é grande): corta no meio; foto em pé corta um pouco mais embaixo, para não cortar a cabeça
-async function fotoPerfilDe(arq) {
-  const url = URL.createObjectURL(arq);
-  try {
-    const im = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error("Não foi possível abrir esta imagem. Escolha uma foto (JPG ou PNG).")); i.src = url; });
-    const w = im.naturalWidth, h = im.naturalHeight, lado = Math.min(w, h);
-    if (!lado) throw new Error("Não foi possível abrir esta imagem.");
-    const t = 320, cv = document.createElement("canvas"); cv.width = cv.height = t;
-    const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, t, t);
-    g.drawImage(im, (w - lado) / 2, (h - lado) * 0.3, lado, lado, 0, 0, t, t);
-    return cv.toDataURL("image/jpeg", 0.85);
-  } finally { URL.revokeObjectURL(url); }
+/* foto do perfil: a pessoa ajusta num círculo (arrastar, aproximar, girar) e o app guarda um quadrado de 320 px (pedido do Gustavo em
+   01/01/2027; antes cortava sozinho no meio). A foto escolhida, reduzida, fica só neste aparelho (IndexedDB, chave FOTO_ORIG) para o botão
+   "Ajustar" poder reenquadrar depois; "foto" é o resultado salvo, para saber se ela ainda é a do perfil.
+   ajFoto = { cv: foto inteira num canvas, x, y: meio do quadro em pontos da foto, z: quanto aproxima (1 a FOTO_ZMAX), ok: responde } */
+const FOTO_LADO = 320, FOTO_ZMAX = 5, FOTO_ORIG = "perfil:foto";
+let ajFoto = null;
+async function fotoParaCanvas(url) {
+  const im = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error("Não foi possível abrir esta imagem. Escolha uma foto (JPG ou PNG).")); i.src = url; });
+  const w = im.naturalWidth, h = im.naturalHeight; if (!Math.min(w, h)) throw new Error("Não foi possível abrir esta imagem.");
+  const k = Math.min(1, 1600 / Math.max(w, h)), cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+  const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+  return cv;
+}
+const ladoFoto = () => Math.min(ajFoto.cv.width, ajFoto.cv.height) / ajFoto.z;      // lado do quadro, em pontos da foto
+function pintarAjFoto() {
+  const a = ajFoto; if (!a) return;
+  a.z = Math.max(1, Math.min(FOTO_ZMAX, a.z));
+  const l = ladoFoto(), w = a.cv.width, h = a.cv.height;
+  a.x = Math.max(l / 2, Math.min(w - l / 2, a.x)); a.y = Math.max(l / 2, Math.min(h - l / 2, a.y));   // o círculo nunca sai da foto
+  const c = $("foto-cv"), t = Math.round((c.clientWidth || 300) * Math.min(3, devicePixelRatio || 1));
+  if (c.width !== t || c.height !== t) c.width = c.height = t;
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(a.cv, a.x - l / 2, a.y - l / 2, l, l, 0, 0, t, t);
+  $("foto-zoom").value = Math.round(Math.log(a.z) / Math.log(FOTO_ZMAX) * 100);
+}
+function inicioAjFoto() {                          // foto em pé começa um pouco mais em cima, onde costuma estar o rosto
+  const a = ajFoto, l = Math.min(a.cv.width, a.cv.height); a.z = 1; a.x = a.cv.width / 2; a.y = l / 2 + (a.cv.height - l) * 0.3; pintarAjFoto();
+}
+// aproxima mantendo no lugar o ponto (px, py) do quadro, de 0 a 1
+function zoomAjFoto(z, px = .5, py = .5) {
+  const a = ajFoto; if (!a) return;
+  const antes = ladoFoto(); a.z = Math.max(1, Math.min(FOTO_ZMAX, z)); const d = antes - ladoFoto();
+  a.x += (px - .5) * d; a.y += (py - .5) * d; pintarAjFoto();
+}
+function girarAjFoto() {
+  const a = ajFoto; if (!a) return;
+  const v = a.cv, n = document.createElement("canvas"); n.width = v.height; n.height = v.width;
+  const g = n.getContext("2d"); g.translate(n.width, 0); g.rotate(Math.PI / 2); g.drawImage(v, 0, 0);
+  const x = v.height - a.y, y = a.x; a.cv = n; a.x = x; a.y = y; pintarAjFoto();
+}
+function ajustarFoto(cv) {                         // devolve { foto, orig } ou null (desistiu)
+  return new Promise(ok => {
+    ajFoto = { cv, x: 0, y: 0, z: 1, ok, resp: null };
+    history.pushState({ ...(history.state || {}), foto: true }, "");
+    $("dlg-foto").showModal(); $("dlg-foto").scrollTop = 0; inicioAjFoto(); $("dlg-foto").focus({ preventScroll: true });
+  });
+}
+function fecharAjFoto(usar) {
+  const a = ajFoto; if (!a || a.fechando) return;
+  if (usar) {
+    const c = document.createElement("canvas"); c.width = c.height = FOTO_LADO; const l = ladoFoto(), g = c.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(a.cv, a.x - l / 2, a.y - l / 2, l, l, 0, 0, FOTO_LADO, FOTO_LADO);
+    a.resp = { foto: c.toDataURL("image/jpeg", 0.88), orig: a.cv.toDataURL("image/jpeg", 0.88) };
+  }
+  a.fechando = true;
+  if (history.state?.foto) history.back(); else concluirAjFoto();
+}
+function concluirAjFoto() {                        // chamada pelo popstate (o "voltar" do celular desiste)
+  const a = ajFoto; if (!a) return;
+  ajFoto = null; if ($("dlg-foto").open) $("dlg-foto").close();
+  setTimeout(() => a.ok(a.resp), 0);
+}
+{
+  const c = $("foto-cv"), dedos = new Map();
+  const pos = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+  const meio = () => { const [p, q] = [...dedos.values()]; return q ? { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, d: Math.hypot(p.x - q.x, p.y - q.y) } : { ...p, d: 0 }; };
+  c.addEventListener("pointerdown", e => { if (!ajFoto || e.button || dedos.size >= 2) return; try { c.setPointerCapture(e.pointerId); } catch {} dedos.set(e.pointerId, pos(e)); });
+  c.addEventListener("pointermove", e => {
+    if (!ajFoto || !dedos.has(e.pointerId)) return;
+    const a = meio(); dedos.set(e.pointerId, pos(e)); const b = meio(), l = ladoFoto();
+    ajFoto.x -= (b.x - a.x) * l; ajFoto.y -= (b.y - a.y) * l;
+    if (a.d > .02 && b.d > .02) zoomAjFoto(ajFoto.z * b.d / a.d, b.x, b.y); else pintarAjFoto();
+  });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) c.addEventListener(ev, e => dedos.delete(e.pointerId));
+  c.addEventListener("wheel", e => { if (!ajFoto) return; e.preventDefault(); const p = pos(e); zoomAjFoto(ajFoto.z * Math.exp(-e.deltaY / 500), p.x, p.y); }, { passive: false });
+  c.addEventListener("keydown", e => {
+    const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!m || !ajFoto) return;
+    e.preventDefault(); const p = ladoFoto() * .03; ajFoto.x -= m[0] * p; ajFoto.y -= m[1] * p; pintarAjFoto();   // a foto anda para o lado da seta
+  });
+  $("foto-zoom").oninput = e => zoomAjFoto(Math.pow(FOTO_ZMAX, e.target.value / 100));
+  $("foto-girar").onclick = girarAjFoto; $("foto-inicio").onclick = () => inicioAjFoto();
+  $("foto-usar").onclick = () => fecharAjFoto(true); $("foto-nao").onclick = () => fecharAjFoto(false);
+  $("dlg-foto").addEventListener("cancel", e => { e.preventDefault(); fecharAjFoto(false); });
+  addEventListener("resize", () => { if (ajFoto) pintarAjFoto(); });
 }
 async function trocarFotoPerfil(arq) {
-  if (!arq) return;
-  try { mudarPerfil({ foto: await fotoPerfilDe(arq) }); desenharPerfil(); aviso("Foto atualizada."); }
-  catch (e) { aviso(e.message, true); }
+  if (!arq || ajFoto) return;
+  const url = URL.createObjectURL(arq);
+  try { await reenquadrarFoto(url); } catch (e) { aviso(e.message, true); } finally { URL.revokeObjectURL(url); }
+}
+async function reenquadrarFoto(url) {
+  const r = await ajustarFoto(await fotoParaCanvas(url)); if (!r) return;
+  mudarPerfil({ foto: r.foto }); if (!$("tela-perfil").hidden) desenharPerfil(); aviso("Foto atualizada.");
+  bdTx("readwrite", (i, a) => a.put({ email: emailDe(), foto: r.foto, orig: r.orig }, FOTO_ORIG)).catch(() => {});   // sem espaço: só não dá para reenquadrar a partir da inteira
+}
+async function ajustarFotoPerfil() {               // reenquadra a foto que já está no perfil (sem a inteira neste aparelho, usa a salva)
+  const foto = meuPerfil().foto; if (!foto || ajFoto) return;
+  let o = null; try { o = await Promise.race([bdTx("readonly", (i, a) => a.get(FOTO_ORIG)), new Promise(r => setTimeout(r, 1500))]); } catch {}
+  try { await reenquadrarFoto(o && o.email === emailDe() && o.foto === foto ? o.orig : foto); } catch (e) { aviso(e.message, true); }
 }
 function removerFotoPerfil() {
   const antes = meuPerfil().foto; if (!antes) return;
   mudarPerfil({ foto: "" }); desenharPerfil();
+  setTimeout(() => { if (!meuPerfil().foto) bdTx("readwrite", (i, a) => a.delete(FOTO_ORIG)).catch(() => {}); }, 10000);   // passou o tempo do Desfazer: apaga também a foto inteira deste aparelho
   aviso("Foto removida.", false, { rotulo: "Desfazer", fn: () => { if (!meuPerfil().foto) { mudarPerfil({ foto: antes }); if (!$("tela-perfil").hidden) desenharPerfil(); } } });
 }
 // aparência: igual ao aparelho, sempre clara ou sempre escura (a mesma escolha do botão Modo noturno / Modo dia)
@@ -21811,6 +21916,7 @@ function desenharPerfil() {
   const fa = el("div", "pf-foto-acoes");
   if (!computador.matches) { const b = el("button", "btn sec"); b.type = "button"; comIc(b, "camera", "Tirar foto"); b.onclick = () => $("in-perfil-cam").click(); fa.appendChild(b); }
   { const b = el("button", "btn sec"); b.type = "button"; comIc(b, "imagem", computador.matches ? "Escolher foto" : "Galeria"); b.onclick = () => $("in-perfil-foto").click(); fa.appendChild(b); }
+  if (p.foto) { const b = el("button", "btn sec"); b.type = "button"; comIc(b, "girar", "Ajustar"); b.onclick = ajustarFotoPerfil; fa.appendChild(b); }
   if (p.foto) { const b = el("button", "laudo-link", "Remover a foto"); b.type = "button"; b.onclick = removerFotoPerfil; fa.appendChild(b); }
   c.appendChild(fa);
 
@@ -27814,6 +27920,7 @@ document.querySelectorAll("#cam-modos button").forEach(b => b.onclick = () => de
 $("cam-ok").onclick = () => fecharCamera();
 $("cam-luz").onclick = alternarLuz;
 window.addEventListener("popstate", () => {
+  if (ajFoto && !history.state?.foto) { concluirAjFoto(); return; }   // ajustar a foto do perfil: o "voltar" desiste e fecha só a janela
   if (pergAtual) { concluirPergunta(); return; }                    // a pergunta do app saiu do histórico: responde (o "voltar" desiste)
   if (comAtual && !history.state?.com) { concluirComentariosTar(); return; }   // janela de comentários da tarefa: o "voltar" fecha só ela
   if (agVoltando) { agVoltando = false; return; }                  // o próprio app tirou o passo do formulário da agenda
