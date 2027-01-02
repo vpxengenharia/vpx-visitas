@@ -355,6 +355,10 @@ Câmera do app dentro da conversa (várias fotos seguidas); resposta em voz alta
 - Por 0,7 s depois do Enviar o botão ignora Parar e microfone. Com a tela aberta não aparece o aviso "Guardada no celular" (o balão já diz).
 - Passos do histórico: `{ trab: true, dup: true }` ao fechar por outra tela; `voltarInicio` usa `history.go(-2)` nesse caso.
 
+### Câmera na janelinha (02/01/2027, vale por cima do menu do "+" no celular)
+
+O "+" abre a `#cam` com a classe `janela` (`abrirCameraAssist`, `cam.janela = true`): câmera ao vivo em cima do campo (até 400 px de altura, no formato da câmera; `ajustarJanelaCam`), disparo, zoom, lanterna, × e os botões Fotos e Arquivo PDF. Cada foto passa direto por `fotosAssist` e a janelinha continua aberta até as 6 (`astTela.preparando` segura o Enviar enquanto a foto entra). Fecha no ×, no "+", ao tocar fora (na conversa o toque só fecha), no "voltar" e ao sair do assistente. Deitado (tela baixa): câmera em tela cheia. No iPhone, "Fotos" passa pelo menu do sistema (não dá para pular); "Arquivo PDF" abre direto. Computador: continua o menu.
+
 ### Conversa (02/01/2027)
 
 Só as mensagens do técnico têm balão; o texto do assistente (`.ast-ia`, também o que está chegando) vai direto no fundo, na largura toda, e as linhas do que ele gravou (`.ast-ac`) ficam em caixas brancas (escuras no modo noturno). Vale por cima do "assistente à esquerda" em balão.

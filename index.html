@@ -3034,7 +3034,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 #tela-assist,.menu-op.menu-ast{font-family:"Hanken Grotesk",var(--texto-fonte)}
 #tela-assist .chat-msg p,#tela-assist .ast-inicio > p:not(.ast-dados){font-size:16px;line-height:1.45}
 /* Celular: o campo é uma cápsula só, com o "+" e o microfone/Enviar redondos dentro dela (pedido do Gustavo em 02/01/2027: "igual o maisinho
-   do Claude"). O "+" abre o menu Câmera / Fotos / Arquivo PDF (#menu-op com a classe menu-ast) */
+   do Claude"). O "+" abre a janelinha da câmera; no computador, o menu Fotos / Arquivo PDF (#menu-op com a classe menu-ast) */
 @media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
   .ast-linha{gap:4px;padding:5px;border:1.5px solid var(--borda-campo);border-radius:29px;background:var(--papel)}
   .ast-linha:has(textarea:focus){border-color:var(--ast-foco,var(--marinho));box-shadow:0 0 0 3px rgba(235,157,43,.45)}
@@ -3047,6 +3047,42 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 .menu-op.menu-ast{min-width:232px;padding:8px;border-radius:24px;animation:none}
 .menu-op.menu-ast button{min-height:54px;padding:0 16px;border-radius:16px;font-size:17.5px}
 .menu-op.menu-ast button .ic.in{width:25px;height:25px;margin:-3px 16px 0 0}
+/* Câmera do assistente numa janelinha (pedido do Gustavo em 02/01/2027: "uma janelinha com a câmera ao invés de tomar a tela toda"): a mesma #cam,
+   com a classe "janela", em cima do campo, com a conversa atrás e os botões Fotos e Arquivo PDF embaixo (abrirCameraAssist). Tamanho e lugar em
+   ajustarJanelaCam. Com o celular deitado (tela baixa) continua a câmera em tela cheia */
+.cam-x,.cam-escolher{display:none}
+.cam.janela{z-index:45}                           /* acima do assistente (34), também deitada */
+@media not all and (orientation:landscape) and (max-height:500px){
+  html .cam.janela{inset:auto;left:var(--cj-esq,12px);bottom:var(--cj-pe,80px);width:var(--cj-w,300px);padding:6px;border:1px solid var(--linha-cartao);border-radius:26px;background:var(--papel);color:var(--tinta);box-shadow:0 18px 46px rgba(10,20,32,.38);transform-origin:left bottom}
+  .cam.janela .cam-visor{flex:none;height:var(--cj-h,380px);border-radius:20px;background:#000}
+  .cam.janela .cam-topo{position:absolute;top:6px;left:6px;right:6px;z-index:2;height:auto;padding:8px;justify-content:flex-start;pointer-events:none}
+  .cam.janela .cam-topo button{pointer-events:auto}
+  .cam.janela .cam-luz,.cam.janela .cam-x{width:44px;height:44px;border:0;border-radius:50%;padding:0;color:#fff;background:rgba(20,26,34,.5);place-items:center;cursor:pointer}
+  .cam.janela .cam-luz[aria-pressed="true"]{background:#FFD60A;color:#000}
+  .cam.janela .cam-x{display:grid;margin-left:auto}
+  .cam.janela .cam-x svg{width:22px;height:22px}
+  .cam.janela .cam-x:focus-visible{outline:2px solid #FFD60A;outline-offset:2px}
+  .cam.janela .cam-base{position:absolute;left:6px;right:6px;bottom:72px;padding:0;pointer-events:none}
+  .cam.janela .cam-modos,.cam.janela .cam-ok,.cam.janela .cam-miniatura{display:none}
+  .cam.janela .cam-linha{display:flex;justify-content:center}
+  .cam.janela .cam-disparo{width:64px;height:64px;pointer-events:auto;background:rgba(0,0,0,.18)}
+  .cam.janela .cam-disparo::after{inset:8px}
+  .cam.janela .cam-zoom{bottom:86px;padding:2px}
+  .cam.janela .cam-zoom button{width:36px;height:36px}
+  .cam.janela .cam-msg{left:14px;right:14px;top:64px;font-size:15px;line-height:1.35}
+  .cam.janela .cam-nativa{top:auto;bottom:90px;min-height:46px;padding:0 16px;font-size:15px}
+  .cam.janela .cam-escolher{flex:none;display:flex;gap:6px;padding-top:6px}
+  .cam-escolher button{flex:1;min-width:0;min-height:50px;padding:0 8px;border:0;border-radius:18px;background:var(--ast-bola,rgba(28,60,97,.09));color:var(--tinta);font-family:"Hanken Grotesk",var(--texto-fonte);font-size:15.5px;font-weight:var(--p6,600);white-space:nowrap;cursor:pointer}
+  .cam-escolher button .ic.in{margin-right:7px}
+  .cam-escolher button:active{filter:brightness(.92)}
+  .cam-escolher button:focus-visible{outline:3px solid var(--laranja);outline-offset:1px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .cam.janela{animation:cam-janela .18s ease-out}
+  .ast-foto-bt .ic{transition:transform .18s}
+}
+@keyframes cam-janela{from{opacity:0;transform:scale(.86)}}
+.ast-foto-bt[aria-expanded="true"] .ic{transform:rotate(45deg)}   /* janelinha aberta: o "+" vira × */
 /* Administração: cartão do assistente (pedidos e custo dos últimos 30 dias, por pessoa) */
 .ast-adm{margin-bottom:8px;padding:12px 14px;border:1.5px solid var(--linha);border-radius:12px;background:var(--papel)}
 .ast-adm[hidden]{display:none}
@@ -3444,6 +3480,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
     </button>
     <span class="cam-tempo" id="cam-tempo" hidden>00:00</span>
     <span class="oculto" id="cam-cont" aria-live="polite"></span>
+    <button class="cam-x" id="cam-x" type="button" aria-label="Fechar a câmera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="cam-visor" id="cam-visor">
     <video id="cam-video" playsinline muted autoplay></video>
@@ -3465,6 +3502,10 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
       <button class="cam-disparo" id="cam-disparo" aria-label="Tirar foto" disabled></button>
       <button class="cam-ok" id="cam-ok">Cancelar</button>
     </div>
+  </div>
+  <div class="cam-escolher" id="cam-escolher">
+    <button type="button" id="cam-fotos"></button>
+    <button type="button" id="cam-pdf"></button>
   </div>
 </div>
 
@@ -7289,6 +7330,7 @@ async function fotografar() {
   const fl = $("cam-flash");
   fl.classList.add("ver"); setTimeout(() => fl.classList.remove("ver"), 60);
   navigator.vibrate?.(30);
+  if (c.janela) astTela.preparando++;              // Enviar e o microfone esperam a foto entrar
   const zDigital = c.zoomHw ? 1 : c.zoom;          // zoom da câmera já vem na foto; o digital é recortado aqui
   try {
     let blob = null;
@@ -7303,8 +7345,10 @@ async function fotografar() {
     if (!blob) blob = await quadroVideo(zDigital);
     if (!blob) throw new Error("sem imagem");
     const agora = Date.now();
-    c.fotos.push(new File([blob], `camera_${agora}.jpg`, { type: blob.type || "image/jpeg", lastModified: agora }));
-    if (cam === c) {
+    const foto = new File([blob], `camera_${agora}.jpg`, { type: blob.type || "image/jpeg", lastModified: agora });
+    if (c.janela) fotosAssist([foto]).then(() => { if (cam === c && assist.chat?.rasc?.fotos?.length >= IA_FOTOS_MSG) fecharCamera(); });   // vai na hora para o campo; cheio, a janelinha fecha
+    else c.fotos.push(foto);
+    if (cam === c && !c.janela) {
       if (c.miniUrl) URL.revokeObjectURL(c.miniUrl);
       c.miniUrl = URL.createObjectURL(blob);
       $("cam-mini").src = c.miniUrl; $("cam-miniatura").hidden = false;
@@ -7315,6 +7359,7 @@ async function fotografar() {
     aviso("Não foi possível tirar a foto. Tente de novo.", true);
   } finally {
     c.ocupado = false;
+    if (c.janela) { astTela.preparando = Math.max(0, astTela.preparando - 1); pintarEstadoAssist(); pintarAcaoAssist(); }
     if (c.fecharDepois) { fecharCamera(c.voltarDepois); return; }
     if (cam === c) { $("cam-disparo").disabled = !c.track; $("cam-ok").disabled = false; }
   }
@@ -7325,6 +7370,7 @@ function fecharCamera(voltar = true) {
   if (!c) return;
   if (c.ocupado || c.gravando) {                // espera a foto em andamento ou termina a gravação antes de fechar
     c.fecharDepois = true; c.voltarDepois = voltar;
+    if (c.janela) { $("cam").hidden = true; $("assist-foto").setAttribute("aria-expanded", "false"); }   // some já; a foto entra em seguida
     if (c.gravando) pararGravacao();
     return;
   }
@@ -7333,7 +7379,9 @@ function fecharCamera(voltar = true) {
   if (c.miniUrl) URL.revokeObjectURL(c.miniUrl);
   $("cam").hidden = true;
   $("cam-ok").disabled = false;
-  document.body.style.overflow = "";
+  $("cam").classList.remove("janela");
+  if (c.janela) $("assist-foto").setAttribute("aria-expanded", "false");
+  if (!c.janela || $("tela-assist").hidden) document.body.style.overflow = "";
   travarVertical(true);
   if (voltar && history.state?.cam) history.back();
   const n = c.fotos.length, soFotos = c.fotos.every(f => !f.type.startsWith("video/"));
@@ -27054,6 +27102,7 @@ function fecharAssist(voltar = true) {
   const t = $("tela-assist");
   if (t.hidden) return;
   const ta = astCampo(), chat = assist.chat, v = ta.value;
+  if (cam?.janela) fecharCamera(false);
   pararMicAssist(true);
   clearTimeout(astTela.rascT); clearInterval(astTela.relogio); astTela.relogio = 0;
   if (chat && iaMesmoLaudo()) {                    // o que estava escrito fica guardado (com a conversa; antes da 1ª mensagem, só na memória)
@@ -27165,16 +27214,58 @@ $("assist-limpar").onclick = limparAssist;
 $("assist-soltas-rot").onclick = () => aviso("Fotos mandadas ao assistente que ainda não foram ligadas a nenhum item. Diga de qual item é cada uma: as que ficarem sem item não saem no PDF e são apagadas quando o documento é salvo ou pausado.");
 let maisAssistAberto = false;                      // o menu já estava aberto quando o dedo desceu: o toque só fecha
 window.addEventListener("pointerdown", e => { if (e.target.closest?.("#assist-foto")) maisAssistAberto = !!$("menu-op") && !$("menu-op").hidden; }, true);   // antes do ouvinte que fecha o menu
-// iPhone: o "+" abre direto o menu do próprio iPhone (Fototeca, Tirar Foto, Escolher Arquivos), que já leva à galeria em um toque. Com o menu do
-// app na frente, "Fotos" abria esse menu do iPhone em seguida (o Gustavo não quis, 02/01/2027), e nenhum site consegue pular o menu do iPhone:
-// no WebKit (WKFileUploadPanel.mm) só a câmera (capture) e os arquivos que não são imagem abrem direto
+// celular: o "+" abre a janelinha com a câmera já ligada e os botões Fotos e Arquivo PDF (escolha do Gustavo em 02/01/2027). No iPhone, "Fotos" ainda
+// passa pelo menu do próprio iPhone, e nenhum site consegue pular: no WebKit (WKFileUploadPanel.mm) só a câmera (capture) e os arquivos que não são
+// imagem abrem direto. Por isso o accept de lá também aceita PDF. No computador (ou sem câmera no navegador) fica o menu
 if (EH_IOS) $("in-assist-foto").accept = "image/*,application/pdf";
 $("assist-foto").onclick = () => {
-  if (EH_IOS) { $("in-assist-foto").click(); return; }
+  if (cam) { if (!$("cam").hidden) fecharCamera(); return; }
   if (maisAssistAberto) { maisAssistAberto = false; return; }
-  if (!computador.matches && document.activeElement === astCampo()) { astCampo().blur(); setTimeout(abrirMaisAssist, 320); }   // teclado aberto: o campo desce antes, e o menu abre no lugar certo
-  else abrirMaisAssist();
+  const abrir = computador.matches || !navigator.mediaDevices?.getUserMedia ? abrirMaisAssist : abrirCameraAssist;
+  if (!computador.matches && document.activeElement === astCampo()) { astCampo().blur(); setTimeout(abrir, 320); }   // teclado aberto: o campo desce antes, e a janela abre no lugar certo
+  else abrir();
 };
+function abrirCameraAssist() {
+  if (!iaTelaAberta() || cam || enviando) return;
+  if (assist.chat?.rasc?.fotos?.length >= IA_FOTOS_MSG) { aviso(`No máximo ${IA_FOTOS_MSG} fotos ou páginas por mensagem. Envie estas e mande as outras em seguida.`, true); return; }
+  if (astTela.mic) pararMicAssist(false);          // estava gravando a fala: o que foi dito vira texto
+  cam = { fotos: [], ocupado: false, luz: false, zoom: 1, modo: "foto", janela: true };
+  desenharModo();
+  $("cam-miniatura").hidden = true; $("cam-zoom").hidden = true; $("cam-modos").hidden = true;
+  $("cam-video").style.transform = "";
+  $("cam-ok").textContent = "Fechar"; $("cam-ok").classList.remove("usar");
+  ajustarJanelaCam();
+  $("cam").classList.add("janela"); $("cam").hidden = false;
+  $("assist-foto").setAttribute("aria-expanded", "true");
+  travarVertical(false);                           // deitando o celular, a câmera ocupa a tela toda
+  ligarCamera();
+}
+// em cima do campo, encostada à esquerda; a imagem no formato da câmera, no máximo 400 px de altura e sem passar do topo da tela
+function ajustarJanelaCam() {
+  if (!cam?.janela) return;
+  const campo = $("assist-campo").getBoundingClientRect(), dentro = $("assist-campo").querySelector(".ast-campo-in").getBoundingClientRect();
+  const topo = $("tela-assist").querySelector(".avcb-topo").getBoundingClientRect(), v = $("cam-video"), st = $("cam").style;
+  const prop = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : innerWidth > innerHeight ? 4 / 3 : 3 / 4, maxW = dentro.width - 14;
+  let h = Math.max(180, Math.min(400, campo.top - topo.bottom - 20 - 70)), w = h * prop;
+  if (w > maxW) { w = maxW; h = w / prop; }
+  st.setProperty("--cj-h", Math.round(h) + "px"); st.setProperty("--cj-w", Math.round(Math.min(maxW, Math.max(w, 264)) + 14) + "px");
+  st.setProperty("--cj-esq", Math.round(dentro.left) + "px"); st.setProperty("--cj-pe", Math.round(innerHeight - campo.top + 10) + "px");
+}
+for (const ev of ["resize", "loadedmetadata"]) $("cam-video").addEventListener(ev, ajustarJanelaCam);
+window.addEventListener("resize", ajustarJanelaCam);
+if (window.ResizeObserver) new ResizeObserver(ajustarJanelaCam).observe($("assist-campo"));   // a foto tirada entra acima do campo: a janelinha sobe
+comIc($("cam-fotos"), "imagem", "Fotos"); comIc($("cam-pdf"), "doc", "Arquivo PDF");
+for (const [b, id] of [["cam-fotos", "in-assist-foto"], ["cam-pdf", "in-assist-pdf"]]) $(b).onclick = () => { $(id).click(); fecharCamera(); };   // primeiro o clique: o iPhone só abre dentro do toque
+$("cam-x").onclick = () => fecharCamera();
+// tocar fora fecha a janelinha; no campo, no microfone e no Enviar o toque já vale; na conversa, só fecha (sem acertar um Desfazer sem querer)
+let toqueSoFecha = false;
+window.addEventListener("pointerdown", e => {
+  toqueSoFecha = false;
+  if (!cam?.janela || $("cam").hidden || e.target.closest?.("#cam, #assist-foto, .ast-mini-x, #aviso")) return;
+  toqueSoFecha = !!e.target.closest?.("#assist-corpo");
+  fecharCamera();
+}, true);
+window.addEventListener("click", e => { if (toqueSoFecha) { toqueSoFecha = false; e.preventDefault(); e.stopPropagation(); } }, true);
 for (const id of ["in-assist-foto", "in-assist-cam", "in-assist-pdf"]) $(id).onchange = e => { const fs = [...e.target.files]; e.target.value = ""; fotosAssist(fs); };
 $("assist-acao").onclick = () => {
   const o = $("assist-acao").dataset.o;
@@ -27531,7 +27622,7 @@ function pintarFaixaDuo() {
     return ok;
   };
   let voltar = null, novo = null, novos = [], outro = null;   // outro: o "‹ Voltar" do topo quando quem vale é o de dentro; novos: mais de um botão de criar na tela (Contas: a pagar e a receber) = o "+" abre um menu
-  const porCima = !$("cam").hidden || !$("visor-pdf").hidden;      // câmera e visualizador cobrem a tela inteira: coluna vazia
+  const porCima = (!$("cam").hidden && !cam?.janela) || !$("visor-pdf").hidden;      // câmera e visualizador cobrem a tela inteira: coluna vazia
   if (!porCima) {
     const meio = document.elementsFromPoint(Math.max(1, (innerWidth - f.offsetWidth) / 2), innerHeight / 2).find(x => !x.closest("#menu-op, .aviso, #gesto-voltar"));   // a tela que está de fato à vista no meio
     const t = meio?.closest(".tela-avcb") || null;
@@ -28031,7 +28122,7 @@ $("busca").onkeydown = e => {
 };
 $("in-gal").onchange = e => { adicionar(e.target.files); e.target.value = ""; };
 // câmera do próprio celular, quando a do app não mostra imagem: fecha a do app (com as fotos já tiradas) e junta a nova
-$("in-cam-nativa").onchange = e => { const f = [...e.target.files]; e.target.value = ""; fecharCamera(); if (f.length) adicionar(f); };
+$("in-cam-nativa").onchange = e => { const f = [...e.target.files], j = cam?.janela; e.target.value = ""; fecharCamera(); if (f.length) (j ? fotosAssist : adicionar)(f); };
 $("aba-visita").onclick = () => trocarModo("visita");
 $("aba-com").onclick = () => trocarModo("com");
 $("aba-laudo").onclick = () => trocarModo("laudo");
@@ -28089,6 +28180,7 @@ window.addEventListener("popstate", () => {
   if (agForm && !history.state?.agform) { fecharFormAgenda(false); return; }   // "voltar" no formulário da agenda: volta para a lista
   if (!$("tela-assinar").hidden) { fecharAssinar(false); return; }
   if (!$("tela-perfil").hidden) { if (!history.state?.perfil) fecharPerfil(false); return; }   // Meu perfil: o "voltar" fecha só ele (a assinatura aberta por cima dele já fechou acima)
+  if (cam?.janela) { fecharCamera(false); if (!history.state?.assist) history.pushState({ assist: true }, ""); return; }   // câmera do assistente (não tem passo próprio): o "voltar" fecha só ela
   if (!$("tela-assist").hidden) { if (!history.state?.assist) fecharAssist(false); return; }   // assistente do laudo: o "voltar" fecha só ele (fechar = Parar); a foto aberta no visualizador e as perguntas já foram tratadas acima
   if (history.state?.assist) { history.back(); return; }   // "avançar" do navegador até o passo do assistente já fechado: desfaz o avanço (parado ali, o "voltar" seguinte não faria nada)
   if (!$("tela-ficha").hidden) {                   // ficha do cliente: "voltar" na edição volta para a ficha; na ficha, fecha
