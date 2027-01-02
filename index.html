@@ -3210,13 +3210,70 @@ button.pg-row,label.pg-row,button.pg-li,a.pg-li,label.pg-li{cursor:pointer}
 .pg-row input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--laranja)}
 .pg-row.pc-marcada{background:rgba(235,157,43,.14)}
 /* marcar várias: botão à vista (antes era só uma palavra no canto e passava despercebido) e as ações numa linha só */
-.pg-selb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 11px;border:1px solid var(--linha-cartao);border-radius:999px;background:var(--vt);color:var(--tinta);font:inherit;font-size:15px;font-weight:var(--p7);white-space:nowrap;cursor:pointer}
-.pg-selb .ic{width:20px;height:20px}
-.pg-selb[aria-pressed="true"]{padding:0 14px;background:#1C3C61;border-color:#1C3C61;color:#fff}
-@media (prefers-color-scheme:dark){.pg-selb[aria-pressed="true"]{background:#E8EDF4;border-color:#E8EDF4;color:#13253B}}
+.pg-selb{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px 0 10px;border:0;border-radius:999px;background:var(--pg-tinta);color:var(--tinta);font:inherit;font-size:14.5px;font-weight:var(--p6);white-space:nowrap;cursor:pointer;transition:background-color .15s,transform .12s}
+.pg-selb .ic{width:18px;height:18px}
+.pg-selb[aria-pressed="true"]{padding:0 12px}
+.pg-selb::after,.pg-l #pc-filtro button::after{content:"";position:absolute;inset:-5px 0}   /* o dedo continua com 44 px */
 button.pg-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#pc-lote .btn{width:auto;min-width:0;padding:0 12px}
-#pc-lote .btn.perigo{color:var(--crit-tx)}
+/* Solicitações mais leves (pedido do Gustavo em 02/01/2027: "mais clean, mais fluida… os botões muito grosseiros"): filtros sem caixa, marcação em
+   círculo no lugar da bolinha da pessoa (nada anda de lado), ações numa barra de vidro que flutua e perguntas com os dois botões lado a lado */
+:root{--pg-tinta:rgba(28,60,97,.08);--pg-marca:#1C3C61;--pg-certo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.6 3.7 3.7 7.3-7.8'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root{--pg-tinta:rgba(255,255,255,.1);--pg-marca:#E8EDF4;--pg-certo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313253B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.6 3.7 3.7 7.3-7.8'/%3E%3C/svg%3E")}}
+.pg-l #pc-filtro{gap:4px;margin-bottom:12px}
+.pg-l #pc-filtro button{position:relative;min-height:34px;padding:0 12px;border:0;background:none;box-shadow:none;color:var(--suave);font-size:15px;font-weight:var(--p6);transition:background-color .15s,color .15s}
+.pg-l #pc-filtro button[aria-pressed="true"]{background:var(--pg-tinta);color:var(--tinta)}
+.pg-l #pc-novo-btn{min-height:44px;padding:0 16px;font-family:inherit;font-size:16px;font-weight:var(--p7)}
+.pg-l #pc-lupa{width:44px;height:44px;border:0;background:var(--pg-tinta)}
+.pg-cab{gap:8px;min-height:44px}   /* cabe o título em duas linhas: entrar no modo de marcar não empurra a lista */
+.pg-cab h3{font-size:17px;line-height:1.15}
+.pg-cab > div{align-items:center;gap:8px}
+.pg-cab .pg-link{min-height:44px;margin:0;padding:0 4px;font-size:14.5px;font-weight:var(--p6)}
+.pg-row{transition:background-color .15s}
+.pg-row input{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:26px;height:26px;margin:0 7px;border:1.5px solid var(--borda-campo,var(--suave));border-radius:50%;background:center/20px no-repeat;cursor:pointer;transition:background-color .15s,border-color .15s,transform .15s}
+.pg-row input:checked{border-color:var(--pg-marca);background-color:var(--pg-marca);background-image:var(--pg-certo)}
+.pg-row input:disabled{opacity:.35}
+.pg-row.pc-marcada{background:var(--pg-tinta)}
+#pc-lote{bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap;gap:6px 8px;margin:12px 0 0;padding:8px 8px 8px 10px;border-color:var(--vt-borda);border-radius:26px;box-shadow:0 10px 30px rgba(19,37,59,.2),0 0 0 1px var(--vt-fio)}
+@media (prefers-color-scheme:dark){#pc-lote{box-shadow:0 10px 30px rgba(0,0,0,.5)}}
+.lt-x{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--pg-tinta);color:var(--tinta);cursor:pointer}
+.lt-x::after{content:"";position:absolute;inset:-6px}
+.lt-x .ic{width:16px;height:16px}
+#pc-lote .pc-lote-info{flex:1 0 auto;padding:6px 0;font-size:15px;line-height:1.25}
+#pc-lote .pc-lote-info small{font-size:13px;font-variant-numeric:tabular-nums}
+#pc-lote .pc-lote-ac{flex:0 1 auto;flex-wrap:nowrap;gap:0;width:auto;margin-left:auto}
+#pc-lote .pc-lote-ac.larga{flex:1 0 auto;justify-content:space-around}   /* marcadas em etapas diferentes: mais ações, numa linha só delas */
+.lt-ac{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px;padding:0 2px;border:0;background:none;color:var(--tinta);font:inherit;font-size:12.5px;font-weight:var(--p6);line-height:1.2;white-space:nowrap;cursor:pointer}
+.lt-ac i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pg-tinta);transition:transform .12s}
+.lt-ac .ic{width:20px;height:20px;--ic-ac:currentColor}
+.lt-ac.forte i{background:var(--laranja);color:#13253B}
+.lt-ac.risco{color:var(--crit-tx)}
+.lt-ac:focus-visible,.lt-x:focus-visible,.pg-selb:focus-visible{outline:3px solid var(--laranja);outline-offset:2px;border-radius:14px}
+.lt-ac:active i,.pg-selb:active,.lt-x:active{transform:scale(.93)}
+@container (min-width:600px){
+  #pc-lote{padding:8px 12px}
+  #pc-lote .pc-lote-ac,#pc-lote .pc-lote-ac.larga{flex:0 1 auto;gap:8px}
+  .lt-ac{flex-direction:row;gap:7px;padding:0 12px 0 3px;border-radius:999px;font-size:14.5px}
+  .lt-ac i{width:36px;height:36px}
+}
+@media (hover:hover) and (pointer:fine){.lt-ac:hover,.pg-selb:hover{background:var(--pg-tinta)}}
+@media (prefers-reduced-motion:no-preference){
+  #pc-lote.sobe{animation:lt-sobe .24s cubic-bezier(.2,.9,.3,1.1)}
+  #pc-lista.pg-entra :is(.pg-row input,.pg-row .pg-av,.pg-row .pg-ico){animation:pg-pop .2s ease-out}
+  @keyframes lt-sobe{from{opacity:0;transform:translateY(28px)}}
+  @keyframes pg-pop{from{opacity:0;transform:scale(.6)}}
+}
+/* solicitação nova e aberta: botões do pé mais baixos e arredondados */
+.pg-f .pg-pe .btn{min-height:50px;border-radius:999px;font-family:inherit;font-size:16.5px;font-weight:var(--p7)}
+.pg-f .pg-pe .btn.sec{border-color:transparent;background:var(--vt-forte);-webkit-backdrop-filter:var(--vt-f);backdrop-filter:var(--vt-f)}
+/* pergunta leve: título no meio e os dois botões lado a lado */
+#dlg-perg.leve{max-width:360px;padding:22px 18px 18px;border-radius:26px}
+html.duo-col #dlg-perg.leve{right:var(--faixa);width:calc(100% - var(--faixa) - 24px)}   /* no meio do espaço ao lado da coluna */
+#dlg-perg.leve > #perg-titulo{margin-bottom:14px;text-align:center;font-size:18px;text-wrap:balance}
+#dlg-perg.leve > .perg-texto{font-size:15px;line-height:1.45}
+#dlg-perg.leve .perg-acoes{grid-template-columns:1fr 1fr;gap:10px}
+#dlg-perg.leve .perg-acoes .btn{min-height:46px;padding:0 10px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:var(--p7)}
+#dlg-perg.leve #perg-nao{order:-1;border-color:transparent;background:var(--pg-tinta)}
+#dlg-perg.leve .perg-acoes .perigo{background:var(--crit-bg);color:var(--crit-tx)}
 .pg-av{--c:#2F6FA8;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,var(--papel));color:var(--c);font-family:"Barlow Semi Condensed",sans-serif;font-size:15px;font-weight:var(--pt8);letter-spacing:.02em}
 .pg-av.c1{--c:#A8591A}.pg-av.c2{--c:#2F7350}.pg-av.c3{--c:#75489A}.pg-av.c4{--c:#A03A55}.pg-av.c5{--c:#1F7480}
 .pg-av.g{width:56px;height:56px;font-size:19px}.pg-av.x{width:68px;height:68px;font-size:24px}
@@ -3440,6 +3497,9 @@ html.duo-col .pg-pes{margin-right:0}
   <symbol id="i-sugestao" viewBox="0 0 24 24"><path d="M9.2 17.4h5.6v-1.5c0-.9.4-1.6 1-2.2a5.9 5.9 0 1 0-7.6 0c.6.6 1 1.3 1 2.2z"/><path d="M10 20.6h4"/><path style="stroke:var(--ic-ac)" d="M12 14v-3.4M10.3 9.4l1.7 1.2 1.7-1.2"/></symbol>
   <symbol id="i-bug" viewBox="0 0 24 24"><path d="M7.6 11.4a4.4 4.4 0 0 1 8.8 0v4a4.4 4.4 0 0 1-8.8 0z"/><path d="M9.6 7.6 8 5M14.4 7.6 16 5M7.6 13H4M20 13h-3.6M8.2 17l-3.2 2.2M15.8 17l3.2 2.2M7.8 9.8 5 8M16.2 9.8 19 8"/><path style="stroke:var(--ic-ac)" d="M12 10.6v6.6"/></symbol>
   <symbol id="i-nova" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path style="stroke:var(--ic-ac)" d="M12 8.4v7.2M8.4 12h7.2"/></symbol>
+  <symbol id="i-certo" viewBox="0 0 24 24"><path d="m5 12.9 4.5 4.5L19.2 7.2"/></symbol>
+  <symbol id="i-recusar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><path d="m6.3 6.3 11.4 11.4"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-marcar" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path style="stroke:var(--ic-ac)" d="m8 12.4 2.9 2.9 5.3-6.1"/></symbol>
   <symbol id="i-avaliacao" viewBox="0 0 24 24"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="3" width="6" height="3" rx="1"/><path style="stroke:var(--ic-ac)" d="m12 9.4 1.25 2.55 2.8.4-2.03 1.98.48 2.8L12 15.8l-2.5 1.33.48-2.8-2.03-1.98 2.8-.4z"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path style="stroke:var(--ic-ac)" d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.01M14 20v.01"/></symbol>
@@ -4501,7 +4561,7 @@ let pergAtual = null;
 // Campos também podem ser { tipo: "escolha", opcoes: [[valor, rótulo]] } (botões, um só marcado; volta o valor), ter "obrig" (sem resposta, a janela
 // não fecha e mostra o que falta) e "se: [id, valor]" (só aparece com aquela escolha). destaqueNao: o "não" vira o botão principal e vem primeiro
 // (para quando o recomendado é desistir, como emitir a lista de presença sem assinaturas); o "sim" fica contornado, em vermelho com "perigo".
-function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Voltar", perigo = false, destaqueNao = false }) {
+function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Voltar", perigo = false, destaqueNao = false, leve = false }) {   // leve: janela menor, com os dois botões lado a lado (rótulos curtos)
   return new Promise(ok => {
     if (pergAtual) { ok(null); return; }
     $("perg-titulo").textContent = titulo;
@@ -4555,6 +4615,7 @@ function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Vo
     $("perg-nao").className = "btn " + (destaqueNao ? "prim" : "sec");
     $("perg-sim").textContent = sim; $("perg-nao").textContent = nao;   // depois da classe: o toque tátil olha o botão quando o texto muda
     $("perg-sim").closest(".perg-acoes").classList.toggle("nao-primeiro", destaqueNao);
+    $("dlg-perg").classList.toggle("leve", leve);
     pergAtual = { ok, resp: null };
     history.pushState({ ...(history.state || {}), perg: true }, "");
     $("dlg-perg").showModal();
@@ -4595,7 +4656,7 @@ $("perg-sim").onclick = () => {
     arquivos: Object.fromEntries(todos.filter(i => i.type === "file" && i.files[0]).map(i => [i.dataset.id, i.files[0]])) });
 };
 // pergunta antes de apagar algo: botão vermelho que diz o que faz; devolve true só se a pessoa confirmar
-const confirmarApagar = async (titulo, texto, sim, nao = "Voltar") => !!(await perguntar({ titulo, texto, sim, nao, perigo: true }));
+const confirmarApagar = async (titulo, texto, sim, nao = "Voltar", leve = false) => !!(await perguntar({ titulo, texto, sim, nao, leve, perigo: true }));
 $("perg-nao").onclick = () => fecharPergunta(null);
 $("dlg-perg").addEventListener("cancel", e => {
   if (e.target !== e.currentTarget) return;        // o "cancel" de um <input type=file> de dentro da janela (a pessoa desistiu de escolher o arquivo) sobe até aqui: não é o Esc
@@ -4657,7 +4718,7 @@ function pintarTiquesNav(abas) {                   // um interruptor por aba à 
    "+" da coluna do Duo e as opções do menu que abre ao segurar uma aba (.menu-aba). Botão novo que precise do toque: pôr o seletor aqui. No Android vibra no clique; no iPhone o interruptor vai DENTRO do
    botão (acompanha tamanho, posição e situação dele) e é posto de novo sempre que o texto do botão é trocado. Se faltar, o toque cai no
    próprio botão e funciona como antes, só sem o "tique". */
-const SEL_TATIL = "button.btn.prim, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo, .df-ac.df-novo, .menu-op.menu-aba button, #assist-foto, #assist-acao";
+const SEL_TATIL = "button.btn.prim, .lt-ac.forte, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo, .df-ac.df-novo, .menu-op.menu-aba button, #assist-foto, #assist-acao";
 function porTiques(raiz) {
   const um = b => { if (![...b.children].some(c => c._botao)) b.appendChild(novoTique(b)); };
   if (raiz.matches?.(SEL_TATIL)) um(raiz);
@@ -12158,12 +12219,12 @@ const pcSel = new Set();                           // ids marcados
 let pcSelUlt = null, pcLote = null;                // último marcado (Shift+clique) · ação em grupo em andamento { rot, i, n }
 const meuPC = p => p.solicitante?.email === emailDe();
 const ACOES_LOTE_PC = [   // mesmas regras dos botões do detalhe (desenharDetalhePC)
-  { id: "aprovar", rot: "Aprovar", cls: "prim", st: "aprovado", ger: "Aprovando", pode: p => ehAdmin() && p.status === "aguardando" },
-  { id: "pago", rot: "Marcar como paga", cls: "prim", st: "pago", ger: "Marcando como paga", pode: p => ehPagT(tipoDe(p)) && (ehAdmin() || ehPagador()) && p.status === "aprovado" },
-  { id: "entregue", rot: "Marcar como entregue", cls: "prim", st: "entregue", ger: "Marcando como entregue", pode: p => tipoDe(p) === "compra" && (ehAdmin() || meuPC(p) || ehComprador()) && p.status === "comprado" },
-  { id: "recusar", rot: "Recusar", cls: "sec", st: "recusado", ger: "Recusando", pode: p => ehAdmin() && p.status === "aguardando" },
-  { id: "cancelar", rot: "Cancelar", cls: "sec", st: "cancelado", ger: "Cancelando", pode: p => !ehAdmin() && meuPC(p) && p.status === "aguardando" },   // o administrador recusa ou exclui
-  { id: "excluir", rot: "Excluir", cls: "sec perigo", ger: "Excluindo", pode: () => ehAdmin() }
+  { id: "aprovar", ico: "certo", curto: "Aprovar", rot: "Aprovar", cls: "prim", st: "aprovado", ger: "Aprovando", pode: p => ehAdmin() && p.status === "aguardando" },
+  { id: "pago", ico: "dinheiro", curto: "Paga", rot: "Marcar como paga", cls: "prim", st: "pago", ger: "Marcando como paga", pode: p => ehPagT(tipoDe(p)) && (ehAdmin() || ehPagador()) && p.status === "aprovado" },
+  { id: "entregue", ico: "carrinho", curto: "Entregue", rot: "Marcar como entregue", cls: "prim", st: "entregue", ger: "Marcando como entregue", pode: p => tipoDe(p) === "compra" && (ehAdmin() || meuPC(p) || ehComprador()) && p.status === "comprado" },
+  { id: "recusar", ico: "recusar", curto: "Recusar", rot: "Recusar", cls: "sec", st: "recusado", ger: "Recusando", pode: p => ehAdmin() && p.status === "aguardando" },
+  { id: "cancelar", ico: "fechar", curto: "Cancelar", rot: "Cancelar", cls: "sec", st: "cancelado", ger: "Cancelando", pode: p => !ehAdmin() && meuPC(p) && p.status === "aguardando" },   // o administrador recusa ou exclui
+  { id: "excluir", ico: "lixeira", curto: "Excluir", rot: "Excluir", cls: "sec perigo", ger: "Excluindo", pode: () => ehAdmin() }
 ];
 const acoesLotePC = p => p.pendente ? [] : ACOES_LOTE_PC.filter(a => a.pode(p));
 const qtdPC = n => `${n} solicitaç${n === 1 ? "ão" : "ões"}`;
@@ -12195,7 +12256,8 @@ function pintarLotePC() {
   const hab = caixas.filter(c => !c.disabled), todos = $("pc-sel-todos");
   if (todos) { const n = hab.filter(c => c.checked).length; todos.checked = n > 0 && n === hab.length; todos.indeterminate = n > 0 && n < hab.length; }
   const sel = [...pcSel].map(id => pedidos[id]).filter(Boolean);
-  bar.hidden = !sel.length && !pcLote;
+  const tinha = !bar.hidden; bar.hidden = !sel.length && !pcLote;
+  bar.classList.toggle("sobe", !bar.hidden && (!tinha || bar.classList.contains("sobe")));   // só sobe quando aparece
   if (bar.hidden) { bar.innerHTML = ""; return; }
   const foco = bar.contains(document.activeElement) ? document.activeElement.dataset.a : "";
   bar.innerHTML = "";
@@ -12207,18 +12269,21 @@ function pintarLotePC() {
   }
   const vals = ehPagT(pcTipo) ? sel.map(valorPC).filter(v => v != null) : [];
   info.append(`${sel.length} marcada${sel.length === 1 ? "" : "s"}`);
-  if (vals.length) info.append(" · R$ " + moedaBR(vals.reduce((s, v) => s + v, 0)));
-  const limpar = el("button", "laudo-link", "Desmarcar"); limpar.type = "button"; limpar.dataset.a = "limpar";
-  limpar.onclick = () => { pcSel.clear(); pcSelUlt = null; pintarLotePC(); };
+  if (vals.length) info.append(el("small", "", "R$ " + moedaBR(vals.reduce((s, v) => s + v, 0))));
+  const limpar = el("button", "lt-x"); limpar.type = "button"; limpar.dataset.a = "limpar"; limpar.append(ic("fechar"));
+  limpar.title = pcSelModo ? "Parar de marcar" : "Desmarcar"; limpar.setAttribute("aria-label", limpar.title);
+  limpar.onclick = () => { if (pcSelModo) modoSelPg(false); else { pcSel.clear(); pcSelUlt = null; pintarLotePC(); } };
   const ac = el("div", "pc-lote-ac");
   for (const a of ACOES_LOTE_PC) {
     const n = sel.filter(p => acoesLotePC(p).some(x => x.id === a.id)).length;
     if (!n) continue;
-    const b = el("button", "btn " + a.cls, n === sel.length ? a.rot : `${a.rot} (${n})`); b.type = "button"; b.dataset.a = a.id;
+    const b = el("button", "lt-ac" + (a.cls === "prim" ? " forte" : a.cls.includes("perigo") ? " risco" : "")), ci = el("i"), qt = n === sel.length ? "" : ` (${n})`; b.type = "button"; b.dataset.a = a.id;
+    ci.append(ic(a.ico)); b.append(ci, el("span", "", a.curto + qt)); b.title = a.rot + qt; b.setAttribute("aria-label", b.title);
     b.onclick = () => executarLotePC(a);
     ac.appendChild(b);
   }
-  bar.append(info, limpar, ac);
+  ac.classList.toggle("larga", ac.children.length > 3);
+  bar.append(limpar, info, ac);
   if (foco) bar.querySelector(`[data-a="${foco}"]`)?.focus({ preventScroll: true });
 }
 async function executarLotePC(a) {
@@ -12235,26 +12300,25 @@ async function executarLotePC(a) {
   let texto = linhas.join("\n") + (vals.length > 1 ? `\nTotal: R$ ${moedaBR(vals.reduce((s, v) => s + v, 0))}` : "");
   const fora = sel.length - n;
   if (fora) texto += fora === 1 ? "\n\nA outra solicitação marcada fica como está." : `\n\nAs outras ${fora} solicitações marcadas ficam como estão.`;
-  const oPed = um ? "a solicitação" : `as ${n} solicitações`;
   let obs = "", extra;
   if (a.id === "excluir") {
     if (!await confirmarApagar(`Excluir ${qtdPC(n)}?`, texto + `\n\n${um ? "A solicitação, o PDF e os anexos saem" : "As solicitações, os PDFs e os anexos saem"} do app para todos e vão para a lixeira do OneDrive.`,
-      `Sim, excluir ${oPed}`, "Não, manter")) return;
+      "Excluir", "Voltar", true)) return;
   } else if (a.id === "recusar" || a.id === "cancelar") {
     const v = a.id === "recusar" ? "Recusar" : "Cancelar";
     const r = await perguntar({ titulo: `${v} ${qtdPC(n)}?`, texto, campo: um ? "Motivo (opcional)" : "Motivo (opcional, vale para todos)",
-      sim: `Sim, ${v.toLowerCase()} ${oPed}`, nao: "Não, voltar", perigo: true });
+      sim: a.id === "cancelar" ? "Sim, cancelar" : v, nao: "Voltar", perigo: true, leve: true });
     if (!r) return;
     obs = r.valor;
   } else if (a.id === "pago") {
     const r = await perguntar({ titulo: `Marcar ${qtdPC(n)} como paga${um ? "" : "s"}?`, texto: texto + "\n\nO comprovante pode ser anexado depois, em cada solicitação.",
-      campos: [{ id: "data", rotulo: "Data do pagamento", tipo: "data", valor: dataISO() }], sim: "Marcar como paga" + (um ? "" : "s"), nao: "Cancelar" });
+      campos: [{ id: "data", rotulo: "Data do pagamento", tipo: "data", valor: dataISO() }], sim: "Confirmar", nao: "Voltar", leve: true });
     if (!r) return;
     if (!r.campos.data) { aviso("Escolha a data do pagamento.", true); return; }
     extra = { pagamento: { data: r.campos.data, por: nomeColaborador() } };
   } else {
     const r = await perguntar({ titulo: a.id === "aprovar" ? `Aprovar ${qtdPC(n)}?` : `Marcar ${qtdPC(n)} como entregue${um ? "" : "s"}?`, texto,
-      sim: a.id === "aprovar" ? `Sim, aprovar ${oPed}` : `Sim, marcar como entregue${um ? "" : "s"}`, nao: "Não, voltar" });
+      sim: a.id === "aprovar" ? "Aprovar" : "Confirmar", nao: "Voltar", leve: true });
     if (!r) return;
   }
   if (pcLote || !navigator.onLine) { if (!navigator.onLine) aviso("Sem internet para alterar as solicitações.", true); return; }
@@ -12437,7 +12501,7 @@ function listaPg(vis, marcaveis) {
     if (primeiro && marcaveis.size && !pcLote) {
       const b = el("button", "pg-selb"); b.type = "button"; b.setAttribute("aria-pressed", String(pcSelModo));
       if (!pcSelModo) b.append(ic("marcar")); b.append(pcSelModo ? "Concluir" : "Selecionar");
-      b.onclick = () => { pcSelModo = !pcSelModo; pcSel.clear(); pcSelUlt = null; desenharPedidos(); };
+      b.onclick = () => modoSelPg(!pcSelModo);
       dir.append(b);
     }
     primeiro = false;
@@ -12447,6 +12511,13 @@ function listaPg(vis, marcaveis) {
   return f;
 }
 // segurar o dedo numa solicitação já começa a marcar, com ela marcada (o mesmo tempo e os mesmos cuidados de segurar uma aba)
+// entra ou sai do modo de marcar (id = já entra com essa marcada); a rolagem fica onde está e as bolinhas trocam com um "pulo"
+function modoSelPg(liga, id) {
+  pcSelModo = liga; pcSel.clear(); pcSelUlt = id || null; if (id) pcSel.add(id);
+  const cx = $("tela-pc").querySelector(".avcb-corpo"), rol = cx.scrollTop, l = $("pc-lista");
+  desenharPedidos(); cx.scrollTop = rol;
+  l.classList.add("pg-entra"); clearTimeout(modoSelPg.t); modoSelPg.t = setTimeout(() => l.classList.remove("pg-entra"), 260);
+}
 let pgSegurou = false;
 function segurarPg(r, p) {
   let t = 0, trava = 0, x = 0, y = 0;
@@ -12462,8 +12533,7 @@ function segurarPg(r, p) {
       const solta = () => { for (const ev of ["pointerup", "pointercancel"]) removeEventListener(ev, solta, true); clearTimeout(reserva); setTimeout(() => { pgSegurou = false; soltarSelecao(); }, 400); };
       const reserva = setTimeout(solta, 4000);
       for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, solta, true);
-      vibrar(12); pcSelModo = true; pcSel.clear(); pcSel.add(p.id); pcSelUlt = p.id;
-      const cx = $("tela-pc").querySelector(".avcb-corpo"), rol = cx.scrollTop; desenharPedidos(); cx.scrollTop = rol;
+      vibrar(12); modoSelPg(true, p.id);
     }, 480);
   });
   r.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) parar(); });
@@ -12794,7 +12864,7 @@ async function excluirPedido(p) {
   const forte = ["pago", "comprado", "entregue"].includes(p.status) ? (pag ? " O pagamento já foi registrado: o comprovante também é apagado." : " A compra já foi registrada.") : "";
   if (!await confirmarApagar(`Excluir a solicitação ${p.numero}?`,
     `Solicitação de ${pag ? "pagamento" : "compra"} de ${p.solicitante?.nome || "-"} (${resumo}), situação: ${sit}.${forte} A solicitação, o PDF e os anexos saem do app para todos e vão para a lixeira do OneDrive.`,
-    "Sim, excluir a solicitação", "Não, manter a solicitação")) return;
+    "Excluir", "Voltar", true)) return;
   if (pcExcluindo.has(p.id)) return;
   pcExcluindo.add(p.id);
   if (pcAberto === p.id && $("pc-novo").hidden) desenharPedidos();   // tira os botões do detalhe enquanto exclui
@@ -12873,7 +12943,7 @@ async function mudarStatusPCJa(p, status, pedirMotivo, extra, obsPronta = "") { 
   if (pedirMotivo) {
     const rec = status === "recusado";
     const r = await perguntar({ titulo: `${rec ? "Recusar" : "Cancelar"} a solicitação ${p.numero}?`, campo: "Motivo (opcional)",
-      sim: rec ? "Sim, recusar a solicitação" : "Sim, cancelar a solicitação", nao: rec ? "Não, voltar" : "Não, manter a solicitação", perigo: true });
+      sim: rec ? "Recusar" : "Sim, cancelar", nao: "Voltar", perigo: true, leve: true });
     if (!r) return;
     obs = r.valor;
   }
@@ -12893,7 +12963,7 @@ async function marcarComprado(p) {                 // uma janela só, com o cale
   const r = await perguntar({ titulo: `Solicitação ${p.numero}: comprada`, campos: [
     { id: "fornecedor", rotulo: "Fornecedor", tipo: "texto", valor: p.compra?.fornecedor || "" },
     { id: "valor", rotulo: "Valor total (R$)", tipo: "valor", valor: p.compra?.valor || "", max: 20 },
-    { id: "previsao", rotulo: "Previsão de entrega (opcional)", tipo: "data", valor: p.compra?.previsao || "" }], sim: "Marcar como comprada", nao: "Cancelar" });
+    { id: "previsao", rotulo: "Previsão de entrega (opcional)", tipo: "data", valor: p.compra?.previsao || "" }], sim: "Confirmar", nao: "Voltar", leve: true });
   if (!r) return;
   mudarStatusPC(p, "comprado", false, { compra: { fornecedor: r.campos.fornecedor, valor: r.campos.valor, previsao: r.campos.previsao || "" } });
 }
@@ -12905,7 +12975,7 @@ async function marcarPago(p) {
   // a data vem do calendário do aparelho (antes era digitada e, escrita errado, virava a data de hoje sem avisar)
   const r = await perguntar({ titulo: `Solicitação ${p.numero}: paga`, campos: [
     { id: "data", rotulo: "Data do pagamento", tipo: "data", valor: dataISO() },
-    { id: "comp", rotulo: "Comprovante (opcional)", tipo: "arquivo", aceita: "image/*,application/pdf", botao: "Anexar foto ou PDF" }], sim: "Marcar como paga", nao: "Cancelar" });
+    { id: "comp", rotulo: "Comprovante (opcional)", tipo: "arquivo", aceita: "image/*,application/pdf", botao: "Anexar foto ou PDF" }], sim: "Confirmar", nao: "Voltar", leve: true });
   if (!r) return;
   if (!r.campos.data) { aviso("Escolha a data do pagamento.", true); return; }
   const data = r.campos.data, arq = r.arquivos?.comp || null;
