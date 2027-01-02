@@ -3073,6 +3073,10 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 .foto-extra{display:flex;gap:8px;width:min(100%,300px);margin:4px auto 14px}
 .foto-extra .btn{flex:1;min-height:46px;padding:0 10px}
 @media (min-width:560px){html.duo-col .dlg-enviar{padding-right:20px}}   /* Duo deitado: a janelinha do meio não chega na coluna de botões */
+/* versão do app no fim do Mais e no pé do menu lateral (pedido do Gustavo em 02/01/2027) */
+.versao-app{margin:14px 0 4px;max-width:none;text-align:center;font-size:13.5px;color:var(--suave)}
+#nav-versao{margin:4px 0 0;font-size:12.5px}
+#nav-versao:empty{display:none}
 /* ---------- Sugestões e bugs do app (pedido do Gustavo em 02/01/2027) ---------- */
 #tela-sug{--larg:760px}
 #sug-novo[hidden]{display:none}
@@ -3422,6 +3426,7 @@ button.sug-foto{cursor:pointer}
     <button data-acao="teclas"><svg class="ic" aria-hidden="true"><use href="#i-teclado"/></svg>Atalhos do teclado</button>
     <button data-acao="tema"><svg class="ic" aria-hidden="true"><use id="nav-tema-ic" href="#i-lua"/></svg><span id="nav-tema-rot">Modo noturno</span></button>
     <button data-acao="sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 3.8H18a1.7 1.7 0 0 1 1.7 1.7v13a1.7 1.7 0 0 1-1.7 1.7h-4.5M8.8 7.5 4.3 12l4.5 4.5M4.3 12h10.2"/></svg>Sair da conta</button>
+    <small class="versao-app" id="nav-versao"></small>
   </div>
 </nav>
 
@@ -14575,6 +14580,7 @@ function atualizarNav() {
   $("nav-tar-qtd").hidden = !nTar; $("nav-tar-qtd").textContent = nTar;
   $("nav-conta-nome").textContent = conta?.name || "Conta";
   $("nav-conta-email").textContent = conta?.username || "";
+  $("nav-versao").textContent = conta ? textoVersao() : "";
   if (conta && !$("nav-av").childNodes.length) pintarAvatarNav();
   const s = secao === "trabalho" ? trabDe : secao;   // formulário aberto: marca de onde ele veio (no computador o menu continua à vista)
   let atual = s === "cliente" ? "clientes" : s === "mod" ? "reg" : s === "fin" ? finDe : s;
@@ -21651,7 +21657,10 @@ function desenharMais() {
   { const esc = temaEscuroAgora(); c.appendChild(linha(esc ? "sol" : "lua", esc ? "Modo dia" : "Modo noturno", esc ? "Deixar o app claro" : "Deixar o app escuro", alternarTema)); }
   c.appendChild(linha("sair", "Sair da conta", "", sairConta));
   grupo("Sua conta", c);
+  if (textoVersao()) t.appendChild(el("p", "versao-app", textoVersao()));   // pedido do Gustavo em 02/01/2027
 }
+// a versão que está aberta: data e hora da publicação (o app não tem número de versão; a data muda sozinha a cada publicação)
+const textoVersao = () => versaoApp.aberta ? "Versão de " + dataHoraCt(new Date(versaoApp.aberta).toISOString()) : "";
 /* ---------- Sugestões e bugs do app (pedido do Gustavo em 02/01/2027: "uma opção para meus usuários sugerirem melhorias, novas
    funções ou relatar bugs") ----------
    No Mais (celular) e no pé do menu lateral (computador), para todo mundo que usa o app. Cada pessoa vê as que mandou, com a situação e a
