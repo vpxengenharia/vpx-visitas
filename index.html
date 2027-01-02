@@ -571,7 +571,7 @@ body.hub-on main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
 /* Agenda aberta pela barra de baixo: vira uma seção como as outras (barra de baixo visível, sem "Voltar") */
 body.agenda-secao .nav{z-index:35}
-#tela-agenda.como-secao #agenda-voltar{display:none}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){#tela-agenda.como-secao #agenda-voltar,.hub-voltar.so-toque{display:none}}   /* no celular a Agenda e os Clientes abrem pelo Mais e têm o "voltar" */
 #tela-agenda.como-secao{top:calc(var(--sat) + var(--topo-h))}   /* o topo do app (logo) continua visível */
 #tela-agenda.como-secao .avcb-topo{background:transparent;border-bottom:0;padding:14px 18px 0;max-width:720px;width:100%;margin:0 auto}
 #tela-agenda.como-secao .avcb-topo strong{font-size:26px;color:var(--tinta)}
@@ -2665,17 +2665,17 @@ html.duo-col body.hub-on .tela-avcb.com-nav{bottom:0}
 
 /* Lista limpa do Operacional, do Mais e da página do cliente (pedido do Gustavo em 31/12/2026: "mais clean", todas no mesmo padrão):
    ícone sem a caixinha, nome mais forte, linha fina só embaixo do texto e grupos com título. Mexer aqui para mudar todas. */
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-rot{font-size:15px;margin:18px 2px 7px}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-rot{font-size:15px;margin:18px 2px 7px}
 #tela-cliente .fr-cab > span:first-child{font-size:15px}
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha{position:relative;min-height:52px;font-weight:var(--p6);border-bottom:0}
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .tx small{font-weight:400;margin-top:1px}
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ico{width:32px;display:grid;place-items:center}
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ic-caixa{width:auto;height:auto;background:none;border-radius:0}
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:25px;height:25px}
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--linha)}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha{position:relative;min-height:52px;font-weight:var(--p6);border-bottom:0}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .tx small{font-weight:400;margin-top:1px}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ico{width:32px;display:grid;place-items:center}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ic-caixa{width:auto;height:auto;background:none;border-radius:0}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:25px;height:25px}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--linha)}
 @media (min-width:900px) and (hover:hover) and (pointer:fine),(min-width:560px) and (pointer:coarse){   /* tela larga: cada linha é um cartão, sem a linha fina */
-  :is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha{border-bottom:1px solid var(--linha-cartao)}
-  :is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:none}
+  :is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha{border-bottom:1px solid var(--linha-cartao)}
+  :is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{content:none}
 }
 /* Início do celular com a paisagem de Salvador (pedido do Gustavo em 01/01/2027, a partir de um vídeo do Instagram sobre design):
    a informação principal primeiro e grande (o próximo compromisso), desenho de ponta a ponta em cima, vidro no cartão do cliente e nos
@@ -2860,10 +2860,10 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo{ba
 .menu-op{border:1px solid var(--vt-borda);border-radius:18px;box-shadow:0 16px 40px rgba(19,37,59,.26),inset 0 1px 0 var(--vt-borda)}
 @media (min-width:900px) and (hover:hover) and (pointer:fine){body.logado .nav{background:var(--vt-forte);-webkit-backdrop-filter:var(--vt-f);backdrop-filter:var(--vt-f)}}
 /* ícones numa bolha de vidro (listas do Operacional, do Mais e da página do cliente) */
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.28));border:1px solid var(--vt-borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(19,37,59,.12)}
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:22px;height:22px}
-:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{left:66px}
-@media (prefers-color-scheme:dark){:is(#tela-reg,#tela-mais,#tela-cliente) .hub-linha .ico{background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.3)}}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.28));border:1px solid var(--vt-borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(19,37,59,.12)}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ic-caixa .ic{width:22px;height:22px}
+:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha + .hub-linha::before{left:66px}
+@media (prefers-color-scheme:dark){:is(#tela-reg,#tela-comer,#tela-mais,#tela-cliente) .hub-linha .ico{background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.3)}}
 /* ---------- Assistente (Claude) (01/01/2027; plano em docs/assistente-laudos.md) ----------
    Formulário do laudo e da inspeção: o que o assistente preencheu ganha a etiqueta "Assistente" e o botão "Conferido" (item, medida e
    recomendações) e cada bloco ganha "Conferi este bloco" ao lado do "Tudo conforme". Vale também para quem não tem a função (laudo
@@ -3089,6 +3089,17 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 .versao-app{margin:14px 0 4px;max-width:none;text-align:center;font-size:13.5px;color:var(--suave)}
 #nav-versao{margin:4px 0 0;font-size:12.5px}
 #nav-versao:empty{display:none}
+/* Clientes no celular: "‹ Mais" ao lado do título (a aba saiu da barra de baixo em 02/01/2027) */
+.cl-tit{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.cl-tit .hub-voltar,.cl-tit .hub-tit{margin:0}
+/* Agenda no celular: o "‹ Voltar" cabe na mesma linha do título, do "+ Novo" e do "Hoje" */
+@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
+  #tela-agenda.como-secao .avcb-topo{padding-bottom:10px;gap:10px}
+  #tela-agenda.como-secao .avcb-topo button{white-space:nowrap}
+}
+@media (max-width:400px){#tela-agenda.como-secao .avcb-topo{padding-left:12px;padding-right:12px;gap:8px}#tela-agenda.como-secao .avcb-topo strong{font-size:22px}}
+@media (max-width:350px){#tela-agenda.como-secao .avcb-topo{gap:6px}#tela-agenda.como-secao .avcb-topo strong{font-size:18px}#tela-agenda.como-secao .avcb-topo button{padding-left:9px;padding-right:9px}}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){.cl-tit{display:contents}}
 /* ---------- Sugestões e bugs do app (pedido do Gustavo em 02/01/2027) ---------- */
 #tela-sug{--larg:760px}
 #sug-novo[hidden]{display:none}
@@ -3384,7 +3395,7 @@ button.sug-foto{cursor:pointer}
   <section id="tela-inicio" class="hub" hidden></section>
   <section id="tela-clientes" class="hub" hidden>
     <div class="cl-cab">                              <!-- título e busca ficam fixos no topo ao rolar a lista -->
-      <h1 class="hub-tit">Clientes</h1>
+      <div class="cl-tit"><button class="hub-voltar so-toque" id="cl-voltar" type="button">‹ Mais</button><h1 class="hub-tit">Clientes</h1></div>
       <input class="busca hub-busca" id="cl-busca" type="search" placeholder="Buscar nome, contato ou CNPJ" autocomplete="off">
     </div>
     <!-- tabela como planilha, igual às de notas fiscais e validade AVCB (pedido do Gustavo em 07/11/2026) -->
@@ -3410,6 +3421,7 @@ button.sug-foto{cursor:pointer}
   <section id="tela-mod" class="hub" hidden></section>
   <section id="tela-reg" class="hub" hidden></section>
   <section id="tela-fin" class="hub" hidden></section>
+  <section id="tela-comer" class="hub" hidden></section>
   <section id="tela-mais" class="hub" hidden></section>
 </main>
 
@@ -3417,17 +3429,18 @@ button.sug-foto{cursor:pointer}
 <div class="nav-alca" id="nav-alca" role="separator" aria-orientation="vertical" aria-label="Largura do menu" tabindex="0" title="Arraste para ajustar a largura do menu (duplo clique volta ao normal)"></div>
 <nav class="nav" id="nav" hidden aria-label="Menu principal">
   <button data-s="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.4 3.5a1 1 0 0 1 1.2 0l8 6.2a1 1 0 0 1 .4.8V20a1 1 0 0 1-1 1h-4.6a1 1 0 0 1-1-1v-5H9.6v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5a1 1 0 0 1 .4-.8z"/></svg>Início</button>
-  <button data-s="clientes"><svg viewBox="0 .5 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><svg class="nav-cheio" viewBox="-.6 -.1 25.2 25.2" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.2h9A1.5 1.5 0 0 1 15.5 4.7v3.8H19a1.5 1.5 0 0 1 1.5 1.5v10h.5a.9.9 0 0 1 0 1.8H3A.9.9 0 0 1 3 20h.5V4.7A1.5 1.5 0 0 1 5 3.2zM7 7v1.8h5V7zM7 11v1.8h5V11zM7 15v1.8h5V15z"/></svg>Clientes<kbd class="nav-atalho" title="Ir para um cliente (Ctrl+K)" aria-hidden="true">Ctrl K</kbd></button>
+  <button class="so-pc" data-s="clientes"><svg viewBox="0 .5 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><svg class="nav-cheio" viewBox="-.6 -.1 25.2 25.2" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3.2h9A1.5 1.5 0 0 1 15.5 4.7v3.8H19a1.5 1.5 0 0 1 1.5 1.5v10h.5a.9.9 0 0 1 0 1.8H3A.9.9 0 0 1 3 20h.5V4.7A1.5 1.5 0 0 1 5 3.2zM7 7v1.8h5V7zM7 11v1.8h5V11zM7 15v1.8h5V15z"/></svg>Clientes<kbd class="nav-atalho" title="Ir para um cliente (Ctrl+K)" aria-hidden="true">Ctrl K</kbd></button>
   <button class="so-cel" data-s="reg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 15.5V13a7 7 0 0 1 5-6.7M19 15.5V13a7 7 0 0 0-5-6.7M4.3 15.5h15.4a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 18.2v-1.4a1.3 1.3 0 0 1 1.3-1.3zM10 11.2V5.3A1.3 1.3 0 0 1 11.3 4h1.4A1.3 1.3 0 0 1 14 5.3v5.9"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.2 3.4h1.6A1.2 1.2 0 0 1 14 4.6v9.8h-4V4.6a1.2 1.2 0 0 1 1.2-1.2zM8.6 5.9v8.5H4.2v-1.2a7.9 7.9 0 0 1 4.4-7.3zM15.4 5.9v8.5h4.4v-1.2a7.9 7.9 0 0 0-4.4-7.3z"/><path d="M4.2 15.8h15.6A1.2 1.2 0 0 1 21 17v1.6a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 18.6V17a1.2 1.2 0 0 1 1.2-1.2z"/></svg>Operacional<span class="avcb-qtd" id="nav-reg-qtd" hidden></span></button>
-  <button data-s="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 2.2a.9.9 0 0 1 .9.9V4h6.2v-.9a.9.9 0 0 1 1.8 0V4H19a2 2 0 0 1 2 2v2.6H3V6a2 2 0 0 1 2-2h2.1v-.9A.9.9 0 0 1 8 2.2zM3 10.4h18V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Agenda</button>
-  <!-- no computador (menu lateral) o que fica no Mais aparece direto; no celular, só o Mais (pedido do Gustavo em 06/11/2026) -->
+  <button class="so-cel" data-s="comer"><svg viewBox="0 .6 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.8 5h16.4l-6.2 7.6v5.6l-4 2v-7.6z"/></svg><svg class="nav-cheio" viewBox="0 .4 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3.9h16a1.1 1.1 0 0 1 .85 1.8L15 12.9v5.6a1.1 1.1 0 0 1-.6 1l-3.8 1.9A1.1 1.1 0 0 1 9 20.4v-7.5L3.15 5.7A1.1 1.1 0 0 1 4 3.9z"/></svg>Comercial<span class="avcb-qtd" id="nav-comer-qtd" hidden></span></button>
+  <button class="so-pc" data-s="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 2.2a.9.9 0 0 1 .9.9V4h6.2v-.9a.9.9 0 0 1 1.8 0V4H19a2 2 0 0 1 2 2v2.6H3V6a2 2 0 0 1 2-2h2.1v-.9A.9.9 0 0 1 8 2.2zM3 10.4h18V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Agenda</button>
+  <!-- celular: Início · Operacional · Comercial · Financeiro · Mais (pedido do Gustavo em 02/01/2027; Clientes e Agenda ficam no Mais). No computador (menu lateral) aparece tudo direto -->
   <!-- tarefas e funil comercial (pedido do Gustavo em 07/11/2026): no computador, direto no menu; no celular, no Mais, em Registros e no Início -->
   <button class="so-pc" data-acao="tar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="m7.4 9.2 1.6 1.6 3-3.1M7.4 15.4 9 17l3-3.1M14.4 9.6h2.6M14.4 15.8h2.6"/></svg>Tarefas<span class="avcb-qtd" id="nav-tar-qtd" hidden></span></button>
   <button class="so-pc" data-acao="funil"><svg viewBox="0 .6 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3.8 5h16.4l-6.2 7.6v5.6l-4 2v-7.6z"/></svg>Comercial<span class="avcb-qtd" id="nav-ct-qtd" hidden title="Contratos esperando a sua assinatura"></span></button>
   <button class="so-pc" data-acao="op"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 15.5V13a7 7 0 0 1 5-6.7M19 15.5V13a7 7 0 0 0-5-6.7M4.3 15.5h15.4a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 18.2v-1.4a1.3 1.3 0 0 1 1.3-1.3zM10 11.2V5.3A1.3 1.3 0 0 1 11.3 4h1.4A1.3 1.3 0 0 1 14 5.3v5.9"/></svg>Operacional<span class="avcb-qtd" id="nav-op-qtd" hidden></span></button>
   <!-- solicitações de compra e de pagamento (pedido do Gustavo em 12/11/2026: saíram do Financeiro) -->
   <button class="so-pc" data-acao="sol"><svg viewBox="1 .3 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 20.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5h6.5l5 5V13"/><path d="M13.5 3.5v5h5M8.5 12h6M8.5 15.5h3.5"/><path d="M14.5 18.5h6M18 16l2.5 2.5L18 21"/></svg>Solicitações<span class="avcb-qtd" id="nav-sol-qtd" hidden></span></button>
-  <button class="so-pc" data-s="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.8" y="4.8" width="18.4" height="14.4" rx="2.2"/><circle cx="12" cy="12" r="3"/><path stroke-width="2" d="M6.4 12h.01M17.6 12h.01"/></svg>Financeiro</button>
+  <button data-s="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.8" y="4.8" width="18.4" height="14.4" rx="2.2"/><circle cx="12" cy="12" r="3"/><path stroke-width="2" d="M6.4 12h.01M17.6 12h.01"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.6 4.2h14.8a2.2 2.2 0 0 1 2.2 2.2v11.2a2.2 2.2 0 0 1-2.2 2.2H4.6a2.2 2.2 0 0 1-2.2-2.2V6.4a2.2 2.2 0 0 1 2.2-2.2zM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM5.9 10.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM18.1 10.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg>Financeiro</button>
   <button class="so-pc" data-acao="its"><svg viewBox="0 .6 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6.8C10 5.2 7 4.6 3.5 5v13.6c3.5-.4 6.5.2 8.5 1.8 2-1.6 5-2.2 8.5-1.8V5C17 4.6 14 5.2 12 6.8zM12 6.8v13.6"/></svg>ITs do CBM-BA</button>
   <button class="so-pc" data-acao="admin"><svg viewBox=".8 .8 22.4 22.4" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h8.5M18 7h2M4 17h2.5M12 17h8"/><circle cx="15.2" cy="7" r="2.4"/><circle cx="9.2" cy="17" r="2.4"/></svg>Administração<span class="avcb-qtd" id="nav-adm-qtd" hidden></span></button>
   <button class="so-cel" data-s="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3.5 5.5h17M3.5 12h17M3.5 18.5h17"/></svg><svg class="nav-cheio" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.6 3.9h14.8a1.6 1.6 0 0 1 0 3.2H4.6a1.6 1.6 0 0 1 0-3.2zM4.6 10.4h14.8a1.6 1.6 0 0 1 0 3.2H4.6a1.6 1.6 0 0 1 0-3.2zM4.6 16.9h14.8a1.6 1.6 0 0 1 0 3.2H4.6a1.6 1.6 0 0 1 0-3.2z"/></svg>Mais<span class="avcb-qtd" id="nav-fin-qtd" hidden></span></button>
@@ -4380,7 +4393,7 @@ $("dlg-perg").addEventListener("cancel", e => {
 });
 function mostrar(tela) {
   if (tela !== "tela-app" && !$("tela-assist").hidden) fecharAssist(false);   // saiu do formulário: o assistente fecha junto (fechar = Parar)
-  const hubs = ["tela-inicio", "tela-clientes", "tela-cliente", "tela-reg", "tela-mod", "tela-fin", "tela-mais"];
+  const hubs = ["tela-inicio", "tela-clientes", "tela-cliente", "tela-reg", "tela-mod", "tela-fin", "tela-comer", "tela-mais"];
   ["tela-config", "tela-login", "tela-espera", "tela-app", "tela-ok", ...hubs].forEach(t => $(t).hidden = t !== tela);
   document.body.classList.toggle("entrada-on", tela === "tela-login" || tela === "tela-espera");   // desenho da cidade, sem o topo do app
   $("barra").hidden = tela !== "tela-app";
@@ -11799,7 +11812,7 @@ function atualizarContadores() {
   const n = esperandoMim();
   $("menu-qtd").hidden = !n; $("menu-qtd").textContent = n;
   $("mn-pc-qtd").hidden = !n; $("mn-pc-qtd").textContent = n;
-  { const m = n + nParaMimCt() + novasSug().length; $("nav-fin-qtd").hidden = !m; $("nav-fin-qtd").textContent = m; }   // barra de baixo: Mais (o Financeiro e os contratos ficam lá dentro)
+  pintarQtdCt();                                   // barra de baixo: números do Mais e do Comercial
   $("nav-sol-qtd").hidden = !n; $("nav-sol-qtd").textContent = n;   // menu lateral do computador: Solicitações
   if (secao === "fin") desenharFin();
   if (secao === "inicio" && computador.matches && !$("tela-inicio").hidden) redesenharInicio();   // "Aguardando você" no painel do computador
@@ -14059,7 +14072,7 @@ async function abrirAgenda(comoSecao) {
   $("tela-agenda").classList.toggle("como-secao", !!comoSecao);
   document.body.classList.toggle("agenda-secao", !!comoSecao);
   document.body.style.overflow = "hidden";
-  if (!comoSecao) history.pushState({ agenda: true }, "");   // o "voltar" do Android fecha a tela
+  if (!comoSecao || !computador.matches) history.pushState({ agenda: true }, "");   // o "voltar" do celular fecha a tela (no computador ela é uma seção do menu lateral)
   fecharFormAgenda(false);
   $("agenda-novo").hidden = !pode("agenda") || ehConvidado();
   agBase = null; agMes = 0; agSel = chaveDia(Date.now());   // abre no mês de hoje, com hoje escolhido
@@ -14102,7 +14115,7 @@ function fecharAgenda(voltar = true) {
   if ($("tela-agenda").hidden) return;
   // formulário aberto: tira também o passo dele do histórico (o popstate não faz nada, por causa do agVoltando)
   let n = agForm && history.state?.agform ? 1 : 0;
-  if (voltar && (n ? !$("tela-agenda").classList.contains("como-secao") : history.state?.agenda)) n++;
+  if (voltar && (n ? !computador.matches || !$("tela-agenda").classList.contains("como-secao") : history.state?.agenda)) n++;
   fecharFormAgenda(false);
   $("tela-agenda").hidden = true;
   document.body.style.overflow = "";
@@ -14553,8 +14566,8 @@ const MODOS_APP = [
   ["insp", "inspecao", "Inspeção"], ["trein", "chama", "Brigada"], ["serv", "chave", "Serviço"], ["comp", "recibo", "Comprovante"]
 ];
 const NOME_MODO = { visita: "Visita técnica", com: "Visita comercial", laudo: "Laudo", insp: "Inspeção", trein: "Brigada", serv: "Relatório de serviço", comp: "Comprovante" };
-const TELA_SECAO = { inicio: "tela-inicio", clientes: "tela-clientes", cliente: "tela-cliente", reg: "tela-reg", mod: "tela-mod", fin: "tela-fin", mais: "tela-mais" };
-let finDe = "mais";                                // o Financeiro foi aberto pelo Mais ou pelo quadrado Comprovante (Registros)
+const TELA_SECAO = { inicio: "tela-inicio", clientes: "tela-clientes", cliente: "tela-cliente", reg: "tela-reg", mod: "tela-mod", fin: "tela-fin", comer: "tela-comer", mais: "tela-mais" };
+let finDe = "fin";                                 // o Financeiro foi aberto pela aba / menu lateral ("fin") ou pela linha Comprovante do Operacional ("reg")
 let trabDe = "inicio";                             // de onde o formulário foi aberto: o "voltar" leva para lá
 let secao = "inicio", cliPagina = null, agendaDe = "inicio";   // agendaDe: seção que fica embaixo da Agenda            // seção atual ("trabalho" = formulário aberto) e cliente da página do cliente
 
@@ -14583,7 +14596,7 @@ function atualizarNav() {
   nav.querySelector('[data-acao="its"]').hidden = !pode("normas");
   nav.querySelector('[data-acao="admin"]').hidden = !ehAdmin();
   nav.querySelector('[data-acao="tar"]').hidden = !podeVerTarefas();
-  nav.querySelector('[data-acao="funil"]').hidden = !pode("funil") && !podeVerCt();
+  nav.querySelector('[data-acao="funil"]').hidden = nav.querySelector('[data-s="comer"]').hidden = !pode("funil") && !podeVerCt();
   pintarQtdCt();                                   // contratos esperando a assinatura da pessoa (item Comercial e Mais)
   nav.querySelector('[data-acao="op"]').hidden = !podeVerOp() && !SUBMENUS_NAV.op.some(it => it[0] && it[2]());   // também para quem só tem as opções que eram de Registros
   const nOp = conta ? alertaOp() : 0;               // tarefas do Operacional da pessoa atrasadas ou para hoje
@@ -14599,10 +14612,10 @@ function atualizarNav() {
   $("nav-versao").textContent = conta ? textoVersao() : "";
   if (conta && !$("nav-av").childNodes.length) pintarAvatarNav();
   const s = secao === "trabalho" ? trabDe : secao;   // formulário aberto: marca de onde ele veio (no computador o menu continua à vista)
-  let atual = s === "cliente" ? "clientes" : s === "mod" ? "reg" : s === "fin" ? finDe : s;
+  let atual = s === "cliente" ? "clientes" : s === "mod" ? "reg" : s;
   if (computador.matches) {
     if (atual === "reg") atual = "op";             // a página Operacional (antiga Registros) e o que abre dela: no computador marca o item Operacional (pedido do Gustavo em 13/11/2026)
-    if (s === "fin") atual = "fin";               // no computador o Financeiro tem item próprio (aberto pelo Mais no celular ou pelo quadrado Comprovante do Operacional)
+    if (atual === "comer") atual = "funil";        // a página Comercial do celular (a janela ficou larga)
     if (!$("tela-its").hidden) atual = "its";      // ITs e Administração abrem por cima: ficam marcadas enquanto abertas
     if (!$("tela-admin").hidden) atual = "admin";
     if (!$("tela-funil").hidden) atual = "funil";  // tarefas e funil também (as tarefas podem estar por cima do funil)
@@ -14610,7 +14623,7 @@ function atualizarNav() {
     if (!$("tela-pc").hidden) atual = "sol";
     if ($("tela-tr") && !$("tela-tr").hidden) atual = "fin";   // transações e contas a pagar/receber (abertas pelo submenu do Financeiro)
     if (!$("tela-nf").hidden && secao === "fin") atual = "fin";   // notas fiscais abertas pelo Financeiro (pela página do cliente, fica o cliente)
-  } else if (atual === "fin") atual = "mais";      // celular: o Financeiro fica dentro do Mais
+  } else if (atual === "clientes" || atual === "agenda") atual = "mais";   // celular: Clientes e Agenda ficam dentro do Mais (pedido do Gustavo em 02/01/2027)
   if (conta && computador.matches) { const o = opcaoNavAtual(); if (o) atual = o[0]; }   // a tela à vista é de um submenu: marca o item dele (e não o Início ou Clientes embaixo)
   if (computador.matches && !$("tela-perfil").hidden) atual = "perfil";   // Meu perfil por cima: marca o nome no pé do menu
   if (computador.matches && !$("tela-sug").hidden) atual = "sug";
@@ -14627,6 +14640,9 @@ function atualizarNav() {
 
 // troca de seção pela barra de baixo (a Agenda abre por cima, como antes)
 const SECOES_SUB = ["cliente", "mod", "fin"];
+// a seção à vista guarda um passo no histórico? No celular a lista de Clientes também (abre pelo Mais e volta para ele); o Financeiro
+// só quando veio do Operacional (na aba própria, ou no menu lateral, é uma seção como as outras)
+const temPasso = (s = secao) => s === "clientes" ? !computador.matches : SECOES_SUB.includes(s) && !(s === "cliente" && cliDe === "avcb") && !(s === "fin" && finDe === "fin");
 const voltarSub = () => history.go(history.state?.dup ? -2 : -1);   // o "voltar" da tela numa página interna (pula o passo repetido)
 /* Agenda ainda rolando no embalo: o 1º toque nas abas só freia a tela e o 2º volta ao alto (pedido do Gustavo em 02/01/2027). Nas outras abas quem rola é
    a página e o próprio celular faz isso; a Agenda rola dentro do #agenda-corpo, e um toque fora dele não freia nada: aqui o app freia (sem
@@ -14655,24 +14671,28 @@ function irPara(s, deMenu) {                       // deMenu: tocado na barra de
     abrirAgenda(true);
     return;
   }
-  if (secao === "agenda") fecharAgenda(false);
+  if (secao === "agenda") {
+    fecharAgenda(false);
+    if (history.state?.agenda) history.replaceState(null, "");   // celular: o passo da Agenda é esvaziado (a página do cliente põe o dela)
+  }
   if (secao === "trabalho" && history.state?.trab) history.replaceState(null, "");   // saiu do formulário pela barra
   if ($("dlg").open) $("dlg").close();
   if (s !== "cliente") cliDe = null;               // saiu da página do cliente aberta pela tabela de validade AVCB
-  // de onde veio o Financeiro: Registros (quadrado Comprovante), Mais (celular) ou o próprio menu lateral (computador: "fin")
-  if (s === "fin" && (secao !== "fin" || deMenu)) finDe = deMenu && computador.matches ? "fin" : secao === "reg" || secao === "mod" ? "reg" : computador.matches ? "fin" : "mais";
+  // de onde veio o Financeiro: Operacional (linha Comprovante) ou a própria aba / menu lateral ("fin")
+  if (s === "fin" && (secao !== "fin" || deMenu)) finDe = !deMenu && (secao === "reg" || secao === "mod") ? "reg" : "fin";
   // páginas internas (cliente, página do assunto, Financeiro): guardam um passo no histórico, para o "voltar" do celular
   // voltar para a lista em vez de fechar o app; saindo delas pela barra, o passo é esvaziado (como no formulário)
-  if (SECOES_SUB.includes(secao) && !SECOES_SUB.includes(s) && history.state?.sub) history.replaceState(null, "");
+  if ((SECOES_SUB.includes(secao) || secao === "clientes") && s !== "cliente" && !temPasso(s) && history.state?.sub) history.replaceState(null, "");
   secao = s;
   mostrar(TELA_SECAO[s]);
-  if (SECOES_SUB.includes(s) && !history.state?.sub && !(s === "cliente" && cliDe === "avcb") && !(s === "fin" && finDe === "fin")) history.pushState({ sub: true }, "");
+  if (temPasso(s) && !history.state?.sub) history.pushState({ sub: true }, "");
   if (s === "inicio") desenharInicio();
   if (s === "reg") desenharReg();
   if (s === "clientes") { $("cl-busca").value = ""; desenharClientesHub(); if (computador.matches) $("cl-busca").focus(); }   // no computador já dá para digitar o nome
   if (s === "cliente") desenharPaginaCliente();
   if (s === "mod") desenharModulo();
   if (s === "fin") desenharFin();
+  if (s === "comer") desenharComer();
   if (s === "mais") desenharMais();
   atualizarNav();
   window.scrollTo(0, 0);
@@ -14695,7 +14715,7 @@ function fecharTelasPorCima() {
   fecharNormas(false); fecharPedidos(false); fecharCompHist(false); fecharEq(false); fecharEqv(false); fecharOrc(false); fecharNf(false); fecharOS(false); fecharAvcb(false);
   // por cima de um formulário, o passo dele continua (com null, fechar a tela aberta em seguida pelo menu lateral tiraria o formulário da tela)
   if (havia && secao === "trabalho") { document.body.style.overflow = ""; if (!history.state?.trab) history.replaceState({ trab: true, dup: !!history.state }, ""); }
-  else if (havia) { document.body.style.overflow = ""; history.replaceState(SECOES_SUB.includes(secao) && !(secao === "cliente" && cliDe === "avcb") && !(secao === "fin" && finDe === "fin") ? { sub: true, dup: true } : null, ""); }   // numa página interna o passo dela continua (dup: há outro igual embaixo)
+  else if (havia) { document.body.style.overflow = ""; history.replaceState(temPasso() ? { sub: true, dup: true } : null, ""); }   // numa página interna o passo dela continua (dup: há outro igual embaixo)
   return true;
 }
 
@@ -14715,7 +14735,7 @@ function abrirTrabalho(m, cli) {
 // título do formulário (ex.: "Laudo · Aterramento"); refeito quando o tipo de laudo muda
 function tituloTrabalho() {
   $("trab-titulo").textContent = (NOME_MODO[modo] || "") + (modo === "laudo" && LAUDOS[laudo.tipo] ? " · " + LAUDOS[laudo.tipo].curto : "");
-  $("trab-voltar").textContent = "‹ " + ({ mod: MOD_INFO[modAtual]?.tit, cliente: "Cliente", clientes: "Clientes", reg: "Operacional", fin: "Financeiro", mais: "Mais" }[trabDe] || "Início");
+  $("trab-voltar").textContent = "‹ " + ({ mod: MOD_INFO[modAtual]?.tit, cliente: "Cliente", clientes: "Clientes", reg: "Operacional", fin: "Financeiro", comer: "Comercial", mais: "Mais" }[trabDe] || "Início");
 }
 // volta para a tela de onde o formulário foi aberto (página do assunto, cliente, Financeiro ou Início)
 function voltarInicio() {
@@ -18407,6 +18427,7 @@ function aoMudarFu() {
   if (comAtual && comTipo === "fu" && $("dlg-com").open) desenharComentariosTar();   // janela de anotações aberta: mostra as novas (guarda o que está sendo escrito)
   (redesenharFuSeguro ||= redesenhoSeguro("tela-funil", manterQuadro("tela-funil", desenharFunil)))();
   if (conta && secao === "cliente" && !$("tela-cliente").hidden) redesenharCliente();
+  if (conta && secao === "comer" && !$("tela-comer").hidden) desenharComer();
   if (conta && secao === "inicio" && !$("tela-inicio").hidden) redesenharInicio();   // número do funil no painel do computador e menções do Comercial
 }
 const colFu = colecao({ chave: "vpx_funil", pasta: CONFIG.pastaFunil, prefixo: "funil", n: 32, pode: () => pode("funil"), aoMudar: aoMudarFu });
@@ -21671,8 +21692,8 @@ function desenharReg() {
 // Financeiro (dentro de Mais, ou pelo quadrado Comprovante em Registros): comprovantes (total do mês) e pedidos
 function desenharFin() {
   const t = $("tela-fin"); t.innerHTML = "";
-  // no computador o Financeiro está no menu lateral: só tem "voltar" quando veio do quadrado Comprovante (Registros)
-  if (finDe === "reg" || !computador.matches) { const v = el("button", "hub-voltar", finDe === "reg" ? "‹ Operacional" : "‹ Mais"); v.type = "button"; v.onclick = () => history.state?.sub ? voltarSub() : irPara(finDe === "fin" ? "mais" : finDe); t.appendChild(v); }
+  // tem aba própria (e item no menu lateral): só tem "voltar" quando veio da linha Comprovante do Operacional
+  if (finDe === "reg") { const v = el("button", "hub-voltar", "‹ Operacional"); v.type = "button"; v.onclick = () => history.state?.sub ? voltarSub() : irPara("reg"); t.appendChild(v); }
   t.appendChild(el("h1", "hub-tit", "Financeiro"));
   // transações (receitas e despesas): o mês em números e o que venceu, com atalho para a tela (só quem pode)
   if (podeTrans()) {
@@ -21771,22 +21792,37 @@ function resumoSolicitacoes() {
 }
 
 // Mais: ITs, AVCB, administração e conta
+// Comercial: aba do celular (pedido do Gustavo em 02/01/2027), com as mesmas opções do submenu do computador
+function desenharComer() {
+  const t = $("tela-comer"); t.innerHTML = "";
+  t.appendChild(el("h1", "hub-tit", "Comercial"));
+  const l = el("div", "hub-lista");
+  if (pode("funil")) {
+    const lido = !!colFu.dados.lido || Object.keys(colFu.dados.baldes).length > 0;
+    const ops = oportunidades().filter(o => GRUPOS_FU[0][2].includes(o.etapa)), soma = ops.reduce((x, o) => x + valorFu(o), 0);
+    l.appendChild(linha("funil", "Vendas", lido ? `${ops.length} em negociação` + (soma ? " · " + reais(soma) : "") : "Oportunidades, propostas e ligações", () => abrirFunil()));
+    l.appendChild(linha("mais", "Nova oportunidade", "", () => abrirFunil({ nova: {} })));
+  }
+  if (pode("orc")) l.appendChild(linha("orcamento", "Orçamentos", "Propostas em PDF e próximo número", () => abrirOrcamentos()));
+  if (podeVerCt()) l.appendChild(linha("contrato", "Contratos", resumoCt(), () => abrirContratos(), nParaMimCt()));
+  t.appendChild(l.children.length ? l : el("p", "sem-acesso-msg", "Você não tem acesso ao Comercial. Peça ao administrador para liberar."));
+}
 function desenharMais() {
   const t = $("tela-mais"); t.innerHTML = "";
   t.appendChild(el("h1", "hub-tit", "Mais"));
   const grupo = (titulo, l) => { if (l.children.length) { t.appendChild(el("p", "hub-rot", titulo)); t.appendChild(l); } };   // grupos com título, como no Operacional (31/12/2026)
   const f = el("div", "hub-lista");
-  if (podeSol() || podeFin()) {                    // solicitações (com o número do que espera a pessoa) e o Financeiro (comprovantes)
-    if (podeSol()) f.appendChild(linha("solicitacao", "Solicitações", resumoSolicitacoes(), abrirSolicitacoes, esperandoMim()));
-    if (podeFin()) f.appendChild(linha("dinheiro", "Financeiro", (t => t.charAt(0).toUpperCase() + t.slice(1))([podeTrans() && "receitas e despesas", pode("nf") && "notas fiscais", pode("comp") && (podeTrans() || pode("nf") ? "comprovantes" : "comprovantes de compras")].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " e $1")), () => irPara("fin")));
-  }
-  // tarefas e funil comercial: no computador ficam no menu lateral; no celular, aqui (e também no Operacional e no Início); o Operacional é a aba do meio
+  // Clientes e Agenda: eram abas; a barra de baixo ficou com Operacional, Comercial e Financeiro (pedido do Gustavo em 02/01/2027)
+  const k = el("div", "hub-lista");
+  if (pode("clientes")) k.appendChild(linha("predio", "Clientes", "Contatos, documentos e validade do AVCB", () => irPara("clientes")));
+  if (pode("agenda")) k.appendChild(linha("calendario", "Agenda", "Seus compromissos", () => irPara("agenda")));
+  grupo("Clientes e agenda", k);
+  if (podeSol()) f.appendChild(linha("solicitacao", "Solicitações", resumoSolicitacoes(), abrirSolicitacoes, esperandoMim()));
+  // tarefas: no computador ficam no menu lateral; no celular, aqui (e também no Operacional e no Início)
   if (podeVerTarefas()) {
     const minhas = tarefas().filter(x => minhaTar(x) && abertaTar(x)), atr = minhas.filter(atrasadaTar).length, hj = minhas.filter(hojeTar).length;
     f.appendChild(linha("tarefas", "Tarefas", minhas.length ? `${minhas.length} com você` + (atr ? ` · ${atr} atrasada${atr > 1 ? "s" : ""}` : hj ? ` · ${hj} para hoje` : "") : "Nenhuma tarefa com você", () => abrirTar(), atr + hj));
   }
-  if (pode("funil")) f.appendChild(linha("funil", "Comercial", "Oportunidades, propostas e ligações", () => abrirFunil()));
-  if (podeVerCt()) f.appendChild(linha("contrato", "Contratos", resumoCt(), () => abrirContratos(), nParaMimCt()));   // assinatura eletrônica (24/11/2026)
   grupo("Gestão", f);
   const l = el("div", "hub-lista");
   if (pode("normas")) l.appendChild(linha("livro", "ITs do CBM-BA", "Busca por palavra, funciona sem internet", abrirNormas));
@@ -22626,7 +22662,8 @@ function resumoCt() {
 function pintarQtdCt() {
   const n = nParaMimCt(), q = $("nav-ct-qtd");
   if (q) { q.hidden = !n; q.textContent = n; }
-  const m = (typeof esperandoMim === "function" ? esperandoMim() : 0) + n + novasSug().length;   // barra de baixo do celular: o número do Mais soma os contratos para assinar
+  $("nav-comer-qtd").hidden = !n; $("nav-comer-qtd").textContent = n;   // barra de baixo do celular: aba Comercial
+  const m = (typeof esperandoMim === "function" ? esperandoMim() : 0) + novasSug().length;   // e o Mais: solicitações e sugestões
   $("nav-fin-qtd").hidden = !m; $("nav-fin-qtd").textContent = m;
 }
 
@@ -22696,7 +22733,7 @@ function aoMudarCt() {
   pintarQtdCt();
   if (!conta) return;
   if (!$("tela-ct").hidden) redesCt();
-  if (secao === "mais" && !$("tela-mais").hidden) desenharMais();
+  if (secao === "comer" && !$("tela-comer").hidden) desenharComer();
   if (fuTela?.aberta) (redesenharFuSeguro ||= redesenhoSeguro("tela-funil", manterQuadro("tela-funil", desenharFunil)))();   // situação do contrato na oportunidade
   atualizarNav();
 }
@@ -27758,6 +27795,7 @@ $("btn-pedir").onclick = () => {
 };
 $("espera-tentar").onclick = () => location.reload();
 $("espera-sair").onclick = sairConta;
+$("cl-voltar").onclick = () => history.state?.sub ? voltarSub() : irPara("mais");   // celular: Clientes abre pelo Mais
 $("btn-conta").onclick = () => irPara("mais");     // iniciais no topo: conta e mais opções
 // menu (barra de baixo / menu lateral): seções; no computador também ITs, Administração e Sair (que abrem por cima)
 $("nav").querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -27771,8 +27809,9 @@ $("nav").querySelectorAll("button").forEach(b => b.onclick = () => {
   const paiSub = (b.dataset.s === "reg" ? "op" : b.dataset.s) || b.dataset.acao;
   if (computador.matches && SUBMENUS_NAV[paiSub] && !b.closest(".nav-item")?.classList.contains("sem-sub")) { abrirSoSubmenu(navAbertos.has(paiSub) ? null : paiSub); return; }
   // celular: lista aberta por cima com a barra à vista (com-nav) — o passo dela sai do histórico, senão o "voltar" do aparelho ficaria uma vez sem efeito
-  const passo = !computador.matches && !history.state?.sub && !!document.querySelector(".tela-avcb.com-nav:not([hidden])");
-  const passos = history.state?.tarProj ? 2 : 1;   // Operacional dentro de um cliente: dois passos (lista dos clientes e o cliente)
+  const naAgenda = secao === "agenda" && (history.state?.agenda || history.state?.agform);   // a Agenda (aberta pelo Mais ou pelo Início) também tem o passo dela
+  const passo = !computador.matches && (naAgenda || !history.state?.sub && !!document.querySelector(".tela-avcb.com-nav:not([hidden])"));
+  const passos = history.state?.tarProj || naAgenda && history.state?.agform ? 2 : 1;   // Operacional dentro de um cliente: dois passos (lista dos clientes e o cliente)
   if (!fecharTelasPorCima()) return;
   const ir = () => {
     if (b.dataset.acao === "its") abrirNormas();
@@ -28037,7 +28076,7 @@ function pintarFaixaDuo() {
   }
   const rot = e => e ? (e.getAttribute("aria-label") || e.textContent).replace(/[‹+]/g, "").trim() : "";
   // abas: os botões da barra de baixo do celular (a barra some na coluna), quando ela estaria à vista
-  const abas = !porCima && !$("nav").hidden ? [...$("nav").children].filter(b => b.tagName === "BUTTON" && !b.hidden && !b.classList.contains("so-pc") && (b.dataset.s || b.dataset.acao)) : [];
+  const abas = !porCima && !$("nav").hidden ? [...$("nav").querySelectorAll("button[data-s]:not(.so-pc)")].filter(b => !b.hidden) : [];
   const qtdDe = b => { const q = b.querySelector(".avcb-qtd:not([hidden])"); return q ? q.textContent.trim() : ""; };
   const nomeDe = b => (b.querySelector(".nav-rot")?.textContent || [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("")).trim();   // o nome fica na span.nav-rot (montarSubmenusNav)
   const assin = [voltar, ...(novos.length ? novos : [null])].map(e => e ? rot(e) : "-").join("|") + "#" + abas.map(b => nomeDe(b) + ":" + (b.getAttribute("aria-current") || "") + ":" + qtdDe(b)).join(",");
@@ -28226,25 +28265,24 @@ function atalhosDaAba(s) {
     a.push(["pessoa", "Meu perfil", () => abrirPerfil()]);
     const esc = temaEscuroAgora();
     a.push([esc ? "sol" : "lua", esc ? "Modo dia" : "Modo noturno", () => alternarTema()]);
-  } else if (s === "clientes") {
-    a.push(["lupa", "Buscar cliente", () => abrirDialogo(c => { if (!todosClientes().includes(c)) { aviso("Escolha um cliente da lista.", true); return; } abrirCliente(c); }, true)]);
-    const rec = lerLS("vpx_recentes", []).filter(c => todosClientes().includes(c)).slice(0, 3);
-    if (rec.length) { a.push([null, "Recentes"]); for (const c of rec) a.push(["predio", c, () => abrirCliente(c)]); }
   } else if (s === "reg") {
     if (podeVerOp()) a.push(["operacional", "Andamento dos clientes", () => abrirOp()]);
     if (pode("os")) a.push(["os", "Ordens de serviço", () => abrirOS()]);
     if (pode("osCriar")) a.push(["mais", "Nova OS", () => abrirOS({ nova: {} })]);
     if (pode("avcb") || pode("equip")) a.push(["escudo", "Validades", () => abrirAvcb()]);
-  } else if (s === "agenda") {
-    if (agForm) return [];                          // compromisso sendo preenchido: nada por cima dele
-    if (pode("agenda") && !ehConvidado()) a.push(["mais", "Novo compromisso", () => abrirFormAgenda(null)]);
-    a.push(["calendario", "Ir para hoje", () => { if (!$("agenda-hoje").hidden) $("agenda-hoje").click(); }]);   // aberta agora, a Agenda já está em hoje
-    a.push(["lupa", "Buscar na agenda", () => { const i = $("agenda-busca"); if (!i.hidden) i.focus(); }]);
+  } else if (s === "comer") {
+    if (pode("funil")) a.push(["funil", "Vendas", () => abrirFunil()], ["mais", "Nova oportunidade", () => abrirFunil({ nova: {} })]);
+    if (pode("orc")) a.push(["orcamento", "Orçamentos", () => abrirOrcamentos()]);
+    if (podeVerCt()) a.push(["contrato", "Contratos", () => abrirContratos()]);
+  } else if (s === "fin") {
+    if (podeTrans()) a.push(["calendario", "Contas a pagar e receber", () => abrirContas({ tipo: "pagar" })], ["grafico", "Fluxo de caixa", () => abrirFluxo()]);
+    if (pode("nf")) a.push(["dinheiro", "Notas fiscais", () => abrirNotas()]);
+    if (pode("comp")) a.push(["recibo", "Enviar comprovante", () => abrirTrabalho("comp")]);
   } else if (s === "mais") {
+    if (pode("clientes")) a.push(["lupa", "Buscar cliente", () => abrirDialogo(c => { if (!todosClientes().includes(c)) { aviso("Escolha um cliente da lista.", true); return; } abrirCliente(c); }, true)]);
+    if (pode("agenda")) a.push(["calendario", "Agenda", () => irPara("agenda")]);
     if (podeSol()) a.push(["solicitacao", "Solicitações", () => abrirSolicitacoes()]);
     if (podeVerTarefas()) a.push(["tarefas", "Tarefas", () => abrirTar()]);
-    if (pode("funil")) a.push(["funil", "Comercial", () => abrirFunil()]);
-    if (podeFin()) a.push(["dinheiro", "Financeiro", () => irPara("fin")]);
     a.push(["sugestao", "Sugestões e bugs", () => abrirSug()]);
     a.push(["pessoa", "Meu perfil", () => abrirPerfil()]);
   }
@@ -28639,17 +28677,17 @@ window.addEventListener("popstate", () => {
   // "voltar" do celular no formulário (sem nada aberto por cima): volta ao Início
   const porCima = cam || !$("menu").hidden || [...document.querySelectorAll(".tela-avcb")].some(t => !t.hidden);
   // "voltar" numa página interna: cliente → Clientes (no mesmo ponto), página do assunto → Registros, Financeiro → de onde veio
-  if (!porCima && SECOES_SUB.includes(secao) && !history.state?.sub && !(secao === "cliente" && cliDe === "avcb") && !(secao === "fin" && finDe === "fin")) {
-    if (secao === "cliente") voltarParaClientes(); else irPara(secao === "mod" ? "reg" : finDe);
+  if (!porCima && temPasso() && !history.state?.sub) {
+    if (secao === "cliente") voltarParaClientes(); else irPara(secao === "mod" ? "reg" : secao === "clientes" ? "mais" : finDe);
     return;
   }
   if (!porCima && secao === "trabalho" && !history.state?.trab) {
     if (enviando) { history.pushState({ trab: true }, ""); return; }   // enviando: fica no formulário
     irPara(trabDe || "inicio"); return;
   }
-  if (cam) fecharCamera(false); fecharAvcb(false); fecharAgenda(false); fecharArquivos(false); fecharHistorico(false); fecharPastaTec(false); fecharNormas(false); fecharPedidos(false); fecharCompHist(false); fecharEq(false); fecharEqv(false); fecharOrc(false); fecharNf(false); fecharOS(false); fecharMenu();
+  if (cam) fecharCamera(false); fecharAvcb(false); if (!history.state?.agenda) fecharAgenda(false); fecharArquivos(false); fecharHistorico(false); fecharPastaTec(false); fecharNormas(false); fecharPedidos(false); fecharCompHist(false); fecharEq(false); fecharEqv(false); fecharOrc(false); fecharNf(false); fecharOS(false); fecharMenu();
   // a página interna voltou a aparecer sem o passo dela (ex.: "voltar" com a Agenda aberta por cima): repõe
-  if (SECOES_SUB.includes(secao) && !history.state?.sub && !(secao === "cliente" && cliDe === "avcb") && !(secao === "fin" && finDe === "fin")) history.pushState({ sub: true }, "");
+  if (temPasso() && !history.state?.sub) history.pushState({ sub: true }, "");
 });
 $("os-voltar").onclick = () => { if (osTela?.nova || osTela?.aberta) { osTela.nova = null; osTela.aberta = null; desenharOS(); reporRol("tela-os"); } else fecharOS(); };
 $("eq-voltar").onclick =() => { if (eq?.editando) { eq.editando = null; desenharEq(); } else fecharEq(); };
@@ -28866,7 +28904,7 @@ function podeRecarregar() {                        // recarregar sem perguntar
   if (document.body.classList.contains("entrada-on")) return !campoComFoco();   // tela de entrada: nada a perder
   if (!conta || !document.body.classList.contains("logado")) return false;       // ainda entrando na conta
   if (salvandoAlgo() || trabalhoAberto()) return false;
-  return ["inicio", "reg", "mais"].includes(secao) && !$(TELA_SECAO[secao]).hidden && Date.now() - ultimoToque > 20000;
+  return ["inicio", "reg", "comer", "mais"].includes(secao) && !$(TELA_SECAO[secao]).hidden && Date.now() - ultimoToque > 20000;
 }
 function verVersao(on) {                           // liga a etiqueta "Versão nova do app · Atualizar" no alto do Início (o único lugar dela)
   if (versaoNova === on) return;
