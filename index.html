@@ -2825,7 +2825,7 @@ html.segurando,html.segurando *{-webkit-user-select:none!important;user-select:n
 .df-aba-cx .tique{position:absolute;left:-2px;top:-4px;z-index:2;width:48px;height:52px}
 .df-aba.apertada{transform:scale(.92)}
 /* dentro dos outros botões (SEL_TATIL): cobre o botão inteiro. !important: as regras dos campos (.campo input etc.) não podem mudar o interruptor */
-:where(button.btn.prim,.li-st button,#btn-seq,.df-btn,.menu-op.menu-aba button){position:relative}
+:where(button.btn.prim,.li-st button,#btn-seq,.df-btn,.menu-op.menu-aba button,#assist-foto,#assist-acao){position:relative}
 button>.tique{position:absolute!important;inset:-2px!important;width:calc(100% + 4px)!important;height:calc(100% + 4px)!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;z-index:2}
 button:disabled>.tique{display:none!important}
 
@@ -4383,7 +4383,7 @@ function pintarTiquesNav(abas) {                   // um interruptor por aba à 
    "+" da coluna do Duo e as opções do menu que abre ao segurar uma aba (.menu-aba). Botão novo que precise do toque: pôr o seletor aqui. No Android vibra no clique; no iPhone o interruptor vai DENTRO do
    botão (acompanha tamanho, posição e situação dele) e é posto de novo sempre que o texto do botão é trocado. Se faltar, o toque cai no
    próprio botão e funciona como antes, só sem o "tique". */
-const SEL_TATIL = "button.btn.prim, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo, .menu-op.menu-aba button";
+const SEL_TATIL = "button.btn.prim, .li-st button, #btn-seq, #cam-disparo, .df-btn.df-novo, .menu-op.menu-aba button, #assist-foto, #assist-acao";
 function porTiques(raiz) {
   const um = b => { if (![...b.children].some(c => c._botao)) b.appendChild(novoTique(b)); };
   if (raiz.matches?.(SEL_TATIL)) um(raiz);
@@ -26784,6 +26784,13 @@ function desenharAssist() {
   pintarTopoAssist(); pintarSoltasAssist(); pintarMinisAssist(); pintarOffAssist(); pintarEstadoAssist(); pintarAcaoAssist();
 }
 // avisos do motor (assist.aoMudar): cada um mexe só no pedaço da tela que mudou
+// Android: um toquinho leve enquanto a resposta vai aparecendo, como no app do Claude (pedido do Gustavo em 02/01/2027). No iPhone um site só dá
+// o "tique" com o dedo no botão. Calado com o microfone gravando (o som da vibração entraria na fala)
+function pulsoAssist(t) {
+  const n = t.length, antes = pulsoAssist.n || 0; pulsoAssist.n = n;
+  if (n <= antes || document.hidden || computador.matches || astTela.mic || Date.now() - (pulsoAssist.em || 0) < 140) return;
+  pulsoAssist.em = Date.now(); vibrar(5);
+}
 function aoMudarAssist(tipo, d = {}) {
   if (tipo === "erro") { if (d.texto && !d.tentar) aviso(d.texto, true); return; }   // a falha da rodada já aparece no balão, com "Tentar de novo"
   if (tipo === "chat") {
@@ -26793,7 +26800,7 @@ function aoMudarAssist(tipo, d = {}) {
   }
   if (!iaTelaAberta()) return;
   if (tipo === "msg") { porMsgAssist(d.msg); pintarTopoAssist(); pintarCtlAssist(); fimAssist(); }
-  else if (tipo === "texto") pintarVivoAssist(d.t || "");
+  else if (tipo === "texto") { pintarVivoAssist(d.t || ""); pulsoAssist(d.t || ""); }
   else if (tipo === "estado") { pintarEstadoAssist(); pintarAcaoAssist(); pintarPendAssist(); pintarCtlAssist(); fimAssist(); }
   else if (tipo === "rasc") { pintarMinisAssist(); pintarSoltasAssist(); pintarAcaoAssist(); fimAssist(); }
   else if (tipo === "fila") { pintarPendAssist(); pintarCtlAssist(); }
