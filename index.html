@@ -3084,7 +3084,7 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
 .foto-extra{display:flex;gap:8px;width:min(100%,300px);margin:4px auto 14px}
 .foto-extra .btn{flex:1;min-height:46px;padding:0 10px}
 @media (min-width:560px){html.duo-col .dlg-enviar{padding-right:20px}}   /* Duo deitado: a janelinha do meio não chega na coluna de botões */
-/* ---------- Sugestões e problemas do app (pedido do Gustavo em 02/01/2027) ---------- */
+/* ---------- Sugestões e bugs do app (pedido do Gustavo em 02/01/2027) ---------- */
 #tela-sug{--larg:760px}
 #sug-novo[hidden]{display:none}
 #sug-corpo .hub-lista{margin-top:12px}
@@ -3429,7 +3429,7 @@ button.sug-foto{cursor:pointer}
   <div class="nav-conta so-pc">
     <!-- nome e e-mail: abrem "Meu perfil" (pedido do Gustavo em 14/11/2026) -->
     <button class="nc-quem" data-acao="perfil" title="Meu perfil: foto, dados e preferências"><span class="avatar" id="nav-av" aria-hidden="true"></span><span class="nc-tx"><b id="nav-conta-nome"></b><small id="nav-conta-email"></small></span><svg class="nc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-    <button data-acao="sug" title="Sugestões e problemas do app"><svg class="ic" aria-hidden="true"><use href="#i-sugestao"/></svg>Sugestões<span class="avcb-qtd" id="nav-sug-qtd" hidden></span></button>
+    <button data-acao="sug" title="Sugestões e bugs do app"><svg class="ic" aria-hidden="true"><use href="#i-sugestao"/></svg>Sugestões e bugs<span class="avcb-qtd" id="nav-sug-qtd" hidden></span></button>
     <button data-acao="teclas"><svg class="ic" aria-hidden="true"><use href="#i-teclado"/></svg>Atalhos do teclado</button>
     <button data-acao="tema"><svg class="ic" aria-hidden="true"><use id="nav-tema-ic" href="#i-lua"/></svg><span id="nav-tema-rot">Modo noturno</span></button>
     <button data-acao="sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 3.8H18a1.7 1.7 0 0 1 1.7 1.7v13a1.7 1.7 0 0 1-1.7 1.7h-4.5M8.8 7.5 4.3 12l4.5 4.5M4.3 12h10.2"/></svg>Sair da conta</button>
@@ -3552,8 +3552,8 @@ button.sug-foto{cursor:pointer}
 </div>
 
 <!-- sugestões e problemas do app (pedido do Gustavo em 02/01/2027): Mais (celular) e pé do menu lateral (computador) -->
-<div class="tela-avcb com-nav" id="tela-sug" hidden role="dialog" aria-label="Sugestões e problemas do app">
-  <div class="avcb-topo"><button class="avcb-voltar" id="sug-voltar">‹ Voltar</button><strong id="sug-titulo">Sugestões e problemas</strong><button class="ag-novo" id="sug-novo" type="button">+ Nova</button></div>
+<div class="tela-avcb com-nav" id="tela-sug" hidden role="dialog" aria-label="Sugestões e bugs do app">
+  <div class="avcb-topo"><button class="avcb-voltar" id="sug-voltar">‹ Voltar</button><strong id="sug-titulo">Sugestões e bugs</strong><button class="ag-novo" id="sug-novo" type="button">+ Nova</button></div>
   <div class="avcb-corpo" id="sug-corpo"></div>
   <input type="file" id="in-sug-foto" accept="image/*" multiple hidden>
 </div>
@@ -20953,7 +20953,7 @@ function desenharInicio() {
   { const ns = novasSug();
     if (ns.length) {
       const r = ns[0], so = ns.length === 1, b = el("button", "hub-card"); b.type = "button";
-      b.appendChild(comIc(el("small", "os-tipo"), "sugestao", "Sugestões e problemas do app"));
+      b.appendChild(comIc(el("small", "os-tipo"), "sugestao", "Sugestões e bugs do app"));
       b.appendChild(el("b", "", ehAdmin() ? (so ? `${primeiroNome(r.criadoPor || "") || "Alguém"}: ${TIPOS_SUG[r.tipo]?.[1].toLowerCase() || "mensagem"}` : `${ns.length} com novidade`) : so ? `Sua mensagem: ${stSug(r).toLowerCase()}` : `${ns.length} respostas para você`));
       b.appendChild(el("small", "", so ? (r.texto.length > 90 ? r.texto.slice(0, 90) + "…" : r.texto) : "Toque para ver"));
       b.onclick = () => abrirSug(so ? { det: r.id } : {});
@@ -21663,7 +21663,7 @@ function desenharMais() {
   if (ehAdmin()) { const n = pedidosAcesso.length; l.appendChild(linha("ajustes", "Administração", n ? `${n} pedido${n > 1 ? "s" : ""} de acesso esperando você` : "Permissões da equipe", abrirAdmin, n)); }
   grupo("Consultas e equipe", l);
   const sg = el("div", "hub-lista");               // para todo mundo (02/01/2027)
-  if (liberado()) sg.appendChild(linha("sugestao", "Sugestões e problemas", resumoSug(), () => abrirSug(), novasSug().length));
+  if (liberado()) sg.appendChild(linha("sugestao", "Sugestões e bugs", resumoSug(), () => abrirSug(), novasSug().length));
   grupo("Ajude a melhorar o app", sg);
   const c = el("div", "hub-lista");
   { const b = linha("pessoa", conta?.name || "Conta", "Meu perfil: foto, dados e preferências", abrirPerfil);   // abre Meu perfil (pedido do Gustavo em 14/11/2026)
@@ -21672,14 +21672,14 @@ function desenharMais() {
   c.appendChild(linha("sair", "Sair da conta", "", sairConta));
   grupo("Sua conta", c);
 }
-/* ---------- Sugestões e problemas do app (pedido do Gustavo em 02/01/2027: "uma opção para meus usuários sugerirem melhorias, novas
+/* ---------- Sugestões e bugs do app (pedido do Gustavo em 02/01/2027: "uma opção para meus usuários sugerirem melhorias, novas
    funções ou relatar bugs") ----------
    No Mais (celular) e no pé do menu lateral (computador), para todo mundo que usa o app. Cada pessoa vê as que mandou, com a situação e a
    conversa; o administrador vê todas, muda a situação e responde. Mesmo sistema de arquivos das tarefas (colecao), na pasta
    02 - Clientes › 00 - Sugestões do App (CONFIG.pastaSugestoes); as fotos ficam na mesma pasta ("<id>-1.jpg"). O texto que está sendo escrito
    fica guardado no aparelho (vpx_sug_rasc); enviar precisa de internet. mov = { em, email }: o último movimento (criou, respondeu, mudou a
    situação); "novo" para quem não fez esse movimento até abrir (vpx_sug_vistas_<email>). */
-const TIPOS_SUG = { bug: ["bug", "Problema ou erro", "Algo não funciona"], melhoria: ["sugestao", "Melhoria", "Algo pode ficar melhor"], nova: ["nova", "Função nova", "Algo que o app não faz"] };
+const TIPOS_SUG = { bug: ["bug", "Bug", "Algo deu erro ou não funciona"], melhoria: ["sugestao", "Melhoria", "Algo pode ficar melhor"], nova: ["nova", "Função nova", "Algo que o app não faz"] };
 const ST_SUG = { nova: ["Recebida", "aberta"], analise: ["Em análise", "andamento"], feita: ["Feita", "concluida"], nao: ["Não será feita", "cancelada"] };
 const ONDE_SUG = ["Início", "Clientes", "Agenda", "Tarefas", "Operacional", "Ordens de serviço", "Visitas e fotos", "Laudos e inspeções", "Brigada", "Validades e extintores", "Solicitações", "Comercial e contratos", "Financeiro", "Outra parte"];
 const MAX_FOTOS_SUG = 4;
@@ -21721,7 +21721,7 @@ function aoMudarSug() {
 function resumoSug() {
   const n = novasSug().length, a = listaSug().filter(abertaSug).length;
   if (ehAdmin()) return n ? `${n} com novidade para você` : a ? `${a} em aberto` : "O que a equipe pediu ou relatou";
-  return n ? (n > 1 ? `${n} respostas novas` : "1 resposta nova") : "Sugira uma melhoria ou avise de um erro";
+  return n ? (n > 1 ? `${n} respostas novas` : "1 resposta nova") : "Sugira uma melhoria ou relate um bug";
 }
 function abrirSug(op = {}) {
   if (!conta) return;
@@ -21761,7 +21761,7 @@ function desenharSug(forcar) {
   const sub = !!(sugTela.det || sugTela.novo);
   $("tela-sug").classList.toggle("com-nav", !sub);
   $("sug-novo").hidden = sub;
-  $("sug-titulo").textContent = sugTela.novo ? "Nova mensagem" : sugTela.det ? TIPOS_SUG[regsDe(colSug)[sugTela.det]?.tipo]?.[1] || "Mensagem" : "Sugestões e problemas";
+  $("sug-titulo").textContent = sugTela.novo ? "Nova mensagem" : sugTela.det ? TIPOS_SUG[regsDe(colSug)[sugTela.det]?.tipo]?.[1] || "Mensagem" : "Sugestões e bugs";
   $("sug-voltar").textContent = sub && !sugTela.direto ? "‹ Sugestões" : "‹ Voltar";
   $("sug-voltar").classList.toggle("voltar-lista", !sub);   // aberta pelo menu lateral do computador: a lista fica sem "‹ Voltar"
   if (sugTela.novo) { if (forcar) desenharNovoSug(); return; }   // as sincronizações não refazem o formulário
@@ -21788,7 +21788,7 @@ function desenharSug(forcar) {
     }
     c.appendChild(vis.length ? l : el("p", "avcb-nota", sugTela.filtro === "fim" ? "Nenhuma encerrada ainda." : "Nada em aberto."));
   } else if (!colSug.dados.lido && navigator.onLine && !colSug.erro) c.appendChild(el("p", "avcb-nota", "Carregando…"));
-  else c.appendChild(vazio("sugestao", adm ? "Nenhuma sugestão ainda" : "Você ainda não mandou nada", "Toque em \"+ Nova\" para sugerir uma melhoria, pedir uma função ou avisar de um erro."));
+  else c.appendChild(vazio("sugestao", adm ? "Nenhuma sugestão ainda" : "Você ainda não mandou nada", "Toque em \"+ Nova\" para sugerir uma melhoria, pedir uma função ou relatar um bug."));
   const est = [colSug.erro && "Não foi possível atualizar a lista agora.", !navigator.onLine && "Sem internet: mostrando a última cópia."].filter(Boolean).join(" ");
   if (est) c.appendChild(el("p", "avcb-nota", est));
 }
@@ -28114,7 +28114,7 @@ function atalhosDaAba(s) {
     if (podeVerTarefas()) a.push(["tarefas", "Tarefas", () => abrirTar()]);
     if (pode("funil")) a.push(["funil", "Comercial", () => abrirFunil()]);
     if (podeFin()) a.push(["dinheiro", "Financeiro", () => irPara("fin")]);
-    a.push(["sugestao", "Sugestões e problemas", () => abrirSug()]);
+    a.push(["sugestao", "Sugestões e bugs", () => abrirSug()]);
     a.push(["pessoa", "Meu perfil", () => abrirPerfil()]);
   }
   return a;
