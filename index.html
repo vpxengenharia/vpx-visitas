@@ -3179,7 +3179,8 @@ button.sug-foto{cursor:pointer}
 .pg-l #pc-lupa .ic{width:21px;height:21px}
 .pg-l #pc-novo-btn{grid-column:3;grid-row:2;width:auto;min-height:46px;margin:0;padding:0 18px;border-radius:999px;font-size:17px}
 .pg-l #pc-busca{margin:0 0 12px!important}
-.pg-l:not(.pg-busca) #pc-busca{display:none}
+html:not(.duo-col) .pg-l:not(.pg-busca) #pc-busca{display:none}   /* na coluna do Duo quem mostra e esconde a busca é a lupa de lá (abrirBuscaDuo), como nas outras telas */
+html.duo-col .pg-l #pc-lupa{display:none}
 .pg-l #pc-filtro{margin-top:0!important;margin-bottom:16px}
 .pg-l #pc-filtro button{min-height:42px;padding:0 15px;border-radius:999px}
 .pg-l #pc-estado:empty{display:none}
