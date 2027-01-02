@@ -14579,6 +14579,18 @@ function atualizarNav() {
 // troca de seção pela barra de baixo (a Agenda abre por cima, como antes)
 const SECOES_SUB = ["cliente", "mod", "fin"];
 const voltarSub = () => history.go(history.state?.dup ? -2 : -1);   // o "voltar" da tela numa página interna (pula o passo repetido)
+/* Agenda ainda rolando no embalo: o 1º toque nas abas só freia a tela e o 2º volta ao alto (pedido do Gustavo em 02/01/2027). Nas outras abas quem rola é
+   a página e o próprio celular faz isso; a Agenda rola dentro do #agenda-corpo, e um toque fora dele não freia nada: aqui o app freia (sem
+   rolagem por 50 ms, parada no ponto em que estava) e o clique desse toque não conta. */
+let agRolouEm = 0, agFreou = false;
+$("agenda-corpo").addEventListener("scroll", () => { agRolouEm = Date.now(); }, { passive: true });
+document.addEventListener("pointerdown", e => {
+  agFreou = !computador.matches && secao === "agenda" && Date.now() - agRolouEm < 100 && !!e.target.closest?.("#nav, #duo-faixa .df-abas");
+  if (!agFreou) return;
+  const c = $("agenda-corpo"), y = c.scrollTop;
+  c.style.overflowY = "hidden"; c.scrollTop = y;
+  setTimeout(() => { c.style.overflowY = ""; c.scrollTop = y; }, 50);
+}, { capture: true, passive: true });
 function irPara(s, deMenu) {                       // deMenu: tocado na barra de baixo / no menu lateral
   if (enviando) return;
   if ((s === "clientes" || s === "cliente") && conta && !pode("clientes")) {   // sem a permissão Clientes: nem a lista nem a página do cliente
@@ -14587,6 +14599,7 @@ function irPara(s, deMenu) {                       // deMenu: tocado na barra de
     s = "inicio";                                  // nada à vista ainda (abrindo o app): vai para o Início
   }
   if (s === "agenda") {                            // abre por cima da seção atual, mas com a barra de baixo visível
+    if (secao === "agenda" && agFreou) { agFreou = false; return; }   // este toque só freou a rolagem
     if (secao === "agenda") { $("agenda-corpo").scrollTop = 0; navInteira(); return; }   // tocar de novo na aba volta ao alto, como nas outras (o dia escolhido e a busca ficam)
     agendaDe = TELA_SECAO[secao] || secao === "trabalho" ? secao : "inicio";   // computador: a Agenda pode abrir por cima de um formulário
     secao = "agenda"; atualizarNav();
