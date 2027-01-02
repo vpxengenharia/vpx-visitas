@@ -3209,6 +3209,14 @@ button.pg-row,label.pg-row,button.pg-li,a.pg-li,label.pg-li{cursor:pointer}
 .pg-row small .urg{color:var(--crit-tx);font-weight:var(--p7)}
 .pg-row input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--laranja)}
 .pg-row.pc-marcada{background:rgba(235,157,43,.14)}
+/* marcar várias: botão à vista (antes era só uma palavra no canto e passava despercebido) e as ações numa linha só */
+.pg-selb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 11px;border:1px solid var(--linha-cartao);border-radius:999px;background:var(--vt);color:var(--tinta);font:inherit;font-size:15px;font-weight:var(--p7);white-space:nowrap;cursor:pointer}
+.pg-selb .ic{width:20px;height:20px}
+.pg-selb[aria-pressed="true"]{padding:0 14px;background:#1C3C61;border-color:#1C3C61;color:#fff}
+@media (prefers-color-scheme:dark){.pg-selb[aria-pressed="true"]{background:#E8EDF4;border-color:#E8EDF4;color:#13253B}}
+button.pg-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#pc-lote .btn{width:auto;min-width:0;padding:0 12px}
+#pc-lote .btn.perigo{color:var(--crit-tx)}
 .pg-av{--c:#2F6FA8;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,var(--papel));color:var(--c);font-family:"Barlow Semi Condensed",sans-serif;font-size:15px;font-weight:var(--pt8);letter-spacing:.02em}
 .pg-av.c1{--c:#A8591A}.pg-av.c2{--c:#2F7350}.pg-av.c3{--c:#75489A}.pg-av.c4{--c:#A03A55}.pg-av.c5{--c:#1F7480}
 .pg-av.g{width:56px;height:56px;font-size:19px}.pg-av.x{width:68px;height:68px;font-size:24px}
@@ -3432,6 +3440,7 @@ html.duo-col .pg-pes{margin-right:0}
   <symbol id="i-sugestao" viewBox="0 0 24 24"><path d="M9.2 17.4h5.6v-1.5c0-.9.4-1.6 1-2.2a5.9 5.9 0 1 0-7.6 0c.6.6 1 1.3 1 2.2z"/><path d="M10 20.6h4"/><path style="stroke:var(--ic-ac)" d="M12 14v-3.4M10.3 9.4l1.7 1.2 1.7-1.2"/></symbol>
   <symbol id="i-bug" viewBox="0 0 24 24"><path d="M7.6 11.4a4.4 4.4 0 0 1 8.8 0v4a4.4 4.4 0 0 1-8.8 0z"/><path d="M9.6 7.6 8 5M14.4 7.6 16 5M7.6 13H4M20 13h-3.6M8.2 17l-3.2 2.2M15.8 17l3.2 2.2M7.8 9.8 5 8M16.2 9.8 19 8"/><path style="stroke:var(--ic-ac)" d="M12 10.6v6.6"/></symbol>
   <symbol id="i-nova" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path style="stroke:var(--ic-ac)" d="M12 8.4v7.2M8.4 12h7.2"/></symbol>
+  <symbol id="i-marcar" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path style="stroke:var(--ic-ac)" d="m8 12.4 2.9 2.9 5.3-6.1"/></symbol>
   <symbol id="i-avaliacao" viewBox="0 0 24 24"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="3" width="6" height="3" rx="1"/><path style="stroke:var(--ic-ac)" d="m12 9.4 1.25 2.55 2.8.4-2.03 1.98.48 2.8L12 15.8l-2.5 1.33.48-2.8-2.03-1.98 2.8-.4z"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path style="stroke:var(--ic-ac)" d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.01M14 20v.01"/></symbol>
   <symbol id="i-assistente" viewBox="0 0 24 24"><path d="M10.5 3.5c.7 4.2 2.8 6.3 7 7-4.2.7-6.3 2.8-7 7-.7-4.2-2.8-6.3-7-7 4.2-.7 6.3-2.8 7-7z"/><path style="stroke:var(--ic-ac)" d="M18 14.5c.3 1.8 1.2 2.7 3 3-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3z"/></symbol>
@@ -12205,7 +12214,7 @@ function pintarLotePC() {
   for (const a of ACOES_LOTE_PC) {
     const n = sel.filter(p => acoesLotePC(p).some(x => x.id === a.id)).length;
     if (!n) continue;
-    const b = el("button", "btn " + a.cls, `${a.rot} (${n})`); b.type = "button"; b.dataset.a = a.id;
+    const b = el("button", "btn " + a.cls, n === sel.length ? a.rot : `${a.rot} (${n})`); b.type = "button"; b.dataset.a = a.id;
     b.onclick = () => executarLotePC(a);
     ac.appendChild(b);
   }
@@ -12273,6 +12282,7 @@ async function executarLotePC(a) {
     alvo.forEach(p => pcExcluindo.delete(p.id));
   }
   ok.forEach(p => pcSel.delete(p.id));
+  if (!pcSel.size) pcSelModo = false;              // tudo feito: a lista volta ao normal sozinha
   if (a.id === "pago" && ok.some(p => tipoDe(p) === "reemb")) lancarReembolsosPagos();   // reembolsos pagos em grupo também viram despesas
   if (pcAberto && !pedidos[pcAberto]) pcAberto = null;
   atualizarContadores();
@@ -12424,13 +12434,43 @@ function listaPg(vis, marcaveis) {
     const cab = el("div", "pg-cab"), dir = el("div"); cab.append(el("h3", "", rot), dir);
     const ids = ps.map(p => p.id).filter(id => marcaveis.has(id));
     if (pcSelModo && ids.length) dir.append(linkPg("Todas", () => { const todas = ids.every(id => pcSel.has(id)); ids.forEach(id => todas ? pcSel.delete(id) : pcSel.add(id)); pintarLotePC(); }));
-    if (primeiro && marcaveis.size && !pcLote) dir.append(linkPg(pcSelModo ? "Concluir" : "Selecionar", () => { pcSelModo = !pcSelModo; pcSel.clear(); pcSelUlt = null; desenharPedidos(); }));
+    if (primeiro && marcaveis.size && !pcLote) {
+      const b = el("button", "pg-selb"); b.type = "button"; b.setAttribute("aria-pressed", String(pcSelModo));
+      if (!pcSelModo) b.append(ic("marcar")); b.append(pcSelModo ? "Concluir" : "Selecionar");
+      b.onclick = () => { pcSelModo = !pcSelModo; pcSel.clear(); pcSelUlt = null; desenharPedidos(); };
+      dir.append(b);
+    }
     primeiro = false;
     const card = el("div", "pg-card"); ps.forEach(p => card.appendChild(linhaPg(p, marcaveis.has(p.id))));
     f.append(cab, card);
   }
   return f;
 }
+// segurar o dedo numa solicitação já começa a marcar, com ela marcada (o mesmo tempo e os mesmos cuidados de segurar uma aba)
+let pgSegurou = false;
+function segurarPg(r, p) {
+  let t = 0, trava = 0, x = 0, y = 0;
+  const parar = () => { clearTimeout(t); clearTimeout(trava); t = trava = 0; };
+  r.addEventListener("pointerdown", e => {
+    if (e.button || e.isPrimary === false || pcLote) return;
+    x = e.clientX; y = e.clientY; parar();
+    trava = setTimeout(travarSelecao, 200);
+    t = setTimeout(() => {
+      t = 0; if (!r.isConnected || pcLote) return;
+      // a lista é refeita embaixo do dedo: o clique de quando ele soltar não pode desmarcar nem abrir a solicitação
+      pgSegurou = true;
+      const solta = () => { for (const ev of ["pointerup", "pointercancel"]) removeEventListener(ev, solta, true); clearTimeout(reserva); setTimeout(() => { pgSegurou = false; soltarSelecao(); }, 400); };
+      const reserva = setTimeout(solta, 4000);
+      for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, solta, true);
+      vibrar(12); pcSelModo = true; pcSel.clear(); pcSel.add(p.id); pcSelUlt = p.id;
+      const cx = $("tela-pc").querySelector(".avcb-corpo"), rol = cx.scrollTop; desenharPedidos(); cx.scrollTop = rol;
+    }, 480);
+  });
+  r.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) parar(); });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) r.addEventListener(ev, () => { parar(); if (selecaoTravada && !pgSegurou) soltarSelecao(); });
+  r.addEventListener("contextmenu", e => e.preventDefault());
+}
+$("pc-lista").addEventListener("click", e => { if (pgSegurou) { e.stopPropagation(); e.preventDefault(); } }, true);
 function linhaPg(p, marcavel) {
   const sel = pcSelModo, r = el(sel ? "label" : "button", "pg-row" + (["recusado", "cancelado"].includes(p.status) ? " fora" : ""));
   const tx = el("span", "tx"), sub = el("small"), v = el("span", "pg-v"), [pr, cor] = prazoPg(p);
@@ -12443,7 +12483,7 @@ function linhaPg(p, marcavel) {
     const cb = document.createElement("input"); cb.type = "checkbox"; cb.dataset.id = p.id; cb.disabled = !marcavel; cb.checked = pcSel.has(p.id);
     cb.onchange = () => { cb.checked ? pcSel.add(p.id) : pcSel.delete(p.id); pintarLotePC(); };
     r.append(cb);
-  } else { r.type = "button"; r.onclick = () => { guardarRol("tela-pc"); pcAberto = p.id; desenharPedidos(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0; }; r.append(compra ? bolhaPg("carrinho") : avatarPP(reemb ? p.solicitante?.nome : p.favorecido)); }
+  } else { r.type = "button"; r.onclick = () => { guardarRol("tela-pc"); pcAberto = p.id; desenharPedidos(); $("tela-pc").querySelector(".avcb-corpo").scrollTop = 0; }; r.append(compra ? bolhaPg("carrinho") : avatarPP(reemb ? p.solicitante?.nome : p.favorecido)); if (marcavel) segurarPg(r, p); }
   r.append(tx, v);
   return r;
 }
