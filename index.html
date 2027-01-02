@@ -3020,6 +3020,10 @@ body.soltando #tela-assist:not([hidden])::before{content:"Solte as fotos aqui";p
   .ast-entrada:not(:disabled):hover,.ast-bt:hover,.ast-desf:hover,.ast-foto-bt:hover,.ast-sug button:hover,.ast-soltas-rot:hover{background-color:rgba(127,127,127,.08)}
 }
 @media (hover:none){.ast-entrada:not(:disabled):active,.ast-bt:active,.ast-desf:active,.ast-foto-bt:active,.ast-sug button:active,.ast-soltas-rot:active,.ast-th:not(.sem):active{filter:brightness(.92)}}
+/* Letra da conversa (pedido do Gustavo em 02/01/2027: a mesma do app do Claude). A do Claude é exclusiva da Anthropic e não pode ser usada; a
+   Hanken Grotesk (Google Fonts, licença livre) é a mais parecida entre 12 comparadas. Folha à parte, pedida por letraAssist() */
+#tela-assist,.menu-op.menu-ast{font-family:"Hanken Grotesk",var(--texto-fonte)}
+#tela-assist .chat-msg p,#tela-assist .ast-inicio > p:not(.ast-dados){font-size:16px;line-height:1.45}
 /* Celular: o campo é uma cápsula só, com o "+" e o microfone/Enviar redondos dentro dela (pedido do Gustavo em 02/01/2027: "igual o maisinho
    do Claude"). O "+" abre o menu Câmera / Fotos / Arquivo PDF (#menu-op com a classe menu-ast) */
 @media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
@@ -4344,7 +4348,8 @@ const VIB_ERRO = [40, 60, 40];                       // Android: deu erro ou fal
    interruptor nativo (<input type="checkbox" switch>): quando o DEDO toca nele, o iOS dá um "tique" (pelo script não dá mais, desde o iOS 26.5).
    Por isso um interruptor invisível fica por cima do botão e repassa o clique. Não é oficial: uma atualização do iOS pode acabar com ele, e aí
    fica só o clique normal. Precisa da aparência nativa (não pôr appearance:none nem display:none). */
-const TATIL_IPHONE = !navigator.vibrate && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+const EH_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPhone ou iPad
+const TATIL_IPHONE = !navigator.vibrate && EH_IOS;
 function novoTique(b) {                            // o interruptor; b = o botão que recebe o clique
   const i = document.createElement("input");
   i.type = "checkbox"; i.setAttribute("switch", ""); i.className = "tique"; i.tabIndex = -1; i.setAttribute("aria-hidden", "true");   // o leitor de tela usa o botão
@@ -26934,8 +26939,17 @@ function semMicAssist() {                           // sem permissão ou sem o s
 }
 
 /* ---------- abrir e fechar ---------- */
+// a letra da conversa (ver o CSS): fora do <head> para não atrasar a abertura do app; o sw.js guarda a cópia para usar sem internet
+function letraAssist() {
+  if ($("letra-assist")) return;
+  const l = document.createElement("link"); l.id = "letra-assist"; l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&display=swap";
+  l.onerror = () => l.remove();                    // sem internet e sem cópia: tenta de novo na próxima vez
+  document.head.appendChild(l);
+}
 async function abrirAssist() {
   const t = $("tela-assist");
+  letraAssist();
   if (!t.hidden || astTela.abrindo) return;
   if ((modo !== "laudo" && modo !== "insp") || $("tela-app").hidden || !podeAssistente()) return;
   if (enviando || ldOcupado) { aviso("Espere o aplicativo terminar de salvar."); return; }
@@ -27088,7 +27102,12 @@ $("assist-limpar").onclick = limparAssist;
 $("assist-soltas-rot").onclick = () => aviso("Fotos mandadas ao assistente que ainda não foram ligadas a nenhum item. Diga de qual item é cada uma: as que ficarem sem item não saem no PDF e são apagadas quando o documento é salvo ou pausado.");
 let maisAssistAberto = false;                      // o menu já estava aberto quando o dedo desceu: o toque só fecha
 window.addEventListener("pointerdown", e => { if (e.target.closest?.("#assist-foto")) maisAssistAberto = !!$("menu-op") && !$("menu-op").hidden; }, true);   // antes do ouvinte que fecha o menu
+// iPhone: o "+" abre direto o menu do próprio iPhone (Fototeca, Tirar Foto, Escolher Arquivos), que já leva à galeria em um toque. Com o menu do
+// app na frente, "Fotos" abria esse menu do iPhone em seguida (o Gustavo não quis, 02/01/2027), e nenhum site consegue pular o menu do iPhone:
+// no WebKit (WKFileUploadPanel.mm) só a câmera (capture) e os arquivos que não são imagem abrem direto
+if (EH_IOS) $("in-assist-foto").accept = "image/*,application/pdf";
 $("assist-foto").onclick = () => {
+  if (EH_IOS) { $("in-assist-foto").click(); return; }
   if (maisAssistAberto) { maisAssistAberto = false; return; }
   if (!computador.matches && document.activeElement === astCampo()) { astCampo().blur(); setTimeout(abrirMaisAssist, 320); }   // teclado aberto: o campo desce antes, e o menu abre no lugar certo
   else abrirMaisAssist();
