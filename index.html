@@ -2792,6 +2792,10 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{pad
 html.duo-sis #duo-faixa .df-grupo{width:72px}   /* faixa da hora fora do app: o eixo do iPhone também fica fora; centro da coluna estreita */
 #duo-faixa .df-cima{top:123.33px}
 @media (max-width:559px){#duo-faixa .df-cima{top:173.33px}}
+/* microfone ligado: a ilha do iPhone cresce e a hora e a bateria descem; os botões de cima descem junto (como no app do Claude). Com a faixa da hora fora do app não precisa */
+#duo-faixa .df-cima{transition:transform .3s cubic-bezier(.3,.8,.3,1)}
+html.mic-ligado:not(.duo-sis):not(.duo-alto) #duo-faixa .df-cima{transform:translateY(38px)}
+@media (prefers-reduced-motion:reduce){#duo-faixa .df-cima{transition:none}}
 #duo-faixa .df-baixo{bottom:calc(7.33px + env(safe-area-inset-bottom,0px))}
 .df-btn,.df-abas{box-sizing:content-box;border-width:.67px}
 .df-btn{width:48px;height:48px}
@@ -27952,17 +27956,23 @@ async function vozEmWav(blob) {
   for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
   return new Blob([v], { type: "audio/wav" });
 }
+// Duo: com o microfone ligado a ilha do iPhone cresce e empurra a hora e a bateria; os botões de cima da coluna descem (html.mic-ligado) e só
+// voltam 1,2 s depois de desligar, para dar tempo de a ilha encolher
+function avisarMicLigado(sim) {
+  clearTimeout(avisarMicLigado.t);
+  if (sim) document.documentElement.classList.add("mic-ligado");
+  else avisarMicLigado.t = setTimeout(() => document.documentElement.classList.remove("mic-ligado"), 1200);
+}
 async function ligarMicAssist() {
   if (astTela.semMic || astTela.mic || astTela.micFim || !iaTelaAberta()) return;
   if (!navigator.onLine) { aviso("Sem internet, a voz não vira texto. Use o microfone do teclado.", true); return; }
   const r = { ld: assist.ld, pedacos: [], ini: 0, seg: 0, descartado: false };
   astTela.mic = r;                                 // já: um 2º toque enquanto o aparelho pede a permissão não abre outra gravação
   pintarEstadoAssist(); pintarAcaoAssist();
-  const soltar = () => { clearInterval(r.relogio); try { r.som?.getTracks().forEach(t => t.stop()); } catch {} if (astTela.mic === r) astTela.mic = null; };
+  const soltar = () => { clearInterval(r.relogio); try { r.som?.getTracks().forEach(t => t.stop()); } catch {} if (astTela.mic === r) astTela.mic = null; avisarMicLigado(false); };
+  avisarMicLigado(true);
   try {
-    // iPhone: microfone no modo simples. Com o cancelamento de eco ele liga no modo de chamada (teste de 02/01/2027, para a ilha preta não crescer
-    // e empurrar a hora e a bateria para cima do Voltar no Duo). Aqui não toca som nenhum: o cancelamento de eco não faz falta
-    r.som = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: !EH_IOS, noiseSuppression: true, autoGainControl: true } });
+    r.som = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     if (r.descartado || astTela.mic !== r || !iaTelaAberta()) { soltar(); pintarEstadoAssist(); pintarAcaoAssist(); if (r.soltou && iaTelaAberta()) aviso("Microfone pronto. Agora segure, fale e solte."); return; }   // soltou: o dedo saiu para responder à permissão do aparelho
     const tipo = ["audio/webm;codecs=opus", "audio/mp4"].find(t => MediaRecorder.isTypeSupported(t));
     r.rec = new MediaRecorder(r.som, { ...(tipo ? { mimeType: tipo } : {}), audioBitsPerSecond: 32000 });
