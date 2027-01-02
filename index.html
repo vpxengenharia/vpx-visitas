@@ -2795,16 +2795,27 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{pad
 #gesto-voltar.pronto{background:var(--laranja);border-color:transparent;color:#13253B}
 #gesto-voltar.solta{opacity:0;transition:transform .18s ease-in,opacity .18s}
 @media (prefers-reduced-transparency:reduce){#gesto-voltar{background:var(--papel);-webkit-backdrop-filter:none;backdrop-filter:none}}
-/* ===== Coluna do Duo no tamanho dos outros apps (pedido do Gustavo em 01/01/2027, a partir de uma foto do app Claude no Duo fechado).
-   Medidas da foto, em px de CSS: botão redondo de 48, cápsula de 48 de largura com uma aba a cada 52, destaque da aba atual de 40 e
-   desenho do ícone com 18 a 20. Antes: botão de 58, cápsula de 64 e abas de 52. A área de toque de cada aba continua com 48 x 52 (::after). ===== */
+/* ===== Coluna do Duo igual à do app Claude (pedidos do Gustavo em 01/01/2027, com fotos dos dois apps no aparelho, fechado e deitado).
+   Medidas das fotos, em px de CSS, iguais nos dois tamanhos: eixo da coluna a 48 da borda da tela (o mesmo da hora, da bateria e do Wi-Fi
+   do iPhone); botão redondo de 48; 12 entre um e outro; cápsula de 48 com uma aba a cada 52, 3 de folga em cima e embaixo e o destaque da
+   aba atual com 44; contorno fino (2 pontos da tela) por FORA dos 48, por isso o box-sizing; 1º botão a 174 do alto fechado e a 124
+   deitado; cápsula a 42 do pé da tela (8 acima da barrinha do iPhone). A área de toque de cada aba continua com 48 x 52 (::after). ===== */
+#duo-faixa .df-grupo{left:auto;width:96px;gap:10.66px}
+html.duo-sis #duo-faixa .df-grupo{width:72px}   /* faixa da hora fora do app: o eixo do iPhone também fica fora; centro da coluna estreita */
+#duo-faixa .df-cima{top:123.33px}
+@media (max-width:559px){#duo-faixa .df-cima{top:173.33px}}
+#duo-faixa .df-baixo{bottom:calc(7.33px + env(safe-area-inset-bottom,0px))}
+.df-btn,.df-abas{box-sizing:content-box;border-width:.67px}
 .df-btn{width:48px;height:48px}
-.df-btn svg{width:23px;height:23px}
-.df-abas{padding:6px 3px;gap:12px;border-radius:24px}
-.df-aba{width:40px;height:40px}
-.df-aba::after{content:"";position:absolute;inset:-6px -4px}
+.df-btn svg{width:26.5px;height:26.5px}
+.df-abas{padding:3px 2px;gap:8px;border-radius:25px}
+.df-aba{width:44px;height:44px}
+.df-aba::after{content:"";position:absolute;inset:-4px -2px}
 .df-aba svg{width:24px;height:24px}
-.df-aba .df-qtd{top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10.5px;line-height:16px}
+.df-aba .df-qtd{top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10.5px;line-height:16px}
+/* dedo segurando uma aba (ver travarSelecao no script): o iPhone escolhia o texto mais perto do dedo e mostrava "Copiar / Pesquisar" por cima do menu */
+html.segurando,html.segurando *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+.menu-op,.menu-op *,#duo-faixa,#duo-faixa *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Toque tátil no iPhone (ver tiqueDe no script): interruptor nativo invisível por cima de cada aba. Sem appearance:none nem display:none: o "tique" some */
 .nav-tiques{display:none}
 .tique{display:block;margin:0;padding:0;opacity:0;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -2813,8 +2824,8 @@ body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) main{pad
   .nav-tiques .tique{flex:1 1 0;min-width:0;width:auto;height:100%}
   .nav button.apertada svg{transform:scale(.88)}
 }
-.df-aba-cx{position:relative;flex:none;display:block;width:40px;height:40px}
-.df-aba-cx .tique{position:absolute;left:-4px;top:-6px;z-index:2;width:48px;height:52px}
+.df-aba-cx{position:relative;flex:none;display:block;width:44px;height:44px}
+.df-aba-cx .tique{position:absolute;left:-2px;top:-4px;z-index:2;width:48px;height:52px}
 .df-aba.apertada{transform:scale(.92)}
 /* dentro dos outros botões (SEL_TATIL): cobre o botão inteiro. !important: as regras dos campos (.campo input etc.) não podem mudar o interruptor */
 :where(button.btn.prim,.li-st button,#btn-seq,.df-btn){position:relative}
@@ -27303,7 +27314,7 @@ function pintarFaixaDuo() {
     };
     onde.appendChild(b); orig.classList.add("na-faixa");
   };
-  if (voltar) copia(voltar, "df-voltar", "M15 5l-7 7 7 7", cima);
+  if (voltar) copia(voltar, "df-voltar", "M14.2 5l-7 7 7 7", cima);
   if (novo) copia(novo, "df-novo", "M12 5v14M5 12h14", cima);   // logo abaixo do Voltar: navegação no alto, depois a ação de destaque (regra da Apple)
   if (abas.length) {
     const cx = el("div", "df-abas"); cx.setAttribute("role", "tablist"); cx.setAttribute("aria-label", "Menu principal");
@@ -27509,17 +27520,28 @@ function abrirAtalhosAba(b, orig) {
   m.style.top = Math.max(8, duo ? Math.min(r.top + r.height / 2 - h / 2, innerHeight - h - 8) : r.top - h - 14) + "px";
   if (m.contains(document.activeElement)) document.activeElement.blur();   // aberto com o dedo: sem o contorno de foco na 1ª opção
 }
+/* Segurar o dedo é também o gesto do iPhone de selecionar texto: aos ~0,5 s ele pegava o texto mais perto do dedo (uma opção do menu que acabou
+   de abrir) e mostrava "Copiar / Pesquisar" (relatado pelo Gustavo em 01/01/2027). Enquanto o dedo segura a aba, nada na página é selecionável. */
+let selecaoTravada = 0;
+function travarSelecao() {
+  document.documentElement.classList.add("segurando");
+  clearTimeout(selecaoTravada); selecaoTravada = setTimeout(soltarSelecao, 4000);   // se o "soltou" não chegar (a aba foi redesenhada embaixo do dedo)
+}
+function soltarSelecao() { clearTimeout(selecaoTravada); selecaoTravada = 0; document.documentElement.classList.remove("segurando"); }
+document.addEventListener("selectstart", e => { if (selecaoTravada) e.preventDefault(); }, true);
+document.addEventListener("selectionchange", () => { const s = selecaoTravada && getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); });
 function ligarSegurarAba(b, orig = b) {
-  let t = 0, x = 0, y = 0;
-  const parar = () => { clearTimeout(t); t = 0; };
+  let t = 0, x = 0, y = 0, trava = 0;
+  const parar = () => { clearTimeout(t); t = 0; clearTimeout(trava); trava = 0; };
   b.addEventListener("pointerdown", e => {
     if (computador.matches || e.button || e.isPrimary === false) return;
     x = e.clientX; y = e.clientY; parar();
+    trava = setTimeout(travarSelecao, 200);        // antes do tempo do iPhone; num toque rápido nem chega a ligar
     t = setTimeout(() => { t = 0; abrirAtalhosAba(b, orig); }, 480);
   });
   b.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) parar(); });
   // soltou: o clique que vem junto não troca de aba (ver o ouvinte de clique abaixo); meio segundo depois, o toque volta a valer
-  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, () => { parar(); if (segurouAba) setTimeout(() => { segurouAba = false; }, 500); });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, () => { parar(); if (selecaoTravada) { clearTimeout(selecaoTravada); selecaoTravada = setTimeout(soltarSelecao, 400); } if (segurouAba) setTimeout(() => { segurouAba = false; }, 500); });
   b.addEventListener("contextmenu", e => { if (!computador.matches) e.preventDefault(); });   // Android: sem o menu do navegador ao segurar
 }
 for (const b of $("nav").querySelectorAll("button[data-s]:not(.so-pc)")) ligarSegurarAba(b);
