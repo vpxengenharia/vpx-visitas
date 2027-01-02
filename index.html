@@ -334,8 +334,8 @@ button,input,label{font:inherit}
 .pc-sel input{width:22px;height:22px;margin:0;accent-color:var(--marinho);cursor:pointer}
 .pc-sel input:disabled{cursor:default;opacity:.3}
 .orc-tab tbody tr.pc-marcada{background:rgba(28,60,97,.09)}
-#pc-lote,#cp-lote{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:var(--papel);border:1px solid var(--linha-cartao);border-radius:var(--r-l);box-shadow:0 -4px 18px rgba(19,37,59,.16)}
-#pc-lote[hidden],#pc-lista[hidden] + #pc-lote,#cp-lote[hidden]{display:none}
+.lote{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:var(--papel);border:1px solid var(--linha-cartao);border-radius:var(--r-l);box-shadow:0 -4px 18px rgba(19,37,59,.16)}
+.lote[hidden],#pc-lista[hidden] + #pc-lote{display:none!important}
 .pc-lote-info{flex:1 1 auto;font-weight:var(--p7);font-size:15.5px}
 .pc-lote-info small{display:block;font-weight:400;color:var(--suave);font-size:13px}
 .pc-lote-ac{display:flex;flex-wrap:wrap;gap:8px;width:100%}
@@ -343,7 +343,6 @@ button,input,label{font:inherit}
 @media (prefers-color-scheme:dark){
   .orc-tab tbody tr.pc-marcada{background:rgba(255,255,255,.09)}
   .pc-sel input{accent-color:var(--laranja)}
-  #pc-lote{box-shadow:0 -4px 18px rgba(0,0,0,.5)}
 }
 @container (min-width:860px){
   .pc-lote-ac{width:auto}
@@ -2857,7 +2856,7 @@ body.entrada-on::before{display:none}
 .sec,.chips button,.tipos button,.laudo-tipos button,.abas,.recentes button,.tar-fil-chip,.ag-mes-cab button,.ag-acoes button,.fu-ligacao button,.ch-arqs button,.assin-caixa,.prim.falta,.eqv-avisar,.btn-arq{background-color:var(--vt)}
 .hub .hub-lista .hub-linha{box-shadow:none}
 .orc-tab{box-shadow:var(--vt-sombra)}
-.topo,.avcb-topo,.barra,.ld-prog,.cl-cab,.menu-op,#pc-lote,#cp-lote,.orc-tab thead th{background:var(--vt-forte);-webkit-backdrop-filter:var(--vt-f);backdrop-filter:var(--vt-f)}
+.topo,.avcb-topo,.barra,.ld-prog,.cl-cab,.menu-op,.lote,.orc-tab thead th{background:var(--vt-forte);-webkit-backdrop-filter:var(--vt-f);backdrop-filter:var(--vt-f)}
 .topo,.avcb-topo{border-bottom:0;box-shadow:inset 0 -2px 0 var(--laranja),0 1px 0 var(--vt-fio)}
 body.hub-on:not(.agenda-secao):has(#tela-inicio.com-capa:not([hidden])) .topo{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .barra{border-top:1px solid var(--vt-borda);box-shadow:0 -6px 24px rgba(19,37,59,.08)}
@@ -3181,8 +3180,7 @@ button.sug-foto{cursor:pointer}
 .pg-l #pc-busca{margin:0 0 12px!important}
 html:not(.duo-col) .pg-l:not(.pg-busca) #pc-busca{display:none}   /* na coluna do Duo quem mostra e esconde a busca é a lupa de lá (abrirBuscaDuo), como nas outras telas */
 html.duo-col .pg-l #pc-lupa{display:none}
-.pg-l #pc-filtro{margin-top:0!important;margin-bottom:16px}
-.pg-l #pc-filtro button{min-height:42px;padding:0 15px;border-radius:999px}
+.pg-l #pc-filtro{margin-top:0!important}
 .pg-l #pc-estado:empty{display:none}
 .pg-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;margin:0 2px 6px}
 .pg-cab h3{margin:0;color:var(--tinta);font-size:18px;font-weight:var(--pt7);line-height:1.2}
@@ -3214,10 +3212,6 @@ button.pg-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:no
    círculo no lugar da bolinha da pessoa (nada anda de lado), ações numa barra de vidro que flutua e perguntas com os dois botões lado a lado */
 :root{--pg-tinta:rgba(28,60,97,.08);--pg-marca:#1C3C61;--pg-certo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.6 3.7 3.7 7.3-7.8'/%3E%3C/svg%3E")}
 @media (prefers-color-scheme:dark){:root{--pg-tinta:rgba(255,255,255,.1);--pg-marca:#E8EDF4;--pg-certo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313253B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.6 3.7 3.7 7.3-7.8'/%3E%3C/svg%3E")}}
-.pg-l #pc-filtro{gap:4px;margin-bottom:12px}
-.pg-l #pc-filtro button::after{content:"";position:absolute;inset:-5px 0}   /* o dedo continua com 44 px */
-.pg-l #pc-filtro button{position:relative;min-height:34px;padding:0 12px;border:0;background:none;box-shadow:none;color:var(--suave);font-size:15px;font-weight:var(--p6);transition:background-color .15s,color .15s}
-.pg-l #pc-filtro button[aria-pressed="true"]{background:var(--pg-tinta);color:var(--tinta)}
 .pg-l #pc-novo-btn{min-height:44px;padding:0 16px;font-family:inherit;font-size:16px;font-weight:var(--p7)}
 .pg-l #pc-lupa{width:44px;height:44px;border:0;background:var(--pg-tinta)}
 .pg-row{transition:background-color .15s}
@@ -3225,21 +3219,22 @@ button.pg-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:no
 .pg-row input:checked{border-color:var(--pg-marca);background-color:var(--pg-marca);background-image:var(--pg-certo)}
 .pg-row input:disabled{opacity:.35}
 .pg-row.pc-marcada{background:var(--pg-tinta)}
-#pc-lote{bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap;gap:6px 8px;margin:12px 0 0;padding:8px 8px 8px 10px;border-color:var(--vt-borda);border-radius:26px;box-shadow:0 10px 30px rgba(19,37,59,.2),0 0 0 1px var(--vt-fio)}
-@media (prefers-color-scheme:dark){#pc-lote{box-shadow:0 10px 30px rgba(0,0,0,.5)}}
+.lote{bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap;gap:6px 8px;margin:12px 0 0;padding:8px 8px 8px 10px;border-color:var(--vt-borda);border-radius:26px;box-shadow:0 10px 30px rgba(19,37,59,.2),0 0 0 1px var(--vt-fio)}
+@media (prefers-color-scheme:dark){.lote{box-shadow:0 10px 30px rgba(0,0,0,.5)}}
 /* cartões (celular, Duo e iPad): presa no pé da tela, fora da rolagem (pintarLotePC a muda de lugar); na coluna do Duo termina na mesma linha
    da cápsula das abas (a conta do bottom é a do .df-baixo) e, sem a coluna, na altura da barra de abas */
-#tela-pc > #pc-lote{position:absolute;left:16px;right:16px;bottom:var(--nav-pe,12px);max-width:560px;margin:0 auto}
-html.duo-col #tela-pc > #pc-lote{right:calc(16px + var(--faixa));bottom:calc(7.33px + env(safe-area-inset-bottom,0px))}
-#tela-pc.pg-f > #pc-lote{display:none}
-#tela-pc:has(> #pc-lote:not([hidden])) .avcb-corpo{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}   /* a última solicitação rola até acima da barra */
+.tela-avcb > .lote{position:absolute;left:16px;right:16px;bottom:var(--nav-pe,12px);max-width:560px;margin:0 auto}
+html.duo-col .tela-avcb > .lote{right:calc(16px + var(--faixa));bottom:calc(7.33px + env(safe-area-inset-bottom,0px))}
+#tela-pc.pg-f > #pc-lote,#tela-tr:has(#cp-w[hidden]) > #cp-lote{display:none}
+.tela-avcb:has(> .lote:not([hidden])) .avcb-corpo{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}   /* a última solicitação rola até acima da barra */
 .lt-x{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--pg-tinta);color:var(--tinta);cursor:pointer}
 .lt-x::after{content:"";position:absolute;inset:-6px}
 .lt-x .ic{width:16px;height:16px}
-#pc-lote .pc-lote-info{flex:1 0 auto;padding:6px 0;font-size:15px;line-height:1.25}
-#pc-lote .pc-lote-info small{font-size:13px;font-variant-numeric:tabular-nums}
-#pc-lote .pc-lote-ac{flex:0 1 auto;flex-wrap:nowrap;gap:0;width:auto;margin-left:auto}
-#pc-lote .pc-lote-ac.larga{flex:1 0 auto;justify-content:space-around}   /* marcadas em etapas diferentes: mais ações, numa linha só delas */
+#cp-lote .pc-lote-info{flex-basis:130px}
+.lote .pc-lote-info{flex:1 0 auto;padding:6px 0;font-size:15px;line-height:1.25}
+.lote .pc-lote-info small{font-size:13px;font-variant-numeric:tabular-nums}
+.lote .pc-lote-ac{flex:0 1 auto;flex-wrap:nowrap;gap:0;width:auto;margin-left:auto}
+.lote .pc-lote-ac.larga{flex:1 0 auto;justify-content:space-around}   /* marcadas em etapas diferentes: mais ações, numa linha só delas */
 .lt-ac{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px;padding:0 2px;border:0;background:none;color:var(--tinta);font:inherit;font-size:12.5px;font-weight:var(--p6);line-height:1.2;white-space:nowrap;cursor:pointer}
 .lt-ac i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pg-tinta);transition:transform .12s}
 .lt-ac .ic{width:20px;height:20px;--ic-ac:currentColor}
@@ -3248,14 +3243,14 @@ html.duo-col #tela-pc > #pc-lote{right:calc(16px + var(--faixa));bottom:calc(7.3
 .lt-ac:focus-visible,.lt-x:focus-visible{outline:3px solid var(--laranja);outline-offset:2px;border-radius:14px}
 .lt-ac:active i,.lt-x:active{transform:scale(.93)}
 @container (min-width:600px){
-  #pc-lote{padding:8px 12px}
-  #pc-lote .pc-lote-ac,#pc-lote .pc-lote-ac.larga{flex:0 1 auto;gap:8px}
+  .lote{padding:8px 12px}
+  .lote .pc-lote-ac,.lote .pc-lote-ac.larga{flex:0 1 auto;gap:8px}
   .lt-ac{flex-direction:row;gap:7px;padding:0 12px 0 3px;border-radius:999px;font-size:14.5px}
   .lt-ac i{width:36px;height:36px}
 }
 @media (hover:hover) and (pointer:fine){.lt-ac:hover{background:var(--pg-tinta)}}
 @media (prefers-reduced-motion:no-preference){
-  #pc-lote.sobe{animation:lt-sobe .24s cubic-bezier(.2,.9,.3,1.1)}
+  .lote.sobe{animation:lt-sobe .24s cubic-bezier(.2,.9,.3,1.1)}
   #pc-lista.pg-entra :is(.pg-row input,.pg-row .pg-av,.pg-row .pg-ico){animation:pg-pop .2s ease-out}
   @keyframes lt-sobe{from{opacity:0;transform:translateY(28px)}}
   @keyframes pg-pop{from{opacity:0;transform:scale(.6)}}
@@ -3264,14 +3259,15 @@ html.duo-col #tela-pc > #pc-lote{right:calc(16px + var(--faixa));bottom:calc(7.3
 .pg-f .pg-pe .btn{min-height:50px;border-radius:999px;font-family:inherit;font-size:16.5px;font-weight:var(--p7)}
 .pg-f .pg-pe .btn.sec{border-color:transparent;background:var(--vt-forte);-webkit-backdrop-filter:var(--vt-f);backdrop-filter:var(--vt-f)}
 /* pergunta leve: título no meio e os dois botões lado a lado */
-#dlg-perg.leve{max-width:360px;padding:22px 18px 18px;border-radius:26px}
-html.duo-col #dlg-perg.leve{right:var(--faixa);width:calc(100% - var(--faixa) - 24px)}   /* no meio do espaço ao lado da coluna */
-#dlg-perg.leve > #perg-titulo{margin-bottom:14px;text-align:center;font-size:18px;text-wrap:balance}
-#dlg-perg.leve > .perg-texto{font-size:15px;line-height:1.45}
-#dlg-perg.leve .perg-acoes{grid-template-columns:1fr 1fr;gap:10px}
-#dlg-perg.leve .perg-acoes .btn{min-height:46px;padding:0 10px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:var(--p7)}
-#dlg-perg.leve #perg-nao{order:-1;border-color:transparent;background:var(--pg-tinta)}
-#dlg-perg.leve .perg-acoes .perigo{background:var(--crit-bg);color:var(--crit-tx)}
+.dlg-enviar:not(.dlg-teclas){max-width:360px;padding:22px 18px 18px;border-radius:26px}
+html.duo-col .dlg-enviar{right:var(--faixa);width:calc(100% - var(--faixa) - 24px)}   /* no meio do espaço ao lado da coluna */
+#dlg-perg > #perg-titulo{margin-bottom:14px;text-align:center;font-size:18px;text-wrap:balance}
+#dlg-perg > .perg-texto{font-size:15px;line-height:1.45}
+.env-acoes{gap:10px}
+#dlg-perg.lado .perg-acoes{grid-template-columns:1fr 1fr}
+.env-acoes .btn{min-height:46px;padding:0 10px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:var(--p7)}
+#dlg-perg.lado #perg-nao{order:-1}
+#dlg-perg .perg-acoes .perigo{background:var(--crit-bg);color:var(--crit-tx)}
 .pg-av{--c:#2F6FA8;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,var(--papel));color:var(--c);font-family:"Barlow Semi Condensed",sans-serif;font-size:15px;font-weight:var(--pt8);letter-spacing:.02em}
 .pg-av.c1{--c:#A8591A}.pg-av.c2{--c:#2F7350}.pg-av.c3{--c:#75489A}.pg-av.c4{--c:#A03A55}.pg-av.c5{--c:#1F7480}
 .pg-av.g{width:56px;height:56px;font-size:19px}.pg-av.x{width:68px;height:68px;font-size:24px}
@@ -3390,6 +3386,56 @@ html.duo-col .pg-pes{margin-right:0}
 .pg-fim p{width:100%;margin:0;max-width:none;color:var(--suave);font-size:13px}
 @media (prefers-reduced-motion:reduce){.pg-pisca{animation:none;background-color:rgba(235,157,43,.35)}}
 @media (max-width:380px){.pg-dias{gap:6px}.pg-dias > *{padding:0 10px;font-size:14.5px}.pg-quem{gap:10px}.pg-quem .pg-av{width:46px;height:46px;font-size:16px}.pg-quem .tx b{font-size:16.5px}}
+/* ===== Estilo leve no app inteiro (pedido do Gustavo em 02/01/2027, depois das Solicitações: "leva esse mesmo estilo para as outras telas") =====
+   Botões em cápsula e sem contorno, só o principal em laranja; filtros sem caixa; "‹ Voltar", "+ Novo" e links mais discretos. Não mudam, de
+   propósito: Conforme / Não conforme / N/A, o contorno dos campos e o tamanho dos botões do pé dos formulários (uso em obra, no sol). */
+.btn{min-height:50px;border-radius:999px}
+.btn.prim{font-family:inherit;font-size:17px;font-weight:var(--p7)}
+.btn.sec{border-color:transparent;background-color:var(--pg-tinta);transition:background-color .15s,transform .12s}
+.btn.sec.perigo{color:var(--crit-tx)}
+.barra .btn{min-height:54px}
+.barra .btn.prim{font-size:18px}
+.btn.cp-efetivar{min-height:34px}
+.btn.cria-duo:not(#pc-novo-btn){width:fit-content;min-height:44px;padding:0 20px;font-size:16px}   /* "+ Nova…": do tamanho do texto, não da tela */
+.cp-novos .btn.cria-duo:not(#pc-novo-btn){width:auto;padding:0 10px}
+.ag-novo{min-height:40px;padding:0 16px;border-radius:999px;font-family:inherit;font-size:15.5px;font-weight:var(--p7)}
+:is(.avcb-voltar,.trab-voltar){min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--pg-tinta);font-size:15.5px;font-weight:var(--p6)}
+:is(.avcb-voltar,.trab-voltar,.ag-novo,.avcb-filtro button,.avcb-qt,#cp-tipo button){position:relative}
+:is(.avcb-voltar,.trab-voltar,.ag-novo,.avcb-filtro button,.avcb-qt,#cp-tipo button)::after{content:"";position:absolute;inset:-5px 0}   /* menores à vista, 44 px para o dedo */
+:is(.avcb-filtro,#cp-tipo){gap:4px;padding-top:5px;padding-bottom:5px;margin-bottom:7px}   /* a linha rola de lado: sem a folga, a área do dedo seria cortada */
+:is(.avcb-filtro,#cp-tipo) button{min-height:34px;padding:0 12px;border:0;background:none;box-shadow:none;color:var(--suave);font-size:15px;font-weight:var(--p6);transition:background-color .15s,color .15s}
+:is(.avcb-filtro,#cp-tipo) button[aria-pressed="true"]{background:var(--pg-tinta);color:var(--tinta);font-weight:var(--p6)}
+.avcb-qt{min-height:34px;padding:0 12px;border:0;background:var(--pg-tinta);font-size:14.5px}
+.tar-fil-chip{border:0;background:var(--pg-tinta)}
+:is(.ag-acoes,.fu-ligacao,.ch-arqs,.recentes,.ag-mes-cab) button,.fc-bt,.eqv-avisar,.btn-arq{border-color:transparent;background-color:var(--pg-tinta)}
+:is(.ag-acoes,.fu-ligacao) button,.fc-bt{border-radius:999px}
+/* ações de uma tela aberta (OS, lançamento): a principal na linha toda e as outras duas a duas */
+@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
+  :is(.os-acoes,.tr-acoes){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  :is(.os-acoes,.tr-acoes) > .btn{width:auto;padding:4px 10px;line-height:1.2;text-align:center}
+  :is(.os-acoes,.tr-acoes) > :not(.btn.sec),:is(.os-acoes,.tr-acoes):has(> .btn.prim) > .btn.sec:last-child:nth-child(even),:is(.os-acoes,.tr-acoes):not(:has(> .btn.prim)) > .btn.sec:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  .os-acoes{display:flex;flex-wrap:wrap}
+  .os-acoes > .btn{width:auto!important;min-height:44px;padding:0 22px}
+}
+.chips:not(.avcb-filtro,#cp-tipo) button{min-height:44px;border-width:1px;font-size:15.5px}
+.ag-mes-cab button{width:42px;height:42px;border-radius:50%}
+.btn-arq{border-radius:16px}
+.eq-card .eq-acoes button{border:0;border-radius:999px;background:color-mix(in srgb,currentColor 13%,transparent)}
+button:is(.laudo-link,.tar-limpar,.chat-x,.pt-doc),.arq-trilha button,.pf-tags .pf-vazio,.vn-etq b{text-decoration:none}
+.pf-tags .pf-vazio{color:var(--marinho);font-weight:var(--p7)}
+@media (prefers-color-scheme:dark){button.laudo-link:not(.perigo),.tar-limpar,.pf-tags .pf-vazio,.pt-doc{color:var(--laranja)}}
+.env-acoes .btn{min-height:46px}
+@media (hover:hover) and (pointer:fine){
+  .btn.sec:hover,.avcb-voltar:hover,.avcb-filtro button:not([aria-pressed="true"]):hover,#cp-tipo button:not([aria-pressed="true"]):hover{background-color:color-mix(in srgb,var(--tinta) 13%,transparent)}
+}
+@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
+  .avcb-acoes .btn{border-radius:20px}   /* Fotografar, Galeria e PDF: ícone em cima do nome */
+  .pc-sel input{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:24px;height:24px;border:1.5px solid var(--borda-campo,var(--suave));border-radius:50%;background:center/19px no-repeat;transition:background-color .15s,border-color .15s}
+  .pc-sel input:checked{border-color:var(--pg-marca);background-color:var(--pg-marca);background-image:var(--pg-certo)}
+  .pc-sel input:indeterminate{border-color:var(--pg-marca);background:linear-gradient(var(--pg-marca),var(--pg-marca)) center/11px 2px no-repeat}
+}
 </style>
 <script id="tema-app">
 /* Modo noturno / modo dia escolhido no app (pedido do Gustavo em 11/11/2026). O modo escuro do app é todo feito com
@@ -3924,7 +3970,7 @@ html.duo-col .pg-pes{margin-right:0}
       <p class="avcb-nota" id="pc-estado" style="margin-top:0"></p>
     </div>
     <div id="pc-lista"></div>
-    <div id="pc-lote" hidden role="region" aria-label="Solicitações marcadas"></div>
+    <div id="pc-lote" class="lote" hidden role="region" aria-label="Solicitações marcadas"></div>
     <div id="pc-detalhe" hidden></div>
     <div id="pc-novo" hidden></div>
     <div class="exp-bot" id="pc-exp" hidden><button class="btn sec" id="pc-exportar" type="button" hidden title="Planilha com todas as solicitações desta aba"><svg class="ic in" aria-hidden="true"><use href="#i-planilha"/></svg>Exportar planilha</button><button class="btn sec" id="pc-pdf" type="button"><svg class="ic in" aria-hidden="true"><use href="#i-doc"/></svg>Exportar PDF</button></div>
@@ -3959,7 +4005,7 @@ html.duo-col .pg-pes{margin-right:0}
       <div class="tr-cards" id="cp-cards"></div>
       <p class="orc-resumo" id="cp-resumo"></p>
       <div id="cp-lista"></div>
-      <div id="cp-lote" hidden role="region" aria-label="Contas marcadas"></div>
+      <div id="cp-lote" class="lote" hidden role="region" aria-label="Contas marcadas"></div>
       <div class="exp-bot" id="cp-exp"><button class="btn sec" id="cp-exportar" type="button"><svg class="ic in" aria-hidden="true"><use href="#i-planilha"/></svg>Exportar planilha</button><button class="btn sec" id="cp-pdf" type="button"><svg class="ic in" aria-hidden="true"><use href="#i-doc"/></svg>Exportar PDF</button></div>
       <p class="avcb-nota" id="cp-estado"></p>
     </div>
@@ -4558,7 +4604,7 @@ let pergAtual = null;
 // Campos também podem ser { tipo: "escolha", opcoes: [[valor, rótulo]] } (botões, um só marcado; volta o valor), ter "obrig" (sem resposta, a janela
 // não fecha e mostra o que falta) e "se: [id, valor]" (só aparece com aquela escolha). destaqueNao: o "não" vira o botão principal e vem primeiro
 // (para quando o recomendado é desistir, como emitir a lista de presença sem assinaturas); o "sim" fica contornado, em vermelho com "perigo".
-function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Voltar", perigo = false, destaqueNao = false, leve = false }) {   // leve: janela menor, com os dois botões lado a lado (rótulos curtos)
+function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Voltar", perigo = false, destaqueNao = false }) {   // rótulos de até 15 letras: os dois botões ficam lado a lado (preferir uma palavra)
   return new Promise(ok => {
     if (pergAtual) { ok(null); return; }
     $("perg-titulo").textContent = titulo;
@@ -4612,7 +4658,7 @@ function perguntar({ titulo, texto = "", campo = "", campos = [], sim, nao = "Vo
     $("perg-nao").className = "btn " + (destaqueNao ? "prim" : "sec");
     $("perg-sim").textContent = sim; $("perg-nao").textContent = nao;   // depois da classe: o toque tátil olha o botão quando o texto muda
     $("perg-sim").closest(".perg-acoes").classList.toggle("nao-primeiro", destaqueNao);
-    $("dlg-perg").classList.toggle("leve", leve);
+    $("dlg-perg").classList.toggle("lado", !destaqueNao && Math.max(sim.length, nao.length) <= 15);
     pergAtual = { ok, resp: null };
     history.pushState({ ...(history.state || {}), perg: true }, "");
     $("dlg-perg").showModal();
@@ -4653,7 +4699,7 @@ $("perg-sim").onclick = () => {
     arquivos: Object.fromEntries(todos.filter(i => i.type === "file" && i.files[0]).map(i => [i.dataset.id, i.files[0]])) });
 };
 // pergunta antes de apagar algo: botão vermelho que diz o que faz; devolve true só se a pessoa confirmar
-const confirmarApagar = async (titulo, texto, sim, nao = "Voltar", leve = false) => !!(await perguntar({ titulo, texto, sim, nao, leve, perigo: true }));
+const confirmarApagar = async (titulo, texto, sim, nao = "Voltar") => !!(await perguntar({ titulo, texto, sim, nao, perigo: true }));
 $("perg-nao").onclick = () => fecharPergunta(null);
 $("dlg-perg").addEventListener("cancel", e => {
   if (e.target !== e.currentTarget) return;        // o "cancel" de um <input type=file> de dentro da janela (a pessoa desistiu de escolher o arquivo) sobe até aqui: não é o Esc
@@ -10594,7 +10640,7 @@ async function acaoOS(numero, fn, acao) {             // a situação nova apare
 const pegarOS = n => acaoOS(n, a => a.status !== "aberta" ? "Esta OS já foi pega por " + (a.tecnico?.nome || "outra pessoa") + "." : (a.status = "andamento", a.tecnico = eu(), ""), "Pegou a OS", `${n} está com você.`);
 const devolverOS = n => acaoOS(n, a => (a.status = "aberta", a.tecnico = null, ""), "Devolveu para a fila", `${n} voltou para a fila.`);
 async function cancelarOS(n) {
-  const r = await perguntar({ titulo: `Cancelar a ${n}?`, campo: "Motivo (opcional)", sim: "Sim, cancelar a OS", nao: "Não, manter a OS", perigo: true }); if (!r) return;
+  const r = await perguntar({ titulo: `Cancelar a ${n}?`, campo: "Motivo (opcional)", sim: "Sim, cancelar", nao: "Voltar", perigo: true }); if (!r) return;
   const motivo = r.valor;
   await acaoOS(n, a => a.status === "concluida" ? "Esta OS já foi concluída." : (a.status = "cancelada", a.cancelamento = { em: new Date().toISOString(), por: nomeColaborador(), motivo: motivo.trim() }, ""), "Cancelou" + (motivo.trim() ? ": " + motivo.trim() : ""), `${n} cancelada.`);
 }
@@ -11652,7 +11698,7 @@ async function abrirDocPT(doc) {
 }
 async function mudarValidadePT(sec, item, doc) {
   if (!navigator.onLine) { aviso("Sem internet para alterar a validade.", true); return; }
-  const r = await perguntar({ titulo: `${item[1]} de ${dataBRde(doc.info.data)}`, texto: "Deixe em branco se o documento não tiver validade.", campos: [{ id: "validade", rotulo: "Válido até", tipo: "data", valor: doc.info.validade || "" }], sim: "Salvar a validade", nao: "Cancelar" });
+  const r = await perguntar({ titulo: `${item[1]} de ${dataBRde(doc.info.data)}`, texto: "Deixe em branco se o documento não tiver validade.", campos: [{ id: "validade", rotulo: "Válido até", tipo: "data", valor: doc.info.validade || "" }], sim: "Salvar", nao: "Cancelar" });
   if (!r) return;
   const validade = r.campos.validade || "";
   const resto = doc.nome.match(/((?:_\d+)?(?: \d+)?\.[^.]+)$/)[1];
@@ -12245,10 +12291,16 @@ function celSelPC(p) {
   lb.appendChild(cb); td.appendChild(lb);
   return td;
 }
+// peças da barra das marcadas (solicitações e contas): celular, Duo e iPad = presa no pé da tela; computador = logo depois da tabela
+const lugarLote = (bar, tela, lista) => { if (!computador.matches !== (bar.parentNode === tela)) computador.matches ? lista.after(bar) : tela.append(bar); };
+function xLote(dica, fn) { const b = el("button", "lt-x"); b.type = "button"; b.dataset.a = "limpar"; b.append(ic("fechar")); b.title = dica; b.setAttribute("aria-label", dica); b.onclick = fn; return b; }
+function botaoLote(ico, txt, cls, fn, dica = txt) {
+  const b = el("button", "lt-ac " + cls), ci = el("i"); b.type = "button"; ci.append(ic(ico)); b.append(ci, el("span", "", txt)); b.title = dica; b.setAttribute("aria-label", dica); b.onclick = fn; return b;
+}
 // marca as caixas e as linhas conforme pcSel e refaz a barra de baixo (sem redesenhar a tabela: não perde a rolagem nem o foco)
 function pintarLotePC() {
   const lista = $("pc-lista"), bar = $("pc-lote"), tela = $("tela-pc");
-  if (cartoesPC() !== (bar.parentNode === tela)) cartoesPC() ? tela.append(bar) : lista.after(bar);   // cartões: presa no pé da tela; tabela do computador: logo depois dela
+  lugarLote(bar, tela, lista);
   const caixas = [...lista.querySelectorAll("input[data-id]")];
   caixas.forEach(c => { c.checked = pcSel.has(c.dataset.id); c.closest("tr, .pg-row").classList.toggle("pc-marcada", c.checked); });
   const hab = caixas.filter(c => !c.disabled), todos = $("pc-sel-todos");
@@ -12268,16 +12320,12 @@ function pintarLotePC() {
   const vals = ehPagT(pcTipo) ? sel.map(valorPC).filter(v => v != null) : [];
   info.append(`${sel.length} marcada${sel.length === 1 ? "" : "s"}`);
   if (vals.length) info.append(el("small", "", "R$ " + moedaBR(vals.reduce((s, v) => s + v, 0))));
-  const limpar = el("button", "lt-x"); limpar.type = "button"; limpar.dataset.a = "limpar"; limpar.append(ic("fechar"));
-  limpar.title = pcSelModo ? "Parar de marcar" : "Desmarcar"; limpar.setAttribute("aria-label", limpar.title);
-  limpar.onclick = () => { if (pcSelModo) modoSelPg(false); else { pcSel.clear(); pcSelUlt = null; pintarLotePC(); } };
+  const limpar = xLote(pcSelModo ? "Parar de marcar" : "Desmarcar", () => { if (pcSelModo) modoSelPg(false); else { pcSel.clear(); pcSelUlt = null; pintarLotePC(); } });
   const ac = el("div", "pc-lote-ac");
   for (const a of ACOES_LOTE_PC) {
     const n = sel.filter(p => acoesLotePC(p).some(x => x.id === a.id)).length;
     if (!n) continue;
-    const b = el("button", "lt-ac" + (a.cls === "prim" ? " forte" : a.cls.includes("perigo") ? " risco" : "")), ci = el("i"), qt = n === sel.length ? "" : ` (${n})`; b.type = "button"; b.dataset.a = a.id;
-    ci.append(ic(a.ico)); b.append(ci, el("span", "", a.curto + qt)); b.title = a.rot + qt; b.setAttribute("aria-label", b.title);
-    b.onclick = () => executarLotePC(a);
+    const qt = n === sel.length ? "" : ` (${n})`, b = botaoLote(a.ico, a.curto + qt, a.cls === "prim" ? "forte" : a.cls.includes("perigo") ? "risco" : "", () => executarLotePC(a), a.rot + qt); b.dataset.a = a.id;
     ac.appendChild(b);
   }
   ac.classList.toggle("larga", ac.children.length > 3);
@@ -12301,22 +12349,22 @@ async function executarLotePC(a) {
   let obs = "", extra;
   if (a.id === "excluir") {
     if (!await confirmarApagar(`Excluir ${qtdPC(n)}?`, texto + `\n\n${um ? "A solicitação, o PDF e os anexos saem" : "As solicitações, os PDFs e os anexos saem"} do app para todos e vão para a lixeira do OneDrive.`,
-      "Excluir", "Voltar", true)) return;
+      "Excluir", "Voltar")) return;
   } else if (a.id === "recusar" || a.id === "cancelar") {
     const v = a.id === "recusar" ? "Recusar" : "Cancelar";
     const r = await perguntar({ titulo: `${v} ${qtdPC(n)}?`, texto, campo: um ? "Motivo (opcional)" : "Motivo (opcional, vale para todos)",
-      sim: a.id === "cancelar" ? "Sim, cancelar" : v, nao: "Voltar", perigo: true, leve: true });
+      sim: a.id === "cancelar" ? "Sim, cancelar" : v, nao: "Voltar", perigo: true });
     if (!r) return;
     obs = r.valor;
   } else if (a.id === "pago") {
     const r = await perguntar({ titulo: `Marcar ${qtdPC(n)} como paga${um ? "" : "s"}?`, texto: texto + "\n\nO comprovante pode ser anexado depois, em cada solicitação.",
-      campos: [{ id: "data", rotulo: "Data do pagamento", tipo: "data", valor: dataISO() }], sim: "Confirmar", nao: "Voltar", leve: true });
+      campos: [{ id: "data", rotulo: "Data do pagamento", tipo: "data", valor: dataISO() }], sim: "Confirmar", nao: "Voltar" });
     if (!r) return;
     if (!r.campos.data) { aviso("Escolha a data do pagamento.", true); return; }
     extra = { pagamento: { data: r.campos.data, por: nomeColaborador() } };
   } else {
     const r = await perguntar({ titulo: a.id === "aprovar" ? `Aprovar ${qtdPC(n)}?` : `Marcar ${qtdPC(n)} como entregue${um ? "" : "s"}?`, texto,
-      sim: a.id === "aprovar" ? "Aprovar" : "Confirmar", nao: "Voltar", leve: true });
+      sim: a.id === "aprovar" ? "Aprovar" : "Confirmar", nao: "Voltar" });
     if (!r) return;
   }
   if (pcLote || !navigator.onLine) { if (!navigator.onLine) aviso("Sem internet para alterar as solicitações.", true); return; }
@@ -12852,7 +12900,7 @@ async function excluirPedido(p) {
   const forte = ["pago", "comprado", "entregue"].includes(p.status) ? (pag ? " O pagamento já foi registrado: o comprovante também é apagado." : " A compra já foi registrada.") : "";
   if (!await confirmarApagar(`Excluir a solicitação ${p.numero}?`,
     `Solicitação de ${pag ? "pagamento" : "compra"} de ${p.solicitante?.nome || "-"} (${resumo}), situação: ${sit}.${forte} A solicitação, o PDF e os anexos saem do app para todos e vão para a lixeira do OneDrive.`,
-    "Excluir", "Voltar", true)) return;
+    "Excluir", "Voltar")) return;
   if (pcExcluindo.has(p.id)) return;
   pcExcluindo.add(p.id);
   if (pcAberto === p.id && $("pc-novo").hidden) desenharPedidos();   // tira os botões do detalhe enquanto exclui
@@ -12931,7 +12979,7 @@ async function mudarStatusPCJa(p, status, pedirMotivo, extra, obsPronta = "") { 
   if (pedirMotivo) {
     const rec = status === "recusado";
     const r = await perguntar({ titulo: `${rec ? "Recusar" : "Cancelar"} a solicitação ${p.numero}?`, campo: "Motivo (opcional)",
-      sim: rec ? "Recusar" : "Sim, cancelar", nao: "Voltar", perigo: true, leve: true });
+      sim: rec ? "Recusar" : "Sim, cancelar", nao: "Voltar", perigo: true });
     if (!r) return;
     obs = r.valor;
   }
@@ -12951,7 +12999,7 @@ async function marcarComprado(p) {                 // uma janela só, com o cale
   const r = await perguntar({ titulo: `Solicitação ${p.numero}: comprada`, campos: [
     { id: "fornecedor", rotulo: "Fornecedor", tipo: "texto", valor: p.compra?.fornecedor || "" },
     { id: "valor", rotulo: "Valor total (R$)", tipo: "valor", valor: p.compra?.valor || "", max: 20 },
-    { id: "previsao", rotulo: "Previsão de entrega (opcional)", tipo: "data", valor: p.compra?.previsao || "" }], sim: "Confirmar", nao: "Voltar", leve: true });
+    { id: "previsao", rotulo: "Previsão de entrega (opcional)", tipo: "data", valor: p.compra?.previsao || "" }], sim: "Confirmar", nao: "Voltar" });
   if (!r) return;
   mudarStatusPC(p, "comprado", false, { compra: { fornecedor: r.campos.fornecedor, valor: r.campos.valor, previsao: r.campos.previsao || "" } });
 }
@@ -12963,7 +13011,7 @@ async function marcarPago(p) {
   // a data vem do calendário do aparelho (antes era digitada e, escrita errado, virava a data de hoje sem avisar)
   const r = await perguntar({ titulo: `Solicitação ${p.numero}: paga`, campos: [
     { id: "data", rotulo: "Data do pagamento", tipo: "data", valor: dataISO() },
-    { id: "comp", rotulo: "Comprovante (opcional)", tipo: "arquivo", aceita: "image/*,application/pdf", botao: "Anexar foto ou PDF" }], sim: "Confirmar", nao: "Voltar", leve: true });
+    { id: "comp", rotulo: "Comprovante (opcional)", tipo: "arquivo", aceita: "image/*,application/pdf", botao: "Anexar foto ou PDF" }], sim: "Confirmar", nao: "Voltar" });
   if (!r) return;
   if (!r.campos.data) { aviso("Escolha a data do pagamento.", true); return; }
   const data = r.campos.data, arq = r.arquivos?.comp || null;
@@ -14983,7 +15031,7 @@ async function cancelarEvento(e) {
     const nC = e.conv?.length || 0;
     const r = await perguntar({ titulo: `Cancelar "${e.titulo}"?`,
       texto: nC ? `${nC > 1 ? `Os ${nC} convidados recebem` : "O convidado recebe"} o aviso de cancelamento.` : "O compromisso sai da sua agenda.",
-      campo: nC ? "Mensagem para os convidados (opcional)" : "", sim: "Sim, cancelar o compromisso", nao: "Não, manter o compromisso", perigo: true });
+      campo: nC ? "Mensagem para os convidados (opcional)" : "", sim: "Sim, cancelar", nao: "Voltar", perigo: true });
     if (!r) return;
     msg = r.valor;
   }
@@ -18879,7 +18927,7 @@ function detalheTar(t) {
   w.appendChild(el("p", "tar-rodape", origemReg(t, "Criada")));
   if (tudo) {
     const x = el("button", "btn sec perigo tar-excluir", "Excluir tarefa"); x.type = "button";
-    x.onclick = async () => { if (!(await confirmarApagar("Excluir esta tarefa?", t.titulo, "Excluir a tarefa", "Manter"))) return; voltarListaTar(); await apagarReg(colTar, t.id); };
+    x.onclick = async () => { if (!(await confirmarApagar("Excluir esta tarefa?", t.titulo, "Excluir", "Manter"))) return; voltarListaTar(); await apagarReg(colTar, t.id); };
     w.appendChild(x);
   }
   return w;
@@ -19353,7 +19401,7 @@ async function criarTr(d, rec) {
 async function marcarPagoTr(id) {
   const r = regsDe(colTr)[id]; if (!r) return;
   const T = TR_TIPO[r.tipo];
-  const p = await perguntar({ titulo: `${T.marcar}?`, texto: `${r.desc} · R$ ${moedaBR(+r.valor)}`, campos: [{ id: "data", rotulo: T.dataPg, tipo: "data", valor: dataISO() }], sim: T.marcar, nao: "Cancelar" });
+  const p = await perguntar({ titulo: `${T.marcar}?`, texto: `${r.desc} · R$ ${moedaBR(+r.valor)}`, campos: [{ id: "data", rotulo: T.dataPg, tipo: "data", valor: dataISO() }], sim: "Confirmar", nao: "Voltar" });
   if (!p) return;
   if (!p.campos.data) { aviso(`Escolha a ${T.dataPg.toLowerCase()}.`, true); return; }
   if (await mudarReg(colTr, id, x => { x.st = "pago"; x.pg = p.campos.data; }, T.marcar.replace("Marcar como ", "Marcou como "))) {
@@ -20543,16 +20591,15 @@ function pintarLoteCp() {
   const todos = $("cp-sel-todos");
   if (todos) { const n = caixas.filter(c => c.checked).length; todos.checked = n > 0 && n === caixas.length; todos.indeterminate = n > 0 && n < caixas.length; }
   const sel = [...S.cpSel].map(id => regsDe(colTr)[id]).filter(Boolean);
-  bar.hidden = !sel.length; bar.innerHTML = "";
+  lugarLote(bar, $("tela-tr"), lista);
+  const tinha = !bar.hidden; bar.hidden = !sel.length; bar.innerHTML = "";
+  bar.classList.toggle("sobe", !bar.hidden && (!tinha || bar.classList.contains("sobe")));
   if (!sel.length) return;
   const rec = sel.filter(r => r.tipo === "rec"), desp = sel.filter(r => r.tipo === "desp");
-  const info = el("div", "pc-lote-info", `${sel.length} marcada${sel.length === 1 ? "" : "s"} · R$ ${moedaBR(somaTr(sel))}`);
-  if (rec.length && desp.length) info.appendChild(el("small", "", `a receber R$ ${moedaBR(somaTr(rec))} · a pagar R$ ${moedaBR(somaTr(desp))}`));
-  const limpar = el("button", "laudo-link", "Desmarcar"); limpar.type = "button"; limpar.onclick = () => { S.cpSel.clear(); pintarLoteCp(); };
-  const ac = el("div", "pc-lote-ac"), b = el("button", "btn prim", `Efetivar (${sel.length})`); b.type = "button";
-  b.onclick = () => efetivarCp(sel.map(r => r.id));
-  ac.appendChild(b);
-  bar.append(info, limpar, ac);
+  const info = el("div", "pc-lote-info", `${sel.length} marcada${sel.length === 1 ? "" : "s"}`);
+  info.appendChild(el("small", "", rec.length && desp.length ? `a receber R$ ${moedaBR(somaTr(rec))} · a pagar R$ ${moedaBR(somaTr(desp))}` : `R$ ${moedaBR(somaTr(sel))}`));
+  const ac = el("div", "pc-lote-ac"); ac.append(botaoLote("certo", "Efetivar", "forte", () => efetivarCp(sel.map(r => r.id)), rec.length && desp.length ? "Marcar como pagas ou recebidas" : rec.length ? "Marcar como recebidas" : "Marcar como pagas"));
+  bar.append(xLote("Desmarcar", () => { S.cpSel.clear(); pintarLoteCp(); }), info, ac);
 }
 // efetivar = marcar como paga (despesa) ou recebida (receita) na data escolhida
 async function efetivarCp(ids) {
@@ -21286,7 +21333,7 @@ function detalheFu(o) {
   w.appendChild(el("p", "tar-rodape", origemReg(o, "Criada")));
   const x = el("button", "btn sec perigo tar-excluir", "Excluir oportunidade"); x.type = "button";
   x.onclick = async () => {
-    if (!(await confirmarApagar(`Excluir a oportunidade "${o.nome}"?`, "Para tirar da lista sem apagar, mude a etapa para Perdido ou Não qualificado.", "Excluir a oportunidade", "Manter"))) return;
+    if (!(await confirmarApagar(`Excluir a oportunidade "${o.nome}"?`, "Para tirar da lista sem apagar, mude a etapa para Perdido ou Não qualificado.", "Excluir", "Manter"))) return;
     voltarListaFu(); await apagarReg(colFu, o.id);
   };
   w.appendChild(x);
