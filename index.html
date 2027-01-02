@@ -3294,7 +3294,8 @@ html.duo-col .pg-pes{margin-right:0}
 .pg-st.crit{background:var(--crit-bg);color:var(--crit-tx)}.pg-st.warn{background:var(--warn-bg);color:var(--warn-tx)}.pg-st.ok{background:var(--okv-bg);color:var(--okv-tx)}
 .pg-passos{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 20px;padding:0;list-style:none;text-align:center}
 .pg-passos li{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--suave);font-size:14px}
-.pg-passos small{font-size:12.5px;color:var(--suave);font-weight:400}
+.pg-passos li > b{max-width:100%;padding:0 4px;box-sizing:border-box;color:var(--tinta);font-size:14px;font-weight:var(--p6);line-height:1.2;overflow-wrap:anywhere}
+.pg-passos small{max-width:118px;font-size:13px;line-height:1.25;color:var(--suave);font-weight:400}
 .pg-passos i{z-index:1;display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;border:1.5px solid var(--linha-cartao);border-radius:50%;background:var(--papel);font-size:13px;font-style:normal;font-weight:var(--p7)}
 .pg-passos li + li::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;background:var(--linha-cartao)}
 .pg-passos .ok{color:var(--tinta)}.pg-passos .ok i{background:#24804F;border-color:#24804F;color:#fff}.pg-passos li.ok + li::before{background:#24804F}
@@ -12555,13 +12556,16 @@ function desenharDetalhePag(p) {
   topo.append(avatarPP(p.favorecido, "x"), el("b", "", p.favorecido || "—"), el("strong", "", moedaPP(p.valor)),
     el("span", "pg-st " + cor, p.pendente ? "Guardada no celular, aguardando envio" : maiusc(pr) + (aberta && p.urgencia === "Urgente" ? " · Urgente" : "")));
   det.appendChild(topo);
-  // etapas, com o dia de cada uma
-  const h = s => p.historico?.find(x => x.status === s), dh = x => x?.em ? new Date(x.em).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+  // etapas, com quem fez, o dia e a hora de cada uma (pedido do Gustavo em 02/01/2027); o ano só quando não é o atual
+  const h = s => p.historico?.find(x => x.status === s), ano = a => String(a) === String(new Date().getFullYear()) ? "" : "/" + String(a).slice(-2);
+  const dh = x => { if (!x?.em) return ""; const d = new Date(x.em); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}${ano(d.getFullYear())} às ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const quem = n => { const a = (n || "").trim().split(/\s+/); return a.length > 1 ? a[0] + " " + a.at(-1) : a[0]; };
   const neg = ["recusado", "cancelado"].includes(p.status), ol = el("ol", "pg-passos");
-  const passo = (n, rot, st, quando) => { const l = el("li", st), i = el("i", "", st === "ok" ? "✓" : st === "crit" ? "×" : n); i.setAttribute("aria-hidden", "true"); l.append(i, el("span", "", rot)); if (quando) l.append(el("small", "", quando)); if (st === "ag") l.setAttribute("aria-current", "step"); ol.appendChild(l); };
-  passo(1, "Solicitada", "ok", dh({ em: p.criadoEm }));
-  passo(2, neg ? ST_PC_CURTO[p.status] : p.status === "aguardando" ? "Aprovação" : "Aprovada", neg ? "crit" : p.status === "aguardando" ? "ag" : "ok", dh(h(neg ? p.status : "aprovado")));
-  passo(3, p.status === "pago" ? "Paga" : "Pagamento", p.status === "pago" ? "ok" : p.status === "aprovado" ? "ag" : "", p.pagamento?.data ? ddmm(p.pagamento.data) : "");
+  const passo = (n, rot, st, nome, quando, obs) => { const l = el("li", st), i = el("i", "", st === "ok" ? "✓" : st === "crit" ? "×" : n); i.setAttribute("aria-hidden", "true"); l.append(i, el("span", "", rot)); if (nome) l.append(el("b", "", quem(nome))); [quando, obs].filter(Boolean).forEach(x => l.append(el("small", "", x))); if (st === "ag") l.setAttribute("aria-current", "step"); ol.appendChild(l); };
+  passo(1, "Solicitada", "ok", p.solicitante?.nome, dh({ em: p.criadoEm }));
+  const dec = h(neg ? p.status : "aprovado"), pg = h("pago"), dp = p.pagamento?.data || "";
+  passo(2, neg ? ST_PC_CURTO[p.status] : p.status === "aguardando" ? "Aprovação" : "Aprovada", neg ? "crit" : p.status === "aguardando" ? "ag" : "ok", dec?.por, dh(dec));
+  passo(3, p.status === "pago" ? "Paga" : "Pagamento", p.status === "pago" ? "ok" : p.status === "aprovado" ? "ag" : "", ...(p.status !== "pago" ? [] : [pg?.por || p.pagamento?.por, ...(!dp || (pg && dataISO(new Date(pg.em)) === dp) ? [dh(pg)] : [ddmm(dp) + ano(dp.slice(0, 4)), pg && "registrado em " + dh(pg)])]));   // pago noutro dia: a data do pagamento e, embaixo, quando foi registrado
   det.appendChild(ol);
   const card = el("div", "pg-card"), por = (i, r, v, dir) => { if (v) card.appendChild(liPg("div", i, r, v, { dir })); };
   const copiar = v => { const b = linkPg("", async () => { try { await navigator.clipboard.writeText(v); b.lastChild.textContent = "Copiado"; setTimeout(() => { b.lastChild.textContent = "Copiar"; }, 1800); } catch { aviso("Não foi possível copiar. Segure o dedo no texto para copiar.", true); } }); b.append(ic("copiar"), el("span", "", "Copiar")); return b; };
