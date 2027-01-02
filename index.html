@@ -14587,7 +14587,7 @@ function irPara(s, deMenu) {                       // deMenu: tocado na barra de
     s = "inicio";                                  // nada à vista ainda (abrindo o app): vai para o Início
   }
   if (s === "agenda") {                            // abre por cima da seção atual, mas com a barra de baixo visível
-    if (secao === "agenda") return;
+    if (secao === "agenda") { $("agenda-corpo").scrollTop = 0; navInteira(); return; }   // tocar de novo na aba volta ao alto, como nas outras (o dia escolhido e a busca ficam)
     agendaDe = TELA_SECAO[secao] || secao === "trabalho" ? secao : "inicio";   // computador: a Agenda pode abrir por cima de um formulário
     secao = "agenda"; atualizarNav();
     abrirAgenda(true);
